@@ -110,12 +110,16 @@
   function gravar(XLSX, S, info) {
     const L = linhas(S), wb = XLSX.utils.book_new();
     const leia = [["BD_Equipe_CLI · banco de dados do app Equipe CLI"], [""], ["Gravado em", info && info.em || ""], ["Gravado por", info && info.por || ""], [""],
-      ["Como usar"], ["Cada aba é uma tabela: cabeçalho na linha 1 e um registro por linha. Não renomeie abas nem colunas."], ["A coluna ID liga as abas. Para um colaborador novo, crie o ID (por exemplo m + matrícula) e use o mesmo ID nas outras abas."], ["Colunas Colaborador e Hóspedes são só para leitura: o app refaz pelo ID."], ["Datas em formato de data do Excel. Valores em reais."]];
+      ["Como usar"], ["Cada aba é uma tabela: cabeçalho na linha 1 e um registro por linha. Não renomeie abas nem colunas."], ["A coluna ID liga as abas. Para um colaborador novo, crie o ID (por exemplo m + matrícula) e use o mesmo ID nas outras abas."], ["Colunas Colaborador e Hóspedes são só para leitura: o app refaz pelo ID."], ["Datas em formato de data do Excel. Valores em reais."], ["A aba Historico lista as edições feitas no app (quem, quando, campo, valor anterior e novo). É só para consulta: o app não lê essa aba."]];
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(leia), "LEIA-ME");
     ORDEM.forEach(aba => { const t = L[aba]; const aoa = [t.cols.map(c => c[0])].concat(t.rows.map(r => r.map((v, i) => t.cols[i][2] === "d" && v ? serial(v) : v)));
       const ws = XLSX.utils.aoa_to_sheet(aoa);
       t.cols.forEach((c, j) => { if (c[2] !== "d" && c[2] !== "m") return; for (let i = 1; i < aoa.length; i++) { const cel = ws[XLSX.utils.encode_cell({ r: i, c: j })]; if (cel && cel.t === "n") cel.z = c[2] === "d" ? "dd/mm/yyyy" : '"R$" #,##0.00'; } }); ws["!cols"] = t.cols.map(c => ({ wch: c[3] || 12 })); ws["!autofilter"] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: Math.max(1, aoa.length - 1), c: t.cols.length - 1 } }) };
       XLSX.utils.book_append_sheet(wb, ws, aba); });
+    const H = info && info.historico;
+    if (H && H.length) { const aoa = [["Data e hora", "Usuário", "Assunto", "Ação", "O que mudou", "Campo", "De", "Para"]].concat(H); const ws = XLSX.utils.aoa_to_sheet(aoa);
+      ws["!cols"] = [16, 28, 14, 10, 46, 24, 24, 24].map(w => ({ wch: w })); ws["!autofilter"] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: aoa.length - 1, c: 7 } }) };
+      XLSX.utils.book_append_sheet(wb, ws, "Historico"); }
     return XLSX.write(wb, { bookType: "xlsx", type: "array" });
   }
 
