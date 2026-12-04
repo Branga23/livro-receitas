@@ -58,6 +58,7 @@ details.hist{margin-top:14px;border-top:1px solid var(--line);padding-top:10px;f
 .ckl{display:flex;gap:8px;align-items:flex-start;font-size:13px;cursor:pointer;color:var(--ink)}.ckl input{margin-top:3px}
 .robar{background:var(--pale);color:var(--p);border-radius:10px;padding:9px 14px;margin-bottom:14px;font-size:13px}
 .rc.dest{border-color:var(--p);box-shadow:inset 3px 0 0 var(--p)}
+.adref{border-top:1px solid var(--line);padding-top:10px;margin-top:2px;font-size:13px}.refq{flex-direction:row!important;flex-wrap:wrap;align-items:center;column-gap:8px}.refq input[type=number]{flex:1 0 100%}.refq input[type=checkbox]{width:16px;height:16px;margin:0}input.calc{background:var(--pale);color:var(--p);font-weight:600}
 .adcalc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:var(--pale);border-radius:10px;padding:10px 12px}.adcalc div{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--ink2)}.adcalc b{font-size:16px;color:var(--ink)}.adcalc b.dv{color:var(--warn)}.adcalc b.rb{color:var(--p)}.adcalc b.zr{color:var(--ok)}
 .dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:#8FA6BF;flex:none}.dot.on{background:#3CC27A}.dot.off{background:#E2AE4A}
 .top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);display:flex;align-items:center;gap:14px;padding:12px clamp(16px,2.4vw,28px);border-bottom:1px solid var(--line)}
@@ -145,6 +146,8 @@ tbody tr.ck{cursor:pointer}tbody tr.ck:hover td{background:var(--surf2)}
 <script src="parser.js"></script><script src="bd.js"></script>
 <script>
 {
+/* cópia do documento como veio, para gerar o painel quando o app roda como arquivo único */
+const SRC0=document.getElementById("seed")?"<!DOCTYPE html>\n"+document.documentElement.outerHTML.replace(/<div id="root">[\s\S]*?<\/div><\/div>/,'<div id="root"><div class="loading">Carregando a equipe…</div></div>'):null;
 /* ---------- utilidades ---------- */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -379,23 +382,83 @@ function mudou(mod,msg,det){det=det||{};sujo.add(mod);
   const e={em:new Date().toISOString(),por:EU.id,mod:det.mod||mod,rid:det.rid||"",acao:det.acao||"alterou",o:msg};
   if(det.c&&det.c.length)e.c=det.c.slice(0,40).map(x=>x.map(v=>String(v==null?"":v).slice(0,120)));
   MEULOG.unshift(e);MEULOG=MEULOG.slice(0,400);logSujo=true;indexar();if(RO)return render();lsSet(LS,JSON.stringify({ST,em:e.em,LOG:MEULOG}));stSalvo("Salvando…","off");clearTimeout(tSave);tSave=setTimeout(gravarDB,900);render();}
+/* ---------- banco da equipe: grava registro por registro, campo por campo ----------
+   Cada assunto fica em documentos bd/<assunto>__<parte> no formato {r:{<id>:{campo:"json"}}}.
+   Cada salvamento manda só os campos que mudaram (update com mescla no servidor): duas pessoas
+   editando ao mesmo tempo, mesmo o mesmo registro em campos diferentes, não apagam o trabalho uma da outra.
+   O que chega de outra pessoa é aplicado por baixo das alterações locais ainda não gravadas. */
+const fl=(r,objs)=>{const f={};for(const k in r){const v=r[k];if(v===undefined||v===null)continue;
+  if(objs&&objs.includes(k)&&typeof v==="object"&&!Array.isArray(v)){let n=0;for(const x in v){if(v[x]!=null){f[k+"__"+x]=JSON.stringify(v[x]);n++;}}if(!n)f[k+"__"]="1";}else f[k]=JSON.stringify(v);}return f;};
+const uf=f=>{const r={};for(const k in f){const v=f[k];if(v==null||k==="_o"||k==="_del")continue;const i=k.indexOf("__");
+  if(i>0){const a=k.slice(0,i),x=k.slice(i+2);r[a]=r[a]||{};if(x!=="")try{r[a][x]=JSON.parse(v);}catch(e){}}else try{r[k]=JSON.parse(v);}catch(e){}}return r;};
+const ordena=L=>L.sort((a,b)=>a[0]-b[0]||(a[1]<b[1]?-1:a[1]>b[1]?1:0)).map(x=>x[2]);
+function adArr(mod,shf,objs,idk){idk=idk||"id";return{
+  map(v){const out={};(v||[]).forEach((r,i)=>{if(r[idk]==null||r[idk]===""){if(idk!=="id")return;r.id=uid("r");}const d=mod+"__"+(shf?shf(r):"0");(out[d]=out[d]||{})[String(r[idk])]=Object.assign(fl(r,objs),{_o:String(i)});});return out;},
+  unmap(docs){const L=[];for(const d in docs)for(const id in docs[d]){const f=docs[d][id];if(f&&!f._del)L.push([+f._o||0,id,uf(f)]);}return ordena(L);}};}
+function adObj(mod,flat){return{
+  map(v){const o={};for(const k in v||{})if(v[k]!=null)o[k]=flat?fl(v[k]):{x:JSON.stringify(v[k])};return{[mod+"__0"]:o};},
+  unmap(docs){const r={};for(const d in docs)for(const k in docs[d]){const f=docs[d][k];if(!f||f._del)continue;try{r[k]=flat?uf(f):JSON.parse(f.x);}catch(e){}}return r;}};}
+const adEsc={map(v){v=v||{};const o={_meta:{dias:JSON.stringify(v.dias||[]),grupos:JSON.stringify(v.grupos||[])}};(v.linhas||[]).forEach((l,i)=>{if(l.colab)o["l:"+l.colab]=Object.assign(fl(l,["v"]),{_o:String(i)});});return{escala__0:o};},
+  unmap(docs){const d=docs.escala__0||{},m=d._meta||{};const L=[];for(const k in d){if(k==="_meta"||!d[k]||d[k]._del)continue;L.push([+d[k]._o||0,k,uf(d[k])]);}
+    let dias=[],grupos=[];try{dias=JSON.parse(m.dias||"[]");grupos=JSON.parse(m.grupos||"[]");}catch(e){}return{dias,grupos,linhas:ordena(L)};}};
+const ADP={colabs:adArr("colabs",null,["trein"]),passagens:adArr("passagens"),hospedagens:adArr("hospedagens"),adiantamentos:adArr("adiantamentos",r=>String(r.ref||(r.ini||"").slice(0,7)||"sem").replace(/[^\w-]/g,"")||"sem"),
+  valoresRef:adArr("valoresRef",null,null,"unidade"),ferias:adArr("ferias"),veiculos:adArr("veiculos"),escala:adEsc,validade:adObj("validade"),users:adObj("users",true)};
+const RAW={},RAWS={},VOO={},SEM={};const SESS=uid("s");
+const aplica=(r,p)=>{const o=Object.assign({},r);for(const k in p)o[k]=Object.assign({},r[k]||{},p[k]);return o;};
+const docsDe=m=>Object.keys(RAW).concat(Object.keys(VOO),Object.keys(SEM)).filter((d,i,a)=>d.startsWith(m+"__")&&a.indexOf(d)===i);
+function efetivo(d){let r=RAW[d]||SEM[d]||{};(VOO[d]||[]).forEach(p=>r=aplica(r,p));return r;}
+function dDiff(base,loc,ts){const p={};let n=0;
+  for(const k in loc){const l=loc[k],b=base[k];
+    if(!b||b._del){const q=Object.assign({},l);if(b){for(const f in b)if(!(f in l)&&b[f]!=null)q[f]=null;q._del=null;}if(ts&&"_o" in l)q._o=String(l._o==="0"?-Date.now():Date.now()+(+l._o||0));p[k]=q;n++;}
+    else{let q=null;for(const f in l){if(f!=="_o"&&l[f]!==b[f])(q=q||{})[f]=l[f];}for(const f in b){if(f!=="_o"&&f!=="_del"&&b[f]!=null&&!(f in l))(q=q||{})[f]=null;}if(q){p[k]=q;n++;}}}
+  for(const k in base){const b=base[k];if(b&&!b._del&&!(k in loc)&&k!=="_meta"){p[k]={_del:"1"};n++;}}
+  return n?p:null;}
+function diffMod(m){const A=ADP[m];if(!A||ST[m]==null)return{};const loc=A.map(ST[m]);const ds=new Set(Object.keys(loc).concat(docsDe(m)));
+  const ts=docsDe(m).some(d=>Object.values(efetivo(d)).some(f=>f&&!f._del&&"_o" in f));const out={};ds.forEach(d=>{const p=dDiff(efetivo(d),loc[d]||{},ts);if(p)out[d]=p;});return out;}
+function reconstroi(m,pend){const docs={};new Set(docsDe(m).concat(Object.keys(pend||{}))).forEach(d=>{let r=efetivo(d);if(pend&&pend[d])r=aplica(r,pend[d]);docs[d]=r;});
+  const v=ADP[m].unmap(docs);if(JSON.stringify(v)!==JSON.stringify(ST[m])){ST[m]=v;return true;}return false;}
+const limpa=p=>{const o={};for(const k in p){o[k]={};for(const f in p[k])if(p[k][f]!=null)o[k][f]=p[k][f];}return o;};
+const dorme=ms=>new Promise(r=>setTimeout(r,ms));
+async function escreve(d,p){(VOO[d]=VOO[d]||[]).push(p);
+  try{const ref=DB.doc("bd/"+d),meta={em:new Date().toISOString(),por:EU.id||""};
+    if(RAW[d])await ref.update(Object.assign({r:p},meta));
+    else{let ok=false;try{const l=await ref.acquire({holder:SESS,ttlMs:8000});ok=!!(l&&l.acquired);}catch(e){}
+      if(!ok)await dorme(1500);const sn=await ref.get();
+      if(sn&&sn.exists)await ref.update(Object.assign({r:p},meta));else await ref.set(Object.assign({r:limpa(aplica(SEM[d]||{},p)),v:2},meta));}
+    RAW[d]=aplica(RAW[d]||SEM[d]||{},p);}
+  finally{const a=VOO[d];a.splice(a.indexOf(p),1);if(!a.length)delete VOO[d];}}
+let gravando=false;
 async function gravarDB(){if(!DB){stSalvo("Salvo só neste navegador","off");sujo.clear();logSujo=false;return;}
+  if(gravando){clearTimeout(tSave);tSave=setTimeout(gravarDB,500);return;}gravando=true;
   const mods=[...sujo];sujo.clear();
-  try{for(const m of mods){await DB.doc("bd/"+m).set({json:JSON.stringify(ST[m]),em:new Date().toISOString(),por:EU.id});}
+  try{for(const m of mods){const D=diffMod(m);for(const d of Object.keys(D)){await escreve(d,D[d]);}}
     if(logSujo&&MEUID){if(logOk){logSujo=false;const mp=new Map();(LOGS[MEUID]||[]).concat(MEULOG).forEach(e=>mp.set(e.em+"|"+(e.por||""),e));
       const ent=[...mp.values()].sort((a,b)=>b.em.localeCompare(a.em)).slice(0,300);await DB.doc("log/"+MEUID).set({ent,em:new Date().toISOString()});}else{clearTimeout(tSave);tSave=setTimeout(gravarDB,3000);}}
-    stSalvo("Salvo para a equipe","on");}
-  catch(e){mods.forEach(m=>sujo.add(m));if(e&&e.code==="invalid_argument"){PODE=false;pintaUser();stSalvo("Sem permissão de gravar: salvo neste navegador","off");}else stSalvo("Não salvou agora: tentando de novo","off");if(!(e&&e.code==="invalid_argument")){clearTimeout(tSave);tSave=setTimeout(gravarDB,8000);}}}
+    stSalvo(sujo.size?"Salvando…":"Salvo para a equipe",sujo.size?"off":"on");}
+  catch(e){mods.forEach(m=>sujo.add(m));if(e&&e.code==="invalid_argument"){PODE=false;pintaUser();stSalvo("Sem permissão de gravar: salvo neste navegador","off");}
+    else if(e&&e.code==="quota_exceeded"){stSalvo("Banco da equipe cheio: salvo neste navegador","off");toast("O banco da equipe chegou ao limite. Avise o administrador.");}
+    else{stSalvo("Não salvou agora: tentando de novo","off");clearTimeout(tSave);tSave=setTimeout(gravarDB,6000);}}
+  finally{gravando=false;}}
+/* aplica o que chegou do banco: documentos novos ou alterados, sem perder o que ainda não foi gravado aqui */
+function recebeBD(docs){const muda=new Set(),pend={};
+  docs.forEach(sn=>{const id=sn.id;if(!id.includes("__"))return;const d=sn.data&&sn.data();if(!d||!d.r||RAWS[id]===d)return;const m=id.split("__")[0];if(!ADP[m])return;
+    if(!(m in pend))pend[m]=diffMod(m);RAWS[id]=d;RAW[id]=d.r;muda.add(m);});
+  let mudou=false;muda.forEach(m=>{if(reconstroi(m,pend[m]))mudou=m;});return mudou?[...muda]:[];}
 function stSalvo(t,c){const e=$("#stS");if(e){e.querySelector(".dot").className="dot "+c;e.querySelector("span").textContent=t;}}
 async function conectar(){
   try{const u=await window.claude?.use?.("user");if(u){USER=u;try{MEUID=await u.id();}catch(e){}try{PODE=await u.can("data.write");}catch(e){}}}catch(e){}
   let db=null;try{db=await window.claude?.use?.("db");}catch(e){}
   if(!db){stSalvo("Salvo só neste navegador","off");bdPronto();return;}
   DB=db;let chegou=false;const tm=setTimeout(()=>{if(!chegou){stSalvo("Banco compartilhado sem resposta","off");bdPronto();}},10000);
-  try{const snaps=await Promise.all(MODS.map(m=>DB.doc("bd/"+m).get().catch(()=>null)));chegou=true;clearTimeout(tm);
-    let n=0;snaps.forEach((s,i)=>{const d=s&&(s.data?s.data():s);if(d&&d.json){try{ST[MODS[i]]=JSON.parse(d.json);n++;}catch(e){}}});
+  try{const q=await DB.collection("bd").get();chegou=true;clearTimeout(tm);const antigos={};
+    q.docs.forEach(sn=>{const d=sn.data&&sn.data();if(!d)return;if(sn.id.includes("__")){if(d.r){RAWS[sn.id]=d;RAW[sn.id]=d.r;}}else if(d.json)antigos[sn.id]=d.json;});
+    let n=0;MODS.forEach(m=>{if(docsDe(m).length){reconstroi(m,null);n++;}else if(antigos[m]){try{ST[m]=JSON.parse(antigos[m]);sujo.add(m);n++;}catch(e){}}
+      else if(ADP[m]&&ST[m]!=null){const mp=ADP[m].map(ST[m]);for(const d in mp)SEM[d]=mp[d];}});/* sem documento no banco: o ponto de partida são os dados iniciais, iguais para todos */
+    if(sujo.size){clearTimeout(tSave);tSave=setTimeout(gravarDB,1500);}
     if(n){origem="Banco compartilhado da equipe";indexar();}bdPronto();stSalvo(n?"Conectado ao banco da equipe":"Banco da equipe vazio: o primeiro salvamento cria","on");
-    MODS.forEach(m=>{try{DB.doc("bd/"+m).onSnapshot(s=>{const d=s&&(s.data?s.data():s);if(!d||!d.json||sujo.has(m)||d.por===EU.id&&EU.id)return;try{const v=JSON.parse(d.json);if(JSON.stringify(v)!==JSON.stringify(ST[m])){ST[m]=v;indexar();if(m==="users"&&!USU&&!$("#app")){telaLogin();return;}if(m!=="users"||revalidarUsuario())render();}}catch(e){}},()=>{});}catch(e){}});
+    try{DB.collection("bd").onSnapshot(qs=>{const ms=recebeBD(qs.docs);if(!ms.length)return;indexar();lsSet(LS,JSON.stringify({ST,em:new Date().toISOString(),LOG:MEULOG}));
+      if(ms.includes("users")){if(!USU&&!$("#app")){telaLogin();return;}if(!revalidarUsuario())return;}
+      if($("#modal.open")){$("#view")&&render();toast("Outra pessoa salvou alterações: a tela foi atualizada.");return;}render();},()=>{});}catch(e){}
     try{DB.collection("log").onSnapshot(q=>{q.docs.forEach(d=>{const v=d.data();if(v&&Array.isArray(v.ent))LOGS[d.id]=v.ent;});if(!q.metadata||!q.metadata.fromCache)logOk=true;
       resolverNomes(Object.keys(LOGS));if(["historico","dados"].includes(rota()))render();},()=>{logOk=true;});}catch(e){logOk=true;}
   }catch(e){clearTimeout(tm);stSalvo("Banco da equipe indisponível: salvo neste navegador","off");bdPronto();}
@@ -592,22 +655,40 @@ function vHosp(){const f=UI.f;const L=ST.hospedagens.filter(h=>(!f.hst||hospSt(h
 
 /* ---------- ALIMENTAÇÃO ---------- */
 /* adiantamento: valor adiantado, valor usado (prestação de contas) e saldo a devolver */
+const REF=[["cafe","Café da manhã","cafe"],["alm","Almoço","alimentacao"],["jan","Jantar","alimentacao"]];
+const temRef=a=>REF.some(([k])=>+a[k+"Q"]>0);
+const somaRef=a=>Math.round(REF.reduce((s,[k])=>s+(+a[k+"Q"]||0)*(+a[k+"Vu"]||0),0)*100)/100;
+const refTxt=a=>REF.filter(([k])=>+a[k+"Q"]>0).map(([k,l])=>l.split(" ")[0].toLowerCase()+" "+a[k+"Q"]+"× "+brl(+a[k+"Vu"]||0)).join(" · ");
 const adTot=a=>(a.valor||0)+(a.extras||0);
 const adUsou=a=>a.usado!=null&&a.usado!=="";
 const adSaldo=a=>adUsou(a)?Math.round((adTot(a)-(+a.usado||0))*100)/100:null;
 function saldoHTML(a){const v=adSaldo(a);if(v==null)return '<span class="muted">aguardando</span>';if(Math.abs(v)<0.005)return pill("ok","zerado");return v>0?`<b style="color:var(--warn)">${brl(v)}</b><div class="muted" style="font-size:11.5px">a devolver</div>`:`<b style="color:var(--p)">${brl(-v)}</b><div class="muted" style="font-size:11.5px">a reembolsar</div>`;}
-const CAMPOS_AD=[{k:"colab",l:"Colaborador",t:"colab",req:1,w2:1},{k:"unidade",l:"Unidade",ajuda:"UIP, CLI, FRJ…"},{k:"cc",l:"CC / obra"},{k:"ini",l:"Início",t:"d",req:1},{k:"fim",l:"Fim",t:"d",req:1},{k:"valor",l:"Alimentação (R$)",t:"n",ajuda:"Vazio: dias × valor por dia da tabela da região"},{k:"extras",l:"Extras (R$)",t:"n"},{k:"obsExtras",l:"Motivo dos extras",t:"sel",o:["material","hospedagem","extra","combustível","outros"]},{k:"usado",l:"Valor usado pelo colaborador (R$)",t:"n",ajuda:"Total comprovado na prestação de contas"},{k:"obsUso",l:"Observação da prestação de contas"},{k:"status",l:"Status",t:"sel",o:["Solicitado","Depositado","Prestado contas","Cancelado"],req:1}];
+const CAMPOS_AD=[{k:"colab",l:"Colaborador",t:"colab",req:1,w2:1},{k:"unidade",l:"Unidade",ajuda:"UIP, CLI, FRJ…"},{k:"cc",l:"CC / obra"},{k:"ini",l:"Início",t:"d",req:1},{k:"fim",l:"Fim",t:"d",req:1},{k:"cafeQ",l:"Café da manhã · quantidade",t:"n"},{k:"cafeVu",l:"Café da manhã · valor unitário (R$)",t:"n"},{k:"almQ",l:"Almoço · quantidade",t:"n"},{k:"almVu",l:"Almoço · valor unitário (R$)",t:"n"},{k:"janQ",l:"Jantar · quantidade",t:"n"},{k:"janVu",l:"Jantar · valor unitário (R$)",t:"n"},{k:"valor",l:"Alimentação (R$)",t:"n",ajuda:"Soma das refeições marcadas. Sem refeição marcada: digite o valor, ou deixe vazio para dias × valor por dia da tabela"},{k:"extras",l:"Extras (R$)",t:"n"},{k:"obsExtras",l:"Motivo dos extras",t:"sel",o:["material","hospedagem","extra","combustível","outros"]},{k:"usado",l:"Valor usado pelo colaborador (R$)",t:"n",ajuda:"Total comprovado na prestação de contas"},{k:"obsUso",l:"Observação da prestação de contas"},{k:"status",l:"Status",t:"sel",o:["Solicitado","Depositado","Prestado contas","Cancelado"],req:1}];
 function editarAd(a,regiao){const novo=!a;a=a||{id:uid("a"),status:"Solicitado",extras:0};
   form(novo?"Novo adiantamento":"Adiantamento de "+nomeDe(a.colab),CAMPOS_AD.concat([{k:"regiao",l:"Tabela de valor por dia",t:"sel",o:(ST.valoresRef||[]).map(r=>r.unidade),ajuda:"Usada para calcular quando a alimentação fica vazia"}]),Object.assign({regiao:regiao||(tabelaDe(a)||{}).unidade||""},a),(o,chg)=>{
     o.dias=o.ini&&o.fim&&o.fim>=o.ini?diff(o.ini,o.fim)+1:null;const r=(ST.valoresRef||[]).find(x=>x.unidade===o.regiao)||valorDiaPara(o.unidade);
-    if(o.valor==null&&o.dias&&r)o.valor=Math.round(o.dias*r.valorDia*100)/100;if(o.valor==null)o.valor=0;o.extras=o.extras||0;if(o.usado===""||o.usado==null||isNaN(o.usado))o.usado=null;if(o.usado!=null&&(o.status==="Solicitado"||o.status==="Depositado"))o.status="Prestado contas";o.ref=(o.ini||today).slice(0,7);o.unidade=(o.unidade||"").toUpperCase();o.ajustado=false;delete o.regiao;
+    REF.forEach(([k])=>{if(!(+o[k+"Q"]>0)){o[k+"Q"]=null;o[k+"Vu"]=null;}});if(temRef(o))o.valor=somaRef(o);
+    else if(o.valor==null&&o.dias&&r)o.valor=Math.round(o.dias*r.valorDia*100)/100;if(o.valor==null)o.valor=0;o.extras=o.extras||0;if(o.usado===""||o.usado==null||isNaN(o.usado))o.usado=null;if(o.usado!=null&&(o.status==="Solicitado"||o.status==="Depositado"))o.status="Prestado contas";o.ref=(o.ini||today).slice(0,7);o.unidade=(o.unidade||"").toUpperCase();o.ajustado=false;delete o.regiao;
     const sd=adSaldo(o);salvarEm("adiantamentos","adiantamentos",o,"Adiantamento de "+nomeDe(o.colab)+" ("+brl(adTot(o))+(sd==null?"":sd>0?" · devolver "+brl(sd):sd<0?" · reembolsar "+brl(-sd):" · zerado")+")",chg);},novo?null:()=>excluirDe("adiantamentos",a.id,"Adiantamento de "+nomeDe(a.colab)));
   const u=$("#fm_usado");if(!u)return;const box=document.createElement("div");box.className="w2 adcalc";u.closest("label").after(box);
   const num=id=>{const e=$("#"+id);return e&&e.value!==""?+e.value:null;};
-  const calc=()=>{let v=num("fm_valor");const ini=$("#fm_ini").value,fim=$("#fm_fim").value;const d=ini&&fim&&fim>=ini?diff(ini,fim)+1:null;
+  const diasF=()=>{const ini=$("#fm_ini").value,fim=$("#fm_fim").value;return ini&&fim&&fim>=ini?diff(ini,fim)+1:null;};
+  const tab=()=>(ST.valoresRef||[]).find(x=>x.unidade===$("#fm_regiao").value)||valorDiaPara($("#fm_unidade").value)||{};
+  const tit=document.createElement("div");tit.className="w2 adref";tit.innerHTML=`<b>Refeições</b> <span class="muted">marque o que o colaborador vai receber: o valor unitário vem da tabela da região e pode ser alterado</span>`;$("#fm_cafeQ").closest("label").before(tit);
+  REF.forEach(([k,l,col])=>{const q=$("#fm_"+k+"Q"),vu=$("#fm_"+k+"Vu");const lb=q.closest("label");const c=document.createElement("input");c.type="checkbox";c.id="ck_"+k;c.checked=+q.value>0;lb.firstChild.before(c);lb.classList.add("refq");
+    const est=()=>{q.disabled=vu.disabled=!c.checked;};c.onchange=()=>{if(c.checked){if(!(+q.value>0))q.value=diasF()||1;if(vu.value==="")vu.value=tab()[col]!=null?tab()[col]:"";q.dataset.auto="1";}else{q.value="";vu.value="";}est();calc();};
+    q.addEventListener("input",()=>{q.dataset.auto="";});est();});
+  if(novo&&!REF.some(([k])=>+$("#fm_"+k+"Q").value>0))REF.forEach(([k])=>{const c=$("#ck_"+k);c.checked=true;c.onchange();});
+  const syncQ=()=>{const d=diasF();REF.forEach(([k])=>{const q=$("#fm_"+k+"Q");if($("#ck_"+k).checked&&q.dataset.auto&&d)q.value=d;});};
+  ["fm_ini","fm_fim"].forEach(id=>$("#"+id).addEventListener("change",()=>{syncQ();calc();}));
+  ["fm_regiao","fm_unidade"].forEach(id=>$("#"+id).addEventListener("change",()=>{const t=tab();REF.forEach(([k,,col])=>{const vu=$("#fm_"+k+"Vu");if($("#ck_"+k).checked&&t[col]!=null)vu.value=t[col];});calc();}));
+  REF.forEach(([k])=>["Q","Vu"].forEach(x=>$("#fm_"+k+x).addEventListener("input",calc)));
+  function calc(){const vEl=$("#fm_valor");const rr={};REF.forEach(([k])=>{rr[k+"Q"]=$("#ck_"+k)&&$("#ck_"+k).checked?num("fm_"+k+"Q"):null;rr[k+"Vu"]=num("fm_"+k+"Vu");});
+    if(temRef(rr)){vEl.value=somaRef(rr);vEl.readOnly=true;vEl.classList.add("calc");}else{vEl.readOnly=false;vEl.classList.remove("calc");}
+    let v=num("fm_valor");const ini=$("#fm_ini").value,fim=$("#fm_fim").value;const d=ini&&fim&&fim>=ini?diff(ini,fim)+1:null;
     if(v==null){const r=(ST.valoresRef||[]).find(x=>x.unidade===$("#fm_regiao").value)||valorDiaPara($("#fm_unidade").value);v=d&&r?Math.round(d*r.valorDia*100)/100:0;}
     const t={valor:v,extras:num("fm_extras")||0,usado:num("fm_usado")};const sd=adSaldo(t);
-    box.innerHTML=`<div><span>Adiantado</span><b>${brl(adTot(t))}</b></div><div><span>Usado</span><b>${t.usado==null?"—":brl(t.usado)}</b></div><div><span>${sd!=null&&sd<0?"A reembolsar ao colaborador":"Saldo a devolver"}</span><b class="${sd==null?"":sd>0.004?"dv":sd<-0.004?"rb":"zr"}">${sd==null?"—":brl(Math.abs(sd))}</b></div>`;};
+    box.innerHTML=`<div><span>Adiantado</span><b>${brl(adTot(t))}</b></div><div><span>Usado</span><b>${t.usado==null?"—":brl(t.usado)}</b></div><div><span>${sd!=null&&sd<0?"A reembolsar ao colaborador":"Saldo a devolver"}</span><b class="${sd==null?"":sd>0.004?"dv":sd<-0.004?"rb":"zr"}">${sd==null?"—":brl(Math.abs(sd))}</b></div>`;}
   ["fm_valor","fm_extras","fm_usado","fm_ini","fm_fim","fm_regiao","fm_unidade"].forEach(id=>{const e=$("#"+id);if(e){e.addEventListener("input",calc);e.addEventListener("change",calc);}});calc();}
 function vAlim(){const A=ST.adiantamentos;const refs=uniq(A.map(a=>a.ref));const cur=today.slice(0,7);const ref=UI.f.aref&&(refs.includes(UI.f.aref)||UI.f.aref==="todos")?UI.f.aref:(refs.includes(cur)?cur:refs[refs.length-1]);
   const tot=r=>A.filter(a=>a.ref===r&&a.status!=="Cancelado").reduce((s,a)=>s+(a.valor||0)+(a.extras||0),0);const mx=Math.max(1,...refs.map(tot));
@@ -622,7 +703,7 @@ function vAlim(){const A=ST.adiantamentos;const refs=uniq(A.map(a=>a.ref));const
    <div class="panel"><div class="ph"><div><h2>Quem mais recebeu</h2><div class="sub">${ref==="todos"?"Todos os meses":fRef(ref)} · alimentação + extras</div></div></div><div class="bars">${rk.slice(0,8).map(([c,v,d])=>`<div class="br"><a href="javascript:void 0" data-colab="${esc(c)}" class="nw" style="color:inherit;overflow:hidden;text-overflow:ellipsis">${esc(curto(c))}</a><div class="bt"><i style="width:${v/rmx*100}%;background:var(--p)"></i></div><span class="n">${brl0(v)}</span></div>`).join("")||'<div class="muted">Sem lançamentos.</div>'}</div></div></div>
    <div class="toolbar">${sel("f_ast","Status",["Solicitado","Depositado","Prestado contas","Cancelado"],UI.f.ast)}${sel("f_asd","Saldo",["A devolver","A reembolsar","Zerado","Aguardando prestação"],UI.f.asd)}<label style="flex-direction:row;align-items:center;gap:6px;align-self:center"><input type="checkbox" id="aConf" ${UI.f.alConf?"checked":""}> Só datas a conferir</label>
    <button class="btn" id="vRef">Tabela de valores</button><button class="btn pri" id="nv" style="margin-left:auto">${ic("plus")} Adiantamento</button></div>`+
-   tabela("tAd",[["Colaborador",a=>nomeDe(a.colab),a=>`<b>${esc(nomeDe(a.colab))}</b><div class="muted" style="font-size:12px">${esc(a.unidade||"")}</div>`],["Período",a=>a.ini,a=>`<span class="nw">${fD(a.ini)} a ${fD(a.fim)}</span>${a.ajustado?`<div style="font-size:12px">${pill("warn","digitado: "+a.periodoTxt)}</div>`:""}`],["Dias",a=>a.dias,a=>a.dias==null?"—":a.dias,"n"],["CC",a=>a.cc,a=>esc(a.cc||"—"),"nw"],["Alimentação",a=>a.valor,a=>brl(a.valor),"n"],["Extras",a=>a.extras,a=>a.extras?brl(a.extras)+`<div class="muted" style="font-size:11.5px">${esc(a.obsExtras||"")}</div>`:"—","n"],["Adiantado",a=>adTot(a),a=>`<b>${brl(adTot(a))}</b>`,"n"],["Usado",a=>adUsou(a)?+a.usado:null,a=>adUsou(a)?brl(+a.usado)+(a.obsUso?`<div class="muted" style="font-size:11.5px">${esc(a.obsUso)}</div>`:""):'<span class="muted">—</span>',"n"],["Saldo",a=>adSaldo(a),a=>saldoHTML(a),"n"],["Status",a=>a.status,a=>pill(a.status==="Prestado contas"?"ok":a.status==="Cancelado"?"bad":a.status==="Solicitado"?"warn":"info",a.status)]],L,a=>editarAd(a));
+   tabela("tAd",[["Colaborador",a=>nomeDe(a.colab),a=>`<b>${esc(nomeDe(a.colab))}</b><div class="muted" style="font-size:12px">${esc(a.unidade||"")}</div>`],["Período",a=>a.ini,a=>`<span class="nw">${fD(a.ini)} a ${fD(a.fim)}</span>${a.ajustado?`<div style="font-size:12px">${pill("warn","digitado: "+a.periodoTxt)}</div>`:""}`],["Dias",a=>a.dias,a=>a.dias==null?"—":a.dias,"n"],["CC",a=>a.cc,a=>esc(a.cc||"—"),"nw"],["Alimentação",a=>a.valor,a=>brl(a.valor)+(temRef(a)?`<div class="muted" style="font-size:11.5px;white-space:normal;max-width:190px;margin-left:auto">${esc(refTxt(a))}</div>`:""),"n"],["Extras",a=>a.extras,a=>a.extras?brl(a.extras)+`<div class="muted" style="font-size:11.5px">${esc(a.obsExtras||"")}</div>`:"—","n"],["Adiantado",a=>adTot(a),a=>`<b>${brl(adTot(a))}</b>`,"n"],["Usado",a=>adUsou(a)?+a.usado:null,a=>adUsou(a)?brl(+a.usado)+(a.obsUso?`<div class="muted" style="font-size:11.5px">${esc(a.obsUso)}</div>`:""):'<span class="muted">—</span>',"n"],["Saldo",a=>adSaldo(a),a=>saldoHTML(a),"n"],["Status",a=>a.status,a=>pill(a.status==="Prestado contas"?"ok":a.status==="Cancelado"?"bad":a.status==="Solicitado"?"warn":"info",a.status)]],L,a=>editarAd(a));
   $$("[data-aref]").forEach(b=>b.onclick=()=>{UI.f.aref=b.dataset.aref;salvaUI();render();});bindF(["ast","asd"]);$("#aConf").onchange=e=>{UI.f.alConf=e.target.checked?"1":"";render();};
   $("#nv").onclick=()=>editarAd(null);$("#vRef").onclick=editarValores;bindGo();}
 function editarValores(){if(!podeEditar(editarValores))return;const V=ST.valoresRef||[];openModal(`<h2>Valores de refeição por unidade</h2><p class="muted">Valor por dia usado nos adiantamentos (planilha "Valores refeições").</p><form id="vf"><div class="tw"><table><thead><tr><th>Unidade / região</th><th class="n">Por dia</th><th class="n">Alimentação</th><th class="n">Hotel</th><th class="n">Café</th></tr></thead><tbody>${V.map((r,i)=>`<tr><td>${esc(r.unidade)}</td>${["valorDia","alimentacao","hotel","cafe"].map(k=>`<td class="n"><input type="number" step="0.01" data-v="${i}|${k}" value="${r[k]==null?"":r[k]}" style="width:96px;text-align:right"></td>`).join("")}</tr>`).join("")}</tbody></table></div><div class="mact"><button type="button" class="btn" data-close>Cancelar</button><button class="btn pri">Salvar</button></div></form>`);
@@ -747,7 +828,7 @@ RL.alimentacao=(L,rot)=>{const T=adTot;const por={},cc={};L.forEach(a=>{const p=
    {t:"barras",titulo:"Quem mais recebeu",itens:Object.entries(por).sort((a,b)=>b[1][4]-a[1][4]).slice(0,10).map(([c,v])=>[nomeDe(c),v[4],brl0(v[4])])},
    {t:"tabela",titulo:"Por colaborador",cols:[{h:"Colaborador",w:62},{h:"Lançamentos",f:"n"},{h:"Dias",f:"n"},{h:"Alimentação",f:"brl"},{h:"Extras",f:"brl"},{h:"Adiantado",f:"brl"},{h:"Usado",f:"brl"},{h:"Saldo",f:"brl"}],rows:Object.entries(por).sort((a,b)=>b[1][4]-a[1][4]).map(([c,v])=>[nomeDe(c)].concat(v))},
    {t:"tabela",titulo:"Por centro de custo",cols:[{h:"CC / obra",w:40},{h:"Colaboradores",f:"n"},{h:"Dias",f:"n"},{h:"Total",f:"brl"}],rows:Object.entries(cc).sort((a,b)=>b[1][2]-a[1][2]).map(([k,v])=>[k,v[0].size,v[1],v[2]])},
-   {t:"tabela",titulo:"Lançamentos",cols:[{h:"Colaborador",w:44},{h:"Unid."},{h:"Início",f:"d"},{h:"Fim",f:"d"},{h:"Dias",f:"n"},{h:"CC"},{h:"Alimentação",f:"brl"},{h:"Extras",f:"brl"},{h:"Usado",f:"brl"},{h:"Saldo",f:"brl"},{h:"Status"}],rows:L.slice().sort((a,b)=>(a.ini||"").localeCompare(b.ini||"")).map(a=>[nomeDe(a.colab),a.unidade||"",a.ini,a.fim,a.dias,a.cc||"",a.valor,a.extras||null,adUsou(a)?+a.usado:null,adSaldo(a),a.status||""])}]};};
+   {t:"tabela",titulo:"Lançamentos",cols:[{h:"Colaborador",w:44},{h:"Unid."},{h:"Início",f:"d"},{h:"Fim",f:"d"},{h:"Dias",f:"n"},{h:"CC"},{h:"Refeições",w:40},{h:"Alimentação",f:"brl"},{h:"Extras",f:"brl"},{h:"Usado",f:"brl"},{h:"Saldo",f:"brl"},{h:"Status"}],rows:L.slice().sort((a,b)=>(a.ini||"").localeCompare(b.ini||"")).map(a=>[nomeDe(a.colab),a.unidade||"",a.ini,a.fim,a.dias,a.cc||"",temRef(a)?refTxt(a):"",a.valor,a.extras||null,adUsou(a)?+a.usado:null,adSaldo(a),a.status||""])}]};};
 RL.ferias=(L,sub)=>({titulo:"Férias",sub:sub||"Programação e saldos · "+fD(today),arquivo:"Ferias",paisagem:true,secoes:[{t:"kpis",itens:[["Colaboradores",L.length],["Em férias hoje",L.filter(f=>ferInfo(f).agora).length],["Saem em 60 dias",L.filter(f=>{const i=ferInfo(f);return i.prox&&diff(today,i.prox.ini)<=60;}).length],["Data limite em risco",L.filter(f=>(ferInfo(f).a||[])[0]==="bad").length,"","bad"],["Saldo a programar",L.reduce((s,f)=>s+(ferInfo(f).saldo||0),0)+" dias"]]},
   {t:"tabela",titulo:"Férias por colaborador",cols:[{h:"Colaborador",w:52},{h:"Grupo"},{h:"Aquisitivo início",f:"d"},{h:"Aquisitivo fim",f:"d"},{h:"Data limite",f:"d"},{h:"Saldo",f:"n"},{h:"Programado",w:52},{h:"Abono",f:"n"},{h:"Saldo final",f:"n"},{h:"Atenção",w:50}],
    rows:L.slice().sort((a,b)=>(a.limite||"9").localeCompare(b.limite||"9")).map(f=>{const i=ferInfo(f);return [nomeDe(f.colab),f.grupo||"",f.aqIni,f.aqFim,f.limite,f.saldo,(f.periodos||[]).map(p=>fD(p.ini)+" a "+fD(p.fim)+(p.dias?" ("+p.dias+"d)":"")).join("; "),f.abono||null,i.saldo,i.a?i.a[1]:(f.obs||"")];}),cor:(r,c)=>c===9||c===4?corTxt(r[9]):""}]});
@@ -828,10 +909,11 @@ const LIBS=[["lib/xlsx.full.min.js","XLSX"],["lib/jspdf.umd.min.js","jspdf"],["l
 let gerandoHTML=false;
 async function gerarPainelHTML(){if(gerandoHTML)return;if(!pode("exportar")){toast("Seu usuário não tem a tela Relatórios liberada.");return;}gerandoHTML=true;toast("Gerando o painel HTML…");
   try{const pega=async(u,cache)=>{const r=await fetch(u,{cache:cache||"no-store"});if(!r.ok)throw new Error("não consegui ler "+u);return r.text();};
-    let html=await pega("index.html");if(!html.startsWith("<!DOCTYPE"))throw new Error("modelo do app indisponível");
+    let html=null;try{html=await pega("index.html");}catch(e){}if(!html||!html.startsWith("<!DOCTYPE"))html=SRC0;if(!html)throw new Error("modelo do app indisponível");
+    html=html.replace(/<script id="seed" type="application\/json">[\s\S]*?<\/script>\n?/,"");
     const inl=(code)=>code.replace(/<\/script/gi,"<\\/script");
     for(const f of ["parser.js","bd.js"]){const tag='<script src="'+f+'"><\/script>';const k=html.indexOf(tag);if(k<0)continue;html=html.slice(0,k)+"<script>"+inl(await pega(f))+"<\/script>"+html.slice(k+tag.length);}
-    let libs="",off=0;for(const [loc] of LIBS){try{libs+='<script data-lib="'+loc+'">'+inl(await pega(loc,"force-cache"))+"<\/script>\n";off++;}catch(e){}}
+    let libs="",off=0;for(const [loc] of LIBS){if(html.includes('data-lib="'+loc+'"')){off++;continue;}try{libs+='<script data-lib="'+loc+'">'+inl(await pega(loc,"force-cache"))+"<\/script>\n";off++;}catch(e){}}
     await resolverNomes([EU.id]);
     const d={};MODS.filter(m=>m!=="users").forEach(m=>d[m]=clone(ST[m]));d.readOnly=true;d.geradoEm=nowS();d.geradoPor=EU.id?nomeU(EU.id):"";d.origem=origem;
     const json=JSON.stringify(d).replace(/</g,"\\u003c").replace(/\u2028/g,"\\u2028").replace(/\u2029/g,"\\u2029");
@@ -866,6 +948,7 @@ function vRel(){resolverNomes(allLog().map(e=>e.por));
 /* ---------- início ---------- */
 (async()=>{const emb=document.getElementById("state");
   if(emb){try{ST=JSON.parse(emb.textContent);RO=!!ST.readOnly;origem=ST.origem||"Painel de consulta";}catch(e){ST=null;}}
+  const sd=document.getElementById("seed");if(!ST&&sd){try{ST=JSON.parse(sd.textContent);}catch(e){}}
   if(!ST){try{const r=await fetch("seed.json");ST=await r.json();}catch(e){$("#root").innerHTML='<div class="loading">Não consegui carregar os dados iniciais. Recarregue a página.</div>';return;}}
   ["passagens","hospedagens","adiantamentos","valoresRef","ferias","veiculos"].forEach(k=>ST[k]=ST[k]||[]);ST.validade=ST.validade||{};ST.users=ST.users||{};
   if(RO){indexar();shell();render();stSalvo("Painel só para consulta","off");return;}

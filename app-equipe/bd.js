@@ -29,7 +29,7 @@
       ["Solicitação logística", "solicLog", "s", 12], ["Diária (R$)", "valorDia", "m", 12], ["Endereço / link", "endereco", "s", 40], ["Observações", "obs", "s", 30]] },
     Adiantamentos: { chave: "adiantamentos", cols: [
       ["ID", "id", "s", 8], ["ID colaborador", "colab", "s", 16], ["Colaborador", "_nome", "s", 30], ["Unidade", "unidade", "s", 9], ["Mês de referência", "ref", "s", 11], ["Início", "ini", "d", 12], ["Fim", "fim", "d", 12],
-      ["Dias", "dias", "n", 7], ["CC / obra", "cc", "s", 12], ["Alimentação (R$)", "valor", "m", 13], ["Extras (R$)", "extras", "m", 12], ["Motivo extras", "obsExtras", "s", 16], ["Valor usado (R$)", "usado", "m", 13], ["Saldo a devolver (R$)", "_saldo", "m", 14], ["Obs. prestação de contas", "obsUso", "s", 24],
+      ["Dias", "dias", "n", 7], ["CC / obra", "cc", "s", 12], ["Café (qtd)", "cafeQ", "n", 9], ["Café (R$ un.)", "cafeVu", "m", 11], ["Almoço (qtd)", "almQ", "n", 9], ["Almoço (R$ un.)", "almVu", "m", 11], ["Jantar (qtd)", "janQ", "n", 9], ["Jantar (R$ un.)", "janVu", "m", 11], ["Alimentação (R$)", "valor", "m", 13], ["Extras (R$)", "extras", "m", 12], ["Motivo extras", "obsExtras", "s", 16], ["Valor usado (R$)", "usado", "m", 13], ["Saldo a devolver (R$)", "_saldo", "m", 14], ["Obs. prestação de contas", "obsUso", "s", 24],
       ["Status", "status", "s", 14, ["Solicitado", "Depositado", "Prestado contas", "Cancelado"]], ["Período como digitado", "periodoTxt", "s", 16], ["Data a conferir", "ajustado", "b", 10]] },
     Valores_Refeicao: { chave: "valoresRef", cols: [["Unidade / região", "unidade", "s", 28], ["Valor por dia (R$)", "valorDia", "m", 14], ["Alimentação (R$)", "alimentacao", "m", 14], ["Hotel (R$)", "hotel", "m", 12], ["Café (R$)", "cafe", "m", 12]] },
     Ferias: { chave: "ferias", cols: [
@@ -83,7 +83,7 @@
     const val = (c, v) => { if (c[2] === "d") return isoCel(v, d1904); if (c[2] === "n" || c[2] === "m") { if (v == null || v === "") return null; const n = typeof v === "number" ? v : +String(v).replace(/\./g, "").replace(",", "."); return isNaN(n) ? null : n; }
       if (c[2] === "b") return simnao(v); return v == null ? "" : String(v).trim(); };
     const objs = aba => { const t = lerAba(aba); if (!t) return null; const A = ABAS[aba];
-      const idx = A.cols.map(c => t.H.indexOf(c[0])); A.cols.forEach((c, i) => { if (idx[i] < 0 && !c[1].startsWith("_") && !["usado", "obsUso"].includes(c[1])) avisos.push(aba + ": coluna " + c[0] + " não encontrada"); });
+      const idx = A.cols.map(c => t.H.indexOf(c[0])); A.cols.forEach((c, i) => { if (idx[i] < 0 && !c[1].startsWith("_") && !["usado", "obsUso", "cafeQ", "cafeVu", "almQ", "almVu", "janQ", "janVu"].includes(c[1])) avisos.push(aba + ": coluna " + c[0] + " não encontrada"); });
       return t.R.map(r => { const o = {}; A.cols.forEach((c, i) => { if (idx[i] >= 0 && !c[1].startsWith("_")) { const v = val(c, r[idx[i]]); if (v !== undefined && v !== "" && v !== null) o[c[1]] = v; } }); return o; }); };
     let n = 0; const novoId = p => p + Date.now().toString(36) + (++n);
     S.colabs = (objs("Colaboradores") || []).filter(p => p.nome).map(p => Object.assign({ id: p.mat ? "m" + p.mat : novoId("c"), trein: {} }, p));
