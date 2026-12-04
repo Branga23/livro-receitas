@@ -37,6 +37,27 @@ button,input,select,textarea{font:inherit;color:inherit}
 .chg{margin-top:5px;padding:6px 9px;background:var(--surf2);border-radius:7px;font-size:12.5px;display:flex;flex-direction:column;gap:2px}.chg s{color:var(--ink2)}
 .dia{font-size:12.5px;font-weight:600;color:var(--ink2);padding:12px 4px 2px;border-bottom:1px solid var(--line)}
 details.hist{margin-top:14px;border-top:1px solid var(--line);padding-top:10px;font-size:13px}details.hist summary{cursor:pointer;color:var(--ink2)}
+.bcol{margin-left:auto;width:30px;height:30px;border-radius:8px;border:1px solid #1E3048;background:transparent;color:#8FA6BF;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}.bcol:hover{background:#15283F;color:#fff}.bcol .i{width:16px;height:16px}
+.app.col .brand{flex-direction:column;gap:8px;padding-bottom:10px}.app.col .bcol{margin-left:0}.app.col .bcol svg{transform:rotate(180deg)}
+.exp{position:relative}.menu{position:absolute;right:0;top:44px;background:var(--surf);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:6px;min-width:230px;z-index:40;display:flex;flex-direction:column}.menu[hidden]{display:none}
+.menu button,.menu a{display:flex;gap:9px;align-items:center;border:0;background:none;padding:9px 11px;border-radius:7px;cursor:pointer;font-size:14px;color:var(--ink);text-decoration:none;text-align:left}.menu button:hover,.menu a:hover{background:var(--surf2)}.menu hr{border:0;border-top:1px solid var(--line);margin:4px 0}.menu small{color:var(--ink2);font-size:11.5px;padding:2px 11px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}.rc{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.rc h3{margin:0;font-size:15.5px;display:flex;gap:9px;align-items:center}.rc h3 .i{color:var(--p)}.rc p{margin:0;font-size:13px;color:var(--ink2);flex:1}.rc .act{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.rc label{display:flex;flex-direction:column;font-size:12px;color:var(--ink2);gap:3px;flex:1;min-width:150px}
+.login{min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(160deg,light-dark(#E8F1FA,#0B1A2C) 0%,light-dark(#F5F8FB,#0D1520) 55%,light-dark(#FFFFFF,#0A111A) 100%)}
+.lcard{width:100%;max-width:400px;background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:32px 30px;box-shadow:0 12px 40px rgba(0,58,110,.10)}
+.lcard h1{font-size:22px;margin:0 0 6px}.lcard p{margin:0 0 16px}.lcard .f{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:600;color:var(--ink2);margin-bottom:12px}
+.lcard input{padding:10px 12px;border-radius:10px;font-size:15px}.lcard input:focus{outline:none;border-color:var(--p2);box-shadow:0 0 0 3px rgba(0,120,212,.15)}
+.lcard .err{color:var(--bad);font-size:13px;min-height:18px;margin:-2px 0 10px}.lfoot{margin-top:14px;text-align:center}.lcard .btn.w{width:100%;justify-content:center}
+.lbrand{display:flex;gap:11px;align-items:center;margin-bottom:18px}.lbrand img{width:44px;height:44px}.lbrand b{display:block;font-size:17px;line-height:1.15}.lbrand span{font-size:12px;color:var(--ink2)}
+.tema-login{position:fixed;top:16px;right:16px}
+.uchip{display:flex;align-items:center;gap:8px;padding:8px;background:#12243A;border:1px solid #1E3048;border-radius:10px;margin-bottom:4px;color:#fff}
+.uchip .ub{background:none;border:0;color:#8FA6BF;cursor:pointer;width:28px;height:28px;border-radius:7px;display:grid;place-items:center;flex:none}.uchip .ub:hover{background:#15283F;color:#fff}.uchip .ub .i{width:16px;height:16px}
+.app.col .uchip{flex-direction:column;gap:4px;padding:6px 0}.app.col .uchip #btnSenha{display:none}
+.tchip{display:inline-block;padding:2px 8px;margin:2px 2px 2px 0;border-radius:999px;background:var(--pale);color:var(--p);font-size:11.5px;white-space:nowrap}
+.uh{font-size:13.5px;margin:16px 0 8px}.ckgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px}
+.ck{display:flex;gap:8px;align-items:flex-start;font-size:13px;cursor:pointer;color:var(--ink)}.ck input{margin-top:3px}
+.robar{background:var(--pale);color:var(--p);border-radius:10px;padding:9px 14px;margin-bottom:14px;font-size:13px}
+.rc.dest{border-color:var(--p);box-shadow:inset 3px 0 0 var(--p)}
 .dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:#8FA6BF;flex:none}.dot.on{background:#3CC27A}.dot.off{background:#E2AE4A}
 .top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);display:flex;align-items:center;gap:14px;padding:12px clamp(16px,2.4vw,28px);border-bottom:1px solid var(--line)}
 .top h1{margin:0;font-size:24px;line-height:1.1;letter-spacing:-.01em}.crumb{font-size:12px;color:var(--ink2)}
@@ -111,8 +132,8 @@ tbody tr.ck{cursor:pointer}tbody tr.ck:hover td{background:var(--surf2)}
 .loading{display:grid;place-items:center;height:100vh;color:var(--ink2)}
 @media(prefers-reduced-motion:reduce){.drawer{transition:none}}
 @media(max-width:1100px){.cols{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:820px){.app,.app.col{grid-template-columns:minmax(0,1fr)}.side{position:fixed;left:0;transform:translateX(-100%);transition:transform .2s;width:250px}.app.mopen .side{transform:none}#mb{display:inline-flex}#bc{display:none}.app.col .nav a span,.app.col .brand div,.app.col .sfoot span{display:initial}.app.col .un{display:flex}.app.col .ubox{justify-content:flex-start;padding:8px}.search{width:auto;flex:1}.top h1{font-size:19px}.crumb{display:none}.tlr,.tlh{grid-template-columns:120px minmax(0,1fr)}}
-@media(max-width:600px){.fg{grid-template-columns:minmax(0,1fr)}.br{grid-template-columns:90px minmax(0,1fr) 54px}.kpi .v{font-size:23px}.dl{grid-template-columns:120px minmax(0,1fr)}.top{flex-wrap:wrap}.search{order:5;flex-basis:100%}}
+@media(max-width:820px){.app,.app.col{grid-template-columns:minmax(0,1fr)}.side{position:fixed;left:0;transform:translateX(-100%);transition:transform .2s;width:250px}.app.mopen .side{transform:none}#mb{display:inline-flex}#bc{display:none}.app.col .nav a span,.app.col .brand div,.app.col .sfoot span{display:initial}.app.col .un{display:flex}.app.col .uchip{flex-direction:row;padding:8px}.app.col .uchip #btnSenha{display:grid}.app.col .ubox{justify-content:flex-start;padding:8px}.search{width:auto;flex:1}.top h1{font-size:19px}.crumb{display:none}.tlr,.tlh{grid-template-columns:120px minmax(0,1fr)}}
+@media(max-width:600px){.ckgrid{grid-template-columns:minmax(0,1fr)}#bExp span{display:none}.fg{grid-template-columns:minmax(0,1fr)}.br{grid-template-columns:90px minmax(0,1fr) 54px}.kpi .v{font-size:23px}.dl{grid-template-columns:120px minmax(0,1fr)}.top{flex-wrap:wrap}.search{order:5;flex-basis:100%}}
 </style></head>
 <body>
 <div id="root"><div class="loading">Carregando a equipe…</div></div>
@@ -142,11 +163,12 @@ const strip=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toL
 const clone=o=>JSON.parse(JSON.stringify(o));
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function toast(m){const d=document.createElement("div");d.textContent=m;$("#toast").appendChild(d);setTimeout(()=>d.remove(),4500);}
-const IC={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',users:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2c3 .3 5.5 2.6 5.5 5.8"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',plane:'<path d="M2 16l20-8-4 12-5-4-3 4v-5"/><path d="M13 16l9-8"/>',bed:'<path d="M3 18V7M3 14h18v4M21 14v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="10.5" r="1.8"/>',food:'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 1-3 4-3 7h3v11"/>',shield:'<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',car:'<path d="M5 16h14M3 16v-4l2-5h14l2 5v4h-2M5 16H3"/><circle cx="7.5" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/>',data:'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',chev:'<path d="M15 6l-6 6 6 6"/>',list:'<path d="M4 6h16M4 12h16M4 18h16"/>',plus:'<path d="M12 5v14M5 12h14"/>',up:'<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 20h16"/>',down:'<path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 20h16"/>',moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',alert:'<path d="M12 3l9 17H3z"/><path d="M12 10v4M12 17v.5"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>'};
+const IC={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',users:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2c3 .3 5.5 2.6 5.5 5.8"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',plane:'<path d="M2 16l20-8-4 12-5-4-3 4v-5"/><path d="M13 16l9-8"/>',bed:'<path d="M3 18V7M3 14h18v4M21 14v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="10.5" r="1.8"/>',food:'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 1-3 4-3 7h3v11"/>',shield:'<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',car:'<path d="M5 16h14M3 16v-4l2-5h14l2 5v4h-2M5 16H3"/><circle cx="7.5" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/>',data:'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',chev:'<path d="M15 6l-6 6 6 6"/>',list:'<path d="M4 6h16M4 12h16M4 18h16"/>',plus:'<path d="M12 5v14M5 12h14"/>',up:'<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 20h16"/>',down:'<path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 20h16"/>',moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',alert:'<path d="M12 3l9 17H3z"/><path d="M12 10v4M12 17v.5"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>',out:'<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3"/>',lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',doc:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',grid:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>'};
 const ic=n=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+IC[n]+"</svg>";
 
 /* ---------- estado ---------- */
-const MODS=["colabs","passagens","hospedagens","adiantamentos","valoresRef","ferias","veiculos","escala","validade"];
+const MODS=["colabs","passagens","hospedagens","adiantamentos","valoresRef","ferias","veiculos","escala","validade","users"];
+let RO=false;
 const TREIN=window.EquipeBD.TREIN;
 let ST=null, DB=null, USER=null, MEUID=null;
 const LS="clemar-equipe-v1", LSUI="clemar-equipe-ui-v1";
@@ -201,87 +223,211 @@ function alertas(){const A=[];const add=(t,mod,titulo,msg,id,ord)=>A.push({t,mod
 
 /* ---------- usuário e histórico de edições ---------- */
 let sujo=new Set(), tSave=null, origem="Dados das planilhas de 04/12/26";
-let EU={id:"",verif:false}, PODE=null, NOMES={}, PEND=new Set(), LOGS={}, MEULOG=[], logSujo=false, logOk=false;
-const LSNOME="clemar-equipe-nome";
-const MODL={colabs:"Equipe",passagens:"Passagens",hospedagens:"Hospedagem",adiantamentos:"Alimentação",valoresRef:"Alimentação",ferias:"Férias",veiculos:"Veículos",escala:"Escala",validade:"Segurança",seguranca:"Segurança",dados:"Banco de dados"};
-const ACAO={incluiu:"incluiu",alterou:"alterou",excluiu:"excluiu",importou:"importou"};
-const verifU=id=>!!id&&!id.startsWith("local:");
-function nomeU(id){if(!id)return "Sem identificação";if(!verifU(id))return id.slice(6);return NOMES[id]||"Alguém da equipe";}
+let EU={id:""}, PODE=null, NOMES={}, PEND=new Set(), LOGS={}, MEULOG=[], logSujo=false, logOk=false;
+const MODL={usuarios:"Usuários",users:"Usuários",colabs:"Equipe",passagens:"Passagens",hospedagens:"Hospedagem",adiantamentos:"Alimentação",valoresRef:"Alimentação",ferias:"Férias",veiculos:"Veículos",escala:"Escala",validade:"Segurança",seguranca:"Segurança",dados:"Banco de dados"};
+const ACAO={incluiu:"incluiu",alterou:"alterou",excluiu:"excluiu",importou:"importou",exportou:"gerou"};
+const verifU=id=>!!id&&!id.startsWith("local:")&&!id.startsWith("u:");
+const semLogin=id=>!!id&&id.startsWith("local:");
+function nomeU(id){if(!id)return "Atualização sem usuário";if(id.startsWith("u:")){const u=(ST.users||{})[id.slice(2)];return u&&u.nome?u.nome:id.slice(2);}if(semLogin(id))return id.slice(6);return NOMES[id]||"Alguém da equipe";}
 function iniciais(n){const p=String(n||"?").trim().split(/\s+/);return ((p[0]||"?")[0]+(p.length>1?p[p.length-1][0]:"")).toUpperCase();}
 const fH=x=>new Date(x).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"2-digit",hour:"2-digit",minute:"2-digit"});
-const uSpan=id=>`<span data-uid="${esc(id||"")}">${esc(nomeU(id))}</span>${id&&!verifU(id)?' <span class="pill" title="Nome digitado sem login">não verificado</span>':""}`;
+const uSpan=id=>`<span data-uid="${esc(id||"")}">${esc(nomeU(id))}</span>${semLogin(id)?' <span class="pill" title="Nome digitado sem login">não verificado</span>':""}`;
 async function resolverNomes(ids){if(!USER)return;const f=[...new Set(ids)].filter(i=>verifU(i)&&!(i in NOMES)&&!PEND.has(i));if(!f.length)return;f.forEach(i=>PEND.add(i));
   let ps={};try{ps=await USER.profiles(f)||{};}catch(e){f.forEach(i=>PEND.delete(i));return;}
   f.forEach(i=>{NOMES[i]=(ps[i]&&ps[i].name)||"";PEND.delete(i);});$$("[data-uid]").forEach(el=>{el.textContent=nomeU(el.dataset.uid);});pintaUser();render();}
 function allLog(){const m=new Map();Object.entries(LOGS).forEach(([u,a])=>(a||[]).forEach(e=>{const x=Object.assign({por:u},e);m.set(x.em+"|"+x.por,x);}));MEULOG.forEach(e=>m.set(e.em+"|"+e.por,e));return [...m.values()].sort((a,b)=>b.em.localeCompare(a.em));}
 function histItem(e,semMod){return `<div class="hi"><span class="av sm">${esc(iniciais(nomeU(e.por)))}</span><div><div><b>${uSpan(e.por)}</b> <span class="muted">${esc(ACAO[e.acao]||e.acao||"alterou")} · ${esc(fH(e.em))}</span>${semMod?"":" "+pill("info",MODL[e.mod]||e.mod||"—")}</div><div>${esc(e.o)}</div>${(e.c||[]).length?`<div class="chg">${e.c.map(x=>`<div><span class="muted">${esc(x[0])}:</span> <s>${esc(x[1])}</s> → <b>${esc(x[2])}</b></div>`).join("")}</div>`:""}</div></div>`;}
+/* ---------- usuários, login e permissões (mesmo modelo do App Clemar Obras) ----------
+   Organiza o acesso dentro do app. Quem tem o arquivo do banco abre no Excel e vê tudo. */
+function sha256(str){
+  const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const b=new TextEncoder().encode(str); const l=b.length; const n=((l+9+63)>>6)<<6; const m=new Uint8Array(n); m.set(b); m[l]=0x80;
+  const dv=new DataView(m.buffer); dv.setUint32(n-4,(l*8)>>>0); dv.setUint32(n-8,Math.floor(l/0x20000000));
+  let h=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]; const w=new Uint32Array(64); const r=(x,k)=>(x>>>k)|(x<<(32-k));
+  for(let o=0;o<n;o+=64){ for(let i=0;i<16;i++)w[i]=dv.getUint32(o+i*4); for(let i=16;i<64;i++){ const s0=r(w[i-15],7)^r(w[i-15],18)^(w[i-15]>>>3), s1=r(w[i-2],17)^r(w[i-2],19)^(w[i-2]>>>10); w[i]=(w[i-16]+s0+w[i-7]+s1)>>>0; }
+    let [a,bb,c,d,e,f,g,hh]=h;
+    for(let i=0;i<64;i++){ const S1=r(e,6)^r(e,11)^r(e,25), ch=(e&f)^(~e&g), t1=(hh+S1+ch+K[i]+w[i])>>>0, S0=r(a,2)^r(a,13)^r(a,22), mj=(a&bb)^(a&c)^(bb&c), t2=(S0+mj)>>>0; hh=g; g=f; f=e; e=(d+t1)>>>0; d=c; c=bb; bb=a; a=(t1+t2)>>>0; }
+    h=[(h[0]+a)>>>0,(h[1]+bb)>>>0,(h[2]+c)>>>0,(h[3]+d)>>>0,(h[4]+e)>>>0,(h[5]+f)>>>0,(h[6]+g)>>>0,(h[7]+hh)>>>0]; }
+  return h.map(x=>x.toString(16).padStart(8,"0")).join("");
+}
+function hashSenha(senha,salt){ let x=salt+":"+senha; for(let i=0;i<2000;i++)x=sha256(salt+x); return x; }
+function novoSal(){ const a=new Uint8Array(12); try{ crypto.getRandomValues(a); }catch(e){ for(let i=0;i<12;i++)a[i]=Math.random()*256|0; } return [...a].map(v=>v.toString(16).padStart(2,"0")).join(""); }
+const TELAS=window.EquipeBD.TELAS, TELA_L=Object.fromEntries(TELAS);
+const SS_USER="clemar-equipe-sessao";
+let USU=null, BDPRONTO=false;
+const usuarios=()=>ST.users||(ST.users={});
+const normLogin=s=>strip(s||"").replace(/\s+/g,"");
+const nowS=()=>new Date().toISOString();
+function sessao(){ try{ const [l,hp]=String(sessionStorage.getItem(SS_USER)||"").split("|"); const u=l&&usuarios()[l]; if(u&&u.ativo!==false&&u.hash&&u.hash.slice(0,16)===hp){ USU=Object.assign({login:l},u); EU={id:"u:"+l}; return true; } }catch(e){} USU=null; EU={id:""}; return false; }
+function podeTela(id){ if(RO)return !["usuarios","dados","historico"].includes(id); if(!USU)return false; if(USU.admin)return true; if(id==="usuarios")return false; return (USU.telas||[]).includes(id); }
+function pode(a){ if(RO)return a==="exportar"; if(!USU)return false; if(USU.admin)return true; if(a==="admin")return false; if(a==="exportar")return podeTela("relatorios"); return !!USU[a]; }
+function primeiraTela(){ const t=TELAS.find(t=>podeTela(t[0])); return t?t[0]:(USU&&USU.admin?"usuarios":null); }
+function telaLogin(msg){
+  USU=null; EU={id:""}; closeModal(); $("#drawer").classList.remove("open");
+  const semUsuarios=!Object.values(usuarios()).some(u=>u.ativo!==false);
+  $("#root").innerHTML=`<div class="login"><div class="lcard">
+   <div class="lbrand"><img alt="" src="${$('link[rel=icon]').href}"><div><b>Clemar · Equipe CLI</b><span>Viagens, segurança e férias</span></div></div>
+   ${!BDPRONTO?`<p class="muted">Carregando os usuários…</p>`:semUsuarios?`<h1>Primeiro acesso</h1><p class="muted">Crie o usuário <b>administrador</b>. Ele define quem entra e o que cada pessoa vê.</p>
+    <form id="lf"><label class="f">Seu nome<input id="lNome" autocomplete="name" required></label><label class="f">Usuário<input id="lUser" autocomplete="username" required placeholder="ex.: gustavo"></label>
+    <label class="f">Senha<input id="lPass" type="password" autocomplete="new-password" required></label><label class="f">Repita a senha<input id="lPass2" type="password" autocomplete="new-password" required></label>
+    <div class="err" id="lErr">${esc(msg||"")}</div><button class="btn pri w">Criar administrador e entrar</button></form>`
+   :`<h1>Entrar</h1><p class="muted">Entre com seu usuário e senha.</p><form id="lf"><label class="f">Usuário<input id="lUser" autocomplete="username" required></label>
+    <label class="f">Senha<input id="lPass" type="password" autocomplete="current-password"></label><div class="err" id="lErr">${esc(msg||"")}</div>
+    <button class="btn pri w">Entrar</button></form>`}
+   ${BDPRONTO?`<div class="lfoot"><button class="btn sm" id="lAtu">${ic("up")} ${semUsuarios?"Já tenho o banco com usuários: Atualizar":"Atualizar usuários pelo banco"}</button></div>`:""}
+   <p class="muted" style="font-size:11.5px;margin:14px 0 0">Os dados ficam no banco da equipe e no arquivo BD_Equipe_CLI.xlsx: guarde o arquivo em pasta com acesso restrito.</p></div></div>`;
+  const tb=document.createElement("button");tb.className="ib tema-login";tb.id="bt";$(".login").appendChild(tb);tb.onclick=()=>{const cur=document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");UI.tema=cur==="dark"?"light":"dark";aplicaTema();salvaUI();tb.innerHTML=ic(UI.tema==="dark"?"sun":"moon");};aplicaTema();tb.innerHTML=ic((document.documentElement.dataset.theme||"light")==="dark"?"sun":"moon");tb.setAttribute("aria-label","Alternar tema");
+  if(!BDPRONTO)return;
+  $("#lAtu").onclick=()=>$("#fBD").click();
+  const err=t=>{ $("#lErr").textContent=t; };
+  $("#lf").onsubmit=e=>{ e.preventDefault();
+    if(semUsuarios){ const nome=$("#lNome").value.trim(), login=normLogin($("#lUser").value), p1=$("#lPass").value, p2=$("#lPass2").value;
+      if(!nome||!login)return err("Preencha nome e usuário."); if(p1.length<6)return err("A senha precisa ter pelo menos 6 caracteres."); if(p1!==p2)return err("As senhas não conferem.");
+      const salt=novoSal(); usuarios()[login]={nome,admin:true,ativo:true,telas:TELAS.map(t=>t[0]),editar:true,importar:true,salt,hash:hashSenha(p1,salt),alteradoEm:nowS()};
+      entrar(login); mudou("users","Administrador criado: "+nome+" ("+login+")",{mod:"usuarios",rid:"u:"+login,acao:"incluiu"}); return; }
+    const login=normLogin($("#lUser").value), senha=$("#lPass").value; const u=usuarios()[login];
+    if(!u||u.ativo===false)return err("Usuário ou senha inválidos.");
+    if(!u.hash){ return definirSenha(login); }
+    if(hashSenha(senha,u.salt||"")!==u.hash)return err("Usuário ou senha inválidos.");
+    entrar(login); };
+  setTimeout(()=>{ const i=$(semUsuarios?"#lNome":"#lUser"); if(i)i.focus(); },50);
+}
+function definirSenha(login){
+  const u=usuarios()[login];
+  $(".lcard form").outerHTML=`<form id="lf2"><p>Olá, <b>${esc(u.nome)}</b>. Crie sua senha para entrar.</p><label class="f">Nova senha<input id="nP1" type="password" autocomplete="new-password" required></label><label class="f">Repita a senha<input id="nP2" type="password" autocomplete="new-password" required></label><div class="err" id="lErr2"></div><button class="btn pri w">Salvar senha e entrar</button></form>`;
+  $("#lf2").onsubmit=e=>{ e.preventDefault(); const a=$("#nP1").value,b=$("#nP2").value; if(a.length<6){ $("#lErr2").textContent="A senha precisa ter pelo menos 6 caracteres."; return; } if(a!==b){ $("#lErr2").textContent="As senhas não conferem."; return; }
+    u.salt=novoSal(); u.hash=hashSenha(a,u.salt); u.alteradoEm=nowS(); u.alteradoPor=login; entrar(login); mudou("users","Senha criada por "+u.nome,{mod:"usuarios",rid:"u:"+login,acao:"alterou"}); };
+  $("#nP1").focus();
+}
+function entrar(login){
+  try{ sessionStorage.setItem(SS_USER,login+"|"+String(usuarios()[login].hash||"").slice(0,16)); }catch(e){}
+  sessao(); if(!USU)return telaLogin("Não foi possível entrar.");
+  const t=primeiraTela(); if(!t){ try{ sessionStorage.removeItem(SS_USER); }catch(e){} return telaLogin("Seu usuário não tem nenhuma tela liberada. Fale com o administrador."); }
+  if(!podeTela(location.hash.slice(1)))history.replaceState(null,"","#"+t);
+  shell(); render();
+}
+function sair(){ try{ sessionStorage.removeItem(SS_USER); }catch(e){} telaLogin(); }
+/* depois de Atualizar ou de mudança vinda de outra pessoa: as permissões podem ter mudado */
+function revalidarUsuario(){ if(RO||!USU)return true; const u=usuarios()[USU.login];
+  if(!u||u.ativo===false||!u.hash||u.hash!==USU.hash){ sair(); toast("Seu acesso foi alterado. Entre de novo."); return false; }
+  const antes=JSON.stringify([USU.telas,USU.admin,USU.editar,USU.importar]);USU=Object.assign({login:USU.login},u);if(antes!==JSON.stringify([u.telas,u.admin,u.editar,u.importar])){shell();}return true; }
+function trocarSenha(){
+  openModal(`<h2>Trocar minha senha</h2><div class="fg" style="grid-template-columns:minmax(0,1fr)"><label>Senha atual<input id="sA" type="password" autocomplete="current-password"></label><label>Nova senha<input id="sN" type="password" autocomplete="new-password"></label><label>Repita a nova senha<input id="sN2" type="password" autocomplete="new-password"></label></div><div class="err" id="sErr" style="color:var(--bad);font-size:13px;min-height:18px;margin-top:8px"></div>
+   <div class="mact"><button class="btn" data-close>Cancelar</button><button class="btn pri" id="sOk">Salvar</button></div>`);
+  $("#sOk").onclick=()=>{ const u=usuarios()[USU.login]; const e=t=>$("#sErr").textContent=t;
+    if(hashSenha($("#sA").value,u.salt||"")!==u.hash)return e("Senha atual incorreta."); const a=$("#sN").value; if(a.length<6)return e("A nova senha precisa ter pelo menos 6 caracteres."); if(a!==$("#sN2").value)return e("As senhas não conferem.");
+    u.salt=novoSal(); u.hash=hashSenha(a,u.salt); u.alteradoEm=nowS(); u.alteradoPor=USU.login; USU=Object.assign({login:USU.login},u); try{ sessionStorage.setItem(SS_USER,USU.login+"|"+u.hash.slice(0,16)); }catch(e){} closeModal(); mudou("users","Senha alterada por "+u.nome,{mod:"usuarios",rid:"u:"+USU.login,acao:"alterou"}); toast("Senha alterada."); };
+}
+function vUsuarios(){
+  const L=Object.entries(usuarios()).sort((a,b)=>(b[1].admin-a[1].admin)||String(a[1].nome).localeCompare(b[1].nome,"pt-BR"));
+  const chip=t=>`<span class="tchip">${esc(TELA_L[t]||t)}</span>`;
+  $("#view").innerHTML=`<div class="panel"><div class="ph"><div><h2>Usuários e acessos</h2><div class="sub">Telas e permissões de cada pessoa · aba USUARIOS do banco</div></div><button class="btn pri" id="uNovo">${ic("plus")} Novo usuário</button></div>
+   <div class="tw"><table><thead><tr><th>Nome</th><th>Usuário</th><th>Perfil</th><th>Telas liberadas</th><th>Pode editar</th><th>Pode importar</th><th>Situação</th></tr></thead><tbody>
+   ${L.map(([l,u])=>`<tr class="ck" data-u="${esc(l)}"><td><b>${esc(u.nome)}</b>${USU&&USU.login===l?' <span class="muted">(você)</span>':""}</td><td class="nw">${esc(l)}</td><td>${u.admin?pill("info","Administrador"):pill("","Usuário")}</td>
+    <td style="max-width:420px">${u.admin?'<span class="muted">Todas, mais Usuários</span>':((u.telas||[]).map(chip).join(" ")||'<span class="muted">Nenhuma</span>')}</td><td>${u.admin||u.editar?"Sim":"Não"}</td><td>${u.admin||u.importar?"Sim":"Não"}</td>
+    <td>${u.ativo===false?pill("bad","Inativo"):!u.hash?pill("warn","Aguardando senha"):pill("ok","Ativo")}</td></tr>`).join("")}</tbody></table></div>
+   <p class="muted" style="font-size:12.5px;margin:12px 0 0">Senha esquecida: defina uma provisória ou deixe em branco para a pessoa criar a dela. As edições ficam registradas no Histórico com o nome de quem fez.</p></div>`;
+  $("#uNovo").onclick=()=>formUsuario(null);
+  $$("tr[data-u]").forEach(r=>r.onclick=()=>formUsuario(r.dataset.u));
+}
+function formUsuario(login){
+  const u=login?usuarios()[login]:{nome:"",admin:false,ativo:true,telas:["painel","equipe"],editar:false,importar:false};
+  const ck=(id,l,on,extra)=>`<label class="ck"><input type="checkbox" data-${extra||"t"}="${id}" ${on?"checked":""}> ${esc(l)}</label>`;
+  openModal(`<h2>${login?"Editar usuário":"Novo usuário"}</h2>
+   <div class="fg"><label>Nome<input id="uNome" type="text" value="${esc(u.nome)}"></label><label>Usuário (login)<input id="uLogin" type="text" value="${esc(login||"")}" ${login?"disabled":""} placeholder="ex.: maria"></label>
+   <label>Perfil<select id="uPerfil"><option value="u" ${!u.admin?"selected":""}>Usuário</option><option value="a" ${u.admin?"selected":""}>Administrador (vê e faz tudo)</option></select></label>
+   <label>Situação<select id="uAtivo"><option value="1" ${u.ativo!==false?"selected":""}>Ativo</option><option value="0" ${u.ativo===false?"selected":""}>Inativo (não entra)</option></select></label></div>
+   <div id="uPerm" ${u.admin?'hidden':""}><h3 class="uh">Telas que pode ver</h3><div class="ckgrid">${TELAS.map(t=>ck(t[0],t[1],(u.telas||[]).includes(t[0]))).join("")}</div>
+   <div style="margin:8px 0 0;display:flex;gap:8px"><button class="btn sm" id="uTodas" type="button">Marcar todas</button><button class="btn sm" id="uNenhuma" type="button">Desmarcar todas</button></div>
+   <h3 class="uh">O que pode fazer</h3><div class="ckgrid">${ck("editar","Editar e incluir registros (passagens, hospedagem, segurança, férias…)",u.editar,"a")}${ck("importar","Importar planilhas e atualizar pelo banco (precisa da tela Banco de dados)",u.importar,"a")}</div>
+   <p class="muted" style="font-size:12px;margin:6px 0 0">Relatórios e exportação libera o PDF, o Excel e o painel HTML. Usuários é só do administrador.</p></div>
+   <h3 class="uh">${login?"Redefinir senha":"Senha"}</h3><div class="fg"><label>${login?"Nova senha (deixe em branco para manter)":"Senha provisória (ou deixe em branco para a pessoa criar)"}<input id="uSenha" type="password" autocomplete="new-password"></label>
+   ${login?`<label class="ck" style="align-self:end"><input type="checkbox" id="uLimpa"> Pedir que a pessoa crie uma senha nova no próximo acesso</label>`:""}</div>
+   <div class="err" id="uErr" style="color:var(--bad);font-size:13px;min-height:18px;margin-top:8px"></div>
+   <div class="mact">${login&&login!==USU.login?`<button class="btn dang sp" id="uDel">Excluir usuário</button>`:""}<button class="btn" data-close>Cancelar</button><button class="btn pri" id="uOk">Salvar</button></div>`);
+  $("#uPerfil").onchange=e=>{ $("#uPerm").hidden=e.target.value==="a"; };
+  $("#uTodas").onclick=()=>$$("#uPerm [data-t]").forEach(c=>c.checked=true); $("#uNenhuma").onclick=()=>$$("#uPerm [data-t]").forEach(c=>c.checked=false);
+  const err=t=>$("#uErr").textContent=t;
+  const adminsAtivos=excl=>Object.entries(usuarios()).filter(([l,x])=>l!==excl&&x.admin&&x.ativo!==false).length;
+  const del=$("#uDel"); if(del)del.onclick=()=>{ if(u.admin&&adminsAtivos(login)===0)return err("Precisa ficar pelo menos um administrador ativo.");
+    confirma("Excluir usuário","O usuário "+login+" deixa de entrar no app.",()=>{ delete usuarios()[login]; mudou("users","Usuário excluído: "+u.nome+" ("+login+")",{mod:"usuarios",rid:"u:"+login,acao:"excluiu"}); }); };
+  $("#uOk").onclick=()=>{
+    const nome=$("#uNome").value.trim(), l=login||normLogin($("#uLogin").value), admin=$("#uPerfil").value==="a", ativo=$("#uAtivo").value==="1", senha=$("#uSenha").value;
+    if(!nome||!l)return err("Preencha nome e usuário."); if(!login&&usuarios()[l])return err("Já existe um usuário com esse login.");
+    if(senha&&senha.length<6)return err("A senha precisa ter pelo menos 6 caracteres.");
+    const telas=$$("#uPerm [data-t]").filter(c=>c.checked).map(c=>c.dataset.t);
+    if(!admin&&!telas.length)return err("Marque pelo menos uma tela.");
+    if(login&&u.admin&&(!admin||!ativo)&&adminsAtivos(login)===0)return err("Precisa ficar pelo menos um administrador ativo.");
+    const n=Object.assign({},u,{nome,admin,ativo,telas:admin?TELAS.map(t=>t[0]):telas,editar:admin||$('[data-a="editar"]').checked,importar:admin||$('[data-a="importar"]').checked,alteradoEm:nowS(),alteradoPor:USU.login});
+    if(senha){ n.salt=novoSal(); n.hash=hashSenha(senha,n.salt); } else if(!login||($("#uLimpa")&&$("#uLimpa").checked)){ n.hash=""; n.salt=""; }
+    const chg=[];if(login){if(u.nome!==n.nome)chg.push(["Nome",u.nome,n.nome]);if(!!u.admin!==n.admin)chg.push(["Perfil",u.admin?"Administrador":"Usuário",n.admin?"Administrador":"Usuário"]);if((u.ativo!==false)!==n.ativo)chg.push(["Situação",u.ativo!==false?"Ativo":"Inativo",n.ativo?"Ativo":"Inativo"]);
+      const tl=x=>(x.admin?["Todas"]:(x.telas||[]).map(t=>TELA_L[t]||t)).join(", ")||"—";if(tl(u)!==tl(n))chg.push(["Telas",tl(u),tl(n)]);if(!!(u.admin||u.editar)!==n.editar)chg.push(["Pode editar",u.admin||u.editar?"Sim":"Não",n.editar?"Sim":"Não"]);if(!!(u.admin||u.importar)!==n.importar)chg.push(["Pode importar",u.admin||u.importar?"Sim":"Não",n.importar?"Sim":"Não"]);if(senha||n.hash!==u.hash)chg.push(["Senha","—","redefinida"]);}
+    usuarios()[l]=n;
+    if(USU&&USU.login===l){ USU=Object.assign({login:l},n); try{ sessionStorage.setItem(SS_USER,l+"|"+String(n.hash||"").slice(0,16)); }catch(e){} }
+    closeModal(); mudou("users",(login?"Usuário alterado: ":"Usuário criado: ")+nome+" ("+l+")",{mod:"usuarios",rid:"u:"+l,acao:login?"alterou":"incluiu",c:chg}); shell(); render(); toast(login?"Usuário salvo.":"Usuário criado."+(senha?"":" Ele vai criar a senha no primeiro acesso."));
+  };
+}
 function pintaUser(){const b=$("#uBox");if(!b)return;
-  if(!EU.id){b.innerHTML=`<button class="ubox" id="uIn" title="Entrar"><span class="av">${ic("user")}</span><span class="un"><b>Entrar</b><small>para editar e registrar</small></span></button>`;$("#uIn").onclick=()=>pedirLogin();return;}
-  const n=nomeU(EU.id),sub=EU.verif?(PODE===false?"Somente leitura":"Conta Claude"):"Nome não verificado";
-  b.innerHTML=`<button class="ubox" id="uIn" title="${esc(n)}"><span class="av">${esc(iniciais(n))}</span><span class="un"><b>${esc(n)}</b><small>${esc(sub)}</small></span></button>`;$("#uIn").onclick=verUsuario;}
-function pedirLogin(next){
-  openModal(`<h2>Entrar</h2><p class="muted">Informe seu nome para editar. Ele fica gravado em cada inclusão, alteração ou exclusão, com data e hora, na tela Histórico.</p><form id="lf"><label class="muted" style="display:flex;flex-direction:column;gap:4px">Seu nome completo<input id="lnome" type="text" autocomplete="name" value="${esc(EU.id&&!EU.verif?EU.id.slice(6):"")}"></label>
-   <p class="muted" style="font-size:12.5px">Este visualizador não informa sua conta Claude, então o nome fica marcado como não verificado. Abrindo o app pelo link no claude.ai, você entra automaticamente com a sua conta.</p><div class="mact"><button type="button" class="btn" data-close>Cancelar</button><button class="btn pri">Entrar</button></div></form>`);
-  $("#lf").onsubmit=e=>{e.preventDefault();const n=$("#lnome").value.trim().replace(/\s+/g," ").slice(0,60);if(n.length<3){toast("Digite seu nome.");return;}
-    lsSet(LSNOME,n);EU={id:"local:"+n,verif:false};closeModal();pintaUser();render();toast("Olá, "+n.split(" ")[0]+". Suas edições serão registradas.");if(next)setTimeout(next,60);};}
-function verUsuario(){const n=nomeU(EU.id);const meus=allLog().filter(e=>e.por===EU.id);
-  openModal(`<div style="display:flex;gap:12px;align-items:center;margin-bottom:10px"><span class="av" style="width:44px;height:44px;font-size:16px">${esc(iniciais(n))}</span><div><h2 style="margin:0">${esc(n)}</h2><div class="muted" style="font-size:13px">${EU.verif?"Conta Claude"+(PODE===false?" · somente leitura":" · pode editar"):"Nome informado neste navegador · não verificado"}</div></div></div>
-   <p class="muted">${EU.verif?"Você entrou pela sua conta Claude. Cada alteração que fizer fica registrada com seu nome, data e hora, e aparece para a equipe no Histórico."+(PODE===false?" Seu acesso é só de leitura: peça ao dono do app o nível Contributor para editar.":""):"Sem login: o nome foi digitado neste navegador. Abra o app pelo link no claude.ai para entrar com sua conta e ter as edições verificadas."}</p>
-   <p>${meus.length===1?"1 alteração feita por você":meus.length+" alterações feitas por você"}${meus[0]?" · a última em "+esc(fH(meus[0].em)):""}.</p>
-   <div class="mact">${EU.verif?"":'<button class="btn dang sp" id="uOut">Sair</button><button class="btn" id="uTroca">Trocar nome</button>'}<button class="btn" data-close>Fechar</button><button class="btn pri" id="uMeus">Ver minhas alterações</button></div>`);
-  $("#uMeus").onclick=()=>{UI.f.husr=EU.id;UI.f.hper="tudo";salvaUI();closeModal();if(location.hash==="#historico")render();else location.hash="historico";};
-  if(!EU.verif){$("#uOut").onclick=()=>{try{localStorage.removeItem(LSNOME);}catch(e){}EU={id:"",verif:false};closeModal();pintaUser();render();toast("Você saiu. Para editar, entre de novo.");};$("#uTroca").onclick=()=>pedirLogin();}}
-function podeEditar(next){if(PODE===false){toast("Seu acesso a este app é só de leitura. Peça ao dono o nível Contributor para editar.");return false;}if(!EU.id){pedirLogin(next);return false;}return true;}
+  if(RO){b.innerHTML=`<div class="uchip"><span class="av">${ic("lock")}</span><span class="un"><b>Somente consulta</b><small>${esc(ST.geradoEm?"gerado em "+fH(ST.geradoEm):"")}</small></span></div>`;return;}
+  if(!USU){b.innerHTML="";return;}
+  b.innerHTML=`<div class="uchip"><span class="av" title="${esc(USU.nome)}">${esc(iniciais(USU.nome))}</span><span class="un"><b>${esc(USU.nome)}</b><small>${USU.admin?"Administrador":"Usuário"} · ${esc(USU.login)}</small></span><button class="ub" id="btnSenha" title="Trocar minha senha" aria-label="Trocar minha senha">${ic("key")}</button><button class="ub" id="btnSair" title="Sair" aria-label="Sair">${ic("out")}</button></div>`;
+  $("#btnSair").onclick=sair;$("#btnSenha").onclick=trocarSenha;}
+function podeEditar(){if(RO){toast("Este painel é só para consulta.");return false;}if(!USU){telaLogin();return false;}if(!pode("editar")){toast("Seu usuário não tem permissão para editar. Fale com o administrador.");return false;}if(PODE===false){toast("O banco da equipe está só para leitura nesta conta: peça ao dono do app o nível Contributor.");return false;}return true;}
 function mudou(mod,msg,det){det=det||{};sujo.add(mod);
   const e={em:new Date().toISOString(),por:EU.id,mod:det.mod||mod,rid:det.rid||"",acao:det.acao||"alterou",o:msg};
   if(det.c&&det.c.length)e.c=det.c.slice(0,40).map(x=>x.map(v=>String(v==null?"":v).slice(0,120)));
-  MEULOG.unshift(e);MEULOG=MEULOG.slice(0,400);logSujo=true;indexar();lsSet(LS,JSON.stringify({ST,em:e.em,LOG:MEULOG}));stSalvo("Salvando…","off");clearTimeout(tSave);tSave=setTimeout(gravarDB,900);render();}
+  MEULOG.unshift(e);MEULOG=MEULOG.slice(0,400);logSujo=true;indexar();if(RO)return render();lsSet(LS,JSON.stringify({ST,em:e.em,LOG:MEULOG}));stSalvo("Salvando…","off");clearTimeout(tSave);tSave=setTimeout(gravarDB,900);render();}
 async function gravarDB(){if(!DB){stSalvo("Salvo só neste navegador","off");sujo.clear();logSujo=false;return;}
   const mods=[...sujo];sujo.clear();
   try{for(const m of mods){await DB.doc("bd/"+m).set({json:JSON.stringify(ST[m]),em:new Date().toISOString(),por:EU.id});}
-    if(logSujo&&MEUID){if(logOk){logSujo=false;const mp=new Map();(LOGS[MEUID]||[]).concat(MEULOG.filter(e=>e.por===MEUID)).forEach(e=>mp.set(e.em,Object.assign({},e,{por:MEUID})));
+    if(logSujo&&MEUID){if(logOk){logSujo=false;const mp=new Map();(LOGS[MEUID]||[]).concat(MEULOG).forEach(e=>mp.set(e.em+"|"+(e.por||""),e));
       const ent=[...mp.values()].sort((a,b)=>b.em.localeCompare(a.em)).slice(0,300);await DB.doc("log/"+MEUID).set({ent,em:new Date().toISOString()});}else{clearTimeout(tSave);tSave=setTimeout(gravarDB,3000);}}
     stSalvo("Salvo para a equipe","on");}
   catch(e){mods.forEach(m=>sujo.add(m));if(e&&e.code==="invalid_argument"){PODE=false;pintaUser();stSalvo("Sem permissão de gravar: salvo neste navegador","off");}else stSalvo("Não salvou agora: tentando de novo","off");if(!(e&&e.code==="invalid_argument")){clearTimeout(tSave);tSave=setTimeout(gravarDB,8000);}}}
 function stSalvo(t,c){const e=$("#stS");if(e){e.querySelector(".dot").className="dot "+c;e.querySelector("span").textContent=t;}}
 async function conectar(){
   try{const u=await window.claude?.use?.("user");if(u){USER=u;try{MEUID=await u.id();}catch(e){}try{PODE=await u.can("data.write");}catch(e){}}}catch(e){}
-  if(MEUID){EU={id:MEUID,verif:true};resolverNomes([MEUID]);}else{const n=lsGet(LSNOME);if(n)EU={id:"local:"+n,verif:false};}
-  pintaUser();render();
   let db=null;try{db=await window.claude?.use?.("db");}catch(e){}
-  if(!db){stSalvo("Salvo só neste navegador","off");return;}
-  DB=db;let chegou=false;const tm=setTimeout(()=>{if(!chegou)stSalvo("Banco compartilhado sem resposta","off");},10000);
+  if(!db){stSalvo("Salvo só neste navegador","off");bdPronto();return;}
+  DB=db;let chegou=false;const tm=setTimeout(()=>{if(!chegou){stSalvo("Banco compartilhado sem resposta","off");bdPronto();}},10000);
   try{const snaps=await Promise.all(MODS.map(m=>DB.doc("bd/"+m).get().catch(()=>null)));chegou=true;clearTimeout(tm);
     let n=0;snaps.forEach((s,i)=>{const d=s&&(s.data?s.data():s);if(d&&d.json){try{ST[MODS[i]]=JSON.parse(d.json);n++;}catch(e){}}});
-    if(n){origem="Banco compartilhado da equipe";indexar();render();}stSalvo(n?"Conectado ao banco da equipe":"Banco da equipe vazio: o primeiro salvamento cria","on");
-    MODS.forEach(m=>{try{DB.doc("bd/"+m).onSnapshot(s=>{const d=s&&(s.data?s.data():s);if(!d||!d.json||sujo.has(m)||d.por===EU.id&&EU.id)return;try{const v=JSON.parse(d.json);if(JSON.stringify(v)!==JSON.stringify(ST[m])){ST[m]=v;indexar();render();}}catch(e){}},()=>{});}catch(e){}});
+    if(n){origem="Banco compartilhado da equipe";indexar();}bdPronto();stSalvo(n?"Conectado ao banco da equipe":"Banco da equipe vazio: o primeiro salvamento cria","on");
+    MODS.forEach(m=>{try{DB.doc("bd/"+m).onSnapshot(s=>{const d=s&&(s.data?s.data():s);if(!d||!d.json||sujo.has(m)||d.por===EU.id&&EU.id)return;try{const v=JSON.parse(d.json);if(JSON.stringify(v)!==JSON.stringify(ST[m])){ST[m]=v;indexar();if(m==="users"&&!USU&&!$("#app")){telaLogin();return;}if(m!=="users"||revalidarUsuario())render();}}catch(e){}},()=>{});}catch(e){}});
     try{DB.collection("log").onSnapshot(q=>{q.docs.forEach(d=>{const v=d.data();if(v&&Array.isArray(v.ent))LOGS[d.id]=v.ent;});if(!q.metadata||!q.metadata.fromCache)logOk=true;
       resolverNomes(Object.keys(LOGS));if(["historico","dados"].includes(rota()))render();},()=>{logOk=true;});}catch(e){logOk=true;}
-  }catch(e){clearTimeout(tm);stSalvo("Banco da equipe indisponível: salvo neste navegador","off");}
+  }catch(e){clearTimeout(tm);stSalvo("Banco da equipe indisponível: salvo neste navegador","off");bdPronto();}
 }
+function bdPronto(){if(BDPRONTO){return;}BDPRONTO=true;ST.users=ST.users||{};if(sessao()){if(!$("#app"))shell();revalidarUsuario();render();}else telaLogin();}
 
 /* ---------- casca ---------- */
-const NAV=[["painel","Painel","home"],["equipe","Equipe","users"],["escala","Escala semanal","cal"],["passagens","Passagens","plane"],["hospedagem","Hospedagem","bed"],["alimentacao","Alimentação","food"],["seguranca","Segurança","shield"],["ferias","Férias","sun"],["veiculos","Veículos","car"],["historico","Histórico","clock"],["dados","Banco de dados","data"]];
-const TIT={painel:["Painel","O que precisa de atenção hoje"],equipe:["Equipe","Cadastro e situação de cada colaborador"],escala:["Escala semanal","Onde cada um está, dia a dia"],passagens:["Passagens","Aéreas e rodoviárias"],hospedagem:["Hospedagem","Reservas por obra"],alimentacao:["Alimentação","Adiantamentos de viagem por semana"],seguranca:["Segurança do trabalho","ASO, OS e NRs por colaborador"],ferias:["Férias","Saldo, data limite e programação"],veiculos:["Veículos","Locação e frota"],historico:["Histórico de edições","Quem alterou o quê e quando"],dados:["Banco de dados","BD_Equipe_CLI.xlsx, importação e exportação"]};
-const rota=()=>{const h=location.hash.slice(1);return TIT[h]?h:"painel";};
+const NAV=[["painel","Painel","home"],["equipe","Equipe","users"],["escala","Escala semanal","cal"],["passagens","Passagens","plane"],["hospedagem","Hospedagem","bed"],["alimentacao","Alimentação","food"],["seguranca","Segurança","shield"],["ferias","Férias","sun"],["veiculos","Veículos","car"],["relatorios","Relatórios","doc"],["historico","Histórico","clock"],["dados","Banco de dados","data"]];
+const TIT={painel:["Painel","O que precisa de atenção hoje"],equipe:["Equipe","Cadastro e situação de cada colaborador"],escala:["Escala semanal","Onde cada um está, dia a dia"],passagens:["Passagens","Aéreas e rodoviárias"],hospedagem:["Hospedagem","Reservas por obra"],alimentacao:["Alimentação","Adiantamentos de viagem por semana"],seguranca:["Segurança do trabalho","ASO, OS e NRs por colaborador"],ferias:["Férias","Saldo, data limite e programação"],veiculos:["Veículos","Locação e frota"],historico:["Histórico de edições","Quem alterou o quê e quando"],relatorios:["Relatórios","Painel HTML, PDF e Excel"],usuarios:["Usuários e acessos","Quem entra e o que cada um vê"],dados:["Banco de dados","BD_Equipe_CLI.xlsx, importação e exportação"]};
+const rota=()=>{const h=location.hash.slice(1);if(TIT[h]&&podeTela(h))return h;return primeiraTela()||"painel";};
 function shell(){
-  $("#root").innerHTML=`<div class="app${UI.col?" col":""}" id="app"><aside class="side"><div class="brand"><img alt="" src="${$('link[rel=icon]').href}"><div><b>Clemar · Equipe CLI</b><span>Viagens, segurança e férias</span></div></div>
-  <nav class="nav">${NAV.map(n=>`<a data-r="${n[0]}" href="#${n[0]}" title="${n[1]}">${ic(n[2])}<span>${n[1]}</span><em class="ct" data-ct="${n[0]}" hidden></em></a>`).join("")}</nav>
-  <div class="sfoot"><div id="uBox"></div><button class="sbtn" id="bt">${ic("moon")}<span>Modo escuro</span></button><button class="sbtn" id="bc">${ic("chev")}<span>Recolher menu</span></button><div class="sbtn" id="stS" style="cursor:default"><i class="dot"></i><span>Conectando…</span></div></div></aside>
+  $("#root").innerHTML=`<div class="app${UI.col?" col":""}" id="app"><aside class="side"><div class="brand"><img alt="" src="${$('link[rel=icon]').href}"><div><b>Clemar · Equipe CLI</b><span>Viagens, segurança e férias</span></div><button class="bcol" id="bc" aria-label="Recolher menu" title="Recolher menu">${ic("chev")}</button></div>
+  <nav class="nav">${NAV.concat(USU&&USU.admin?[["usuarios","Usuários","user"]]:[]).filter(n=>podeTela(n[0])).map(n=>`<a data-r="${n[0]}" href="#${n[0]}" title="${n[1]}">${ic(n[2])}<span>${n[1]}</span><em class="ct" data-ct="${n[0]}" hidden></em></a>`).join("")}</nav>
+  <div class="sfoot"><div id="uBox"></div><button class="sbtn" id="bt">${ic("moon")}<span>Modo escuro</span></button><div class="sbtn" id="stS" style="cursor:default"><i class="dot"></i><span>Conectando…</span></div></div></aside>
   <div><header class="top"><button class="ib" id="mb" aria-label="Abrir menu">${ic("list")}</button><div><div class="crumb" id="crumb"></div><h1 id="tt"></h1></div>
-  <div class="search">${ic("search")}<input type="search" id="q" placeholder="Buscar colaborador, obra, placa, CC" aria-label="Buscar"></div></header><main id="view"></main></div></div>`;
-  $("#bc").onclick=()=>{UI.col=!UI.col;$("#app").classList.toggle("col",UI.col);salvaUI();};
+  <div class="search">${ic("search")}<input type="search" id="q" placeholder="Buscar colaborador, obra, placa, CC" aria-label="Buscar"></div>
+  <div class="exp" ${pode("exportar")?"":"hidden"}><button class="btn" id="bExp" aria-haspopup="menu" aria-expanded="false">${ic("down")}<span>Exportar</span></button><div class="menu" id="mExp" role="menu" hidden></div></div></header><main id="view"></main></div></div>`;
+  $("#bc").onclick=()=>{UI.col=!UI.col;$("#app").classList.toggle("col",UI.col);const t=UI.col?"Expandir menu":"Recolher menu";$("#bc").title=t;$("#bc").setAttribute("aria-label",t);salvaUI();};if(UI.col){$("#bc").title="Expandir menu";$("#bc").setAttribute("aria-label","Expandir menu");}
   $("#mb").onclick=()=>$("#app").classList.add("mopen");
   $$(".nav a").forEach(a=>a.addEventListener("click",()=>$("#app").classList.remove("mopen")));
   document.addEventListener("click",e=>{const app=$("#app");if(app&&app.classList.contains("mopen")&&!e.target.closest(".side")&&!e.target.closest("#mb"))app.classList.remove("mopen");});
   $("#q").oninput=e=>{UI.q=e.target.value;render();};
+  $("#bExp").onclick=e=>{e.stopPropagation();const m=$("#mExp");if(!m.hidden){m.hidden=true;$("#bExp").setAttribute("aria-expanded","false");return;}
+    m.innerHTML=(EXP?`<small>${esc(TIT[rota()][0])}${UI.q||Object.keys(UI.f).some(k=>UI.f[k])?" · com os filtros da tela":""}</small><button data-ex="pdf" role="menuitem">${ic("doc")} PDF desta tela</button><button data-ex="xlsx" role="menuitem">${ic("grid")} Excel desta tela</button><hr>`+(RO?"":`<button data-ex="html" role="menuitem">${ic("globe")} Painel HTML para pasta compartilhada</button>`):`<small>Esta tela não tem exportação própria</small>`)+`<a href="#relatorios" role="menuitem">${ic("list")} Todos os relatórios</a>`;
+    m.hidden=false;$("#bExp").setAttribute("aria-expanded","true");$$("[data-ex]",m).forEach(b=>b.onclick=()=>{m.hidden=true;if(b.dataset.ex==="html")gerarPainelHTML();else exportar(EXP&&EXP(),b.dataset.ex);});$$("a",m).forEach(a=>a.onclick=()=>{m.hidden=true;});};
+  document.addEventListener("click",e=>{const m=$("#mExp");if(m&&!m.hidden&&!e.target.closest(".exp")){m.hidden=true;$("#bExp").setAttribute("aria-expanded","false");}});
   $("#bt").onclick=()=>{const cur=document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");UI.tema=cur==="dark"?"light":"dark";aplicaTema();salvaUI();};
   aplicaTema();
 }
 function aplicaTema(){if(UI.tema)document.documentElement.dataset.theme=UI.tema;const dk=(document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))==="dark";const b=$("#bt");if(b)b.innerHTML=ic(dk?"sun":"moon")+"<span>"+(dk?"Modo claro":"Modo escuro")+"</span>";}
-function render(){if(!ST)return;const r=rota();$$(".nav a").forEach(a=>a.toggleAttribute("aria-current",a.dataset.r===r));$("#tt").textContent=TIT[r][0];$("#crumb").textContent="Equipe CLI · "+TIT[r][1];
+let EXP=null;
+function render(){if(!ST)return;if(!RO&&!USU){if(BDPRONTO)telaLogin();return;}if(!$("#view"))shell();const r=rota();EXP=null;$$(".nav a").forEach(a=>a.toggleAttribute("aria-current",a.dataset.r===r));$("#tt").textContent=TIT[r][0];$("#crumb").textContent="Equipe CLI · "+TIT[r][1];
   const A=alertas();const ct={};A.forEach(a=>{if(a.t!=="info")ct[a.mod]=(ct[a.mod]||0)+1;});$$("[data-ct]").forEach(e=>{const n=ct[e.dataset.ct];e.hidden=!n;e.textContent=n||"";});
-  ({painel:vPainel,equipe:vEquipe,escala:vEscala,passagens:vPass,hospedagem:vHosp,alimentacao:vAlim,seguranca:vSeg,ferias:vFer,veiculos:vVeic,historico:vHist,dados:vDados}[r])(A);pintaUser();}
+  ({painel:vPainel,equipe:vEquipe,escala:vEscala,passagens:vPass,hospedagem:vHosp,alimentacao:vAlim,seguranca:vSeg,ferias:vFer,veiculos:vVeic,historico:vHist,relatorios:vRel,usuarios:vUsuarios,dados:vDados}[r])(A);if(RO&&$("#view"))$("#view").insertAdjacentHTML("afterbegin",`<div class="robar">${ic("lock")} Painel só para consulta, gerado em ${esc(fH(ST.geradoEm))}${ST.geradoPor?" por "+esc(ST.geradoPor):""}. Para editar, abra o app Clemar · Equipe CLI.</div>`);pintaUser();}
 window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0);});
 
 /* ---------- blocos ---------- */
@@ -334,7 +480,7 @@ function salvarEm(lista,mod,o,rotulo,chg){const L=ST[lista];const i=L.findIndex(
 function excluirDe(lista,id,rotulo){ST[lista]=ST[lista].filter(x=>x.id!==id);mudou(lista,rotulo+" excluído",{rid:id,acao:"excluiu"});}
 
 /* ---------- PAINEL ---------- */
-function vPainel(A){
+function painelDados(){
   const ativos=ST.colabs.filter(p=>!/inativ|deslig/i.test(p.ativo||""));const d=escDia();
   const hoje=d?ST.escala.linhas.map(l=>({l,k:classe(l.v[d]||"")})):[];const emObra=hoje.filter(x=>x.k==="obra");
   const campo=ST.colabs.filter(p=>temSeg(p)&&!p.afastado&&p.campoSeg!==false);const venc=campo.filter(p=>segResumo(p).bad.length);
@@ -344,6 +490,9 @@ function vPainel(A){
   const obras={};emObra.forEach(x=>{const v=x.l.v[d];const k=(v.match(/\d{2,5}\/\d{2}/)||[v])[0]+" "+(v.replace(/\d{2,5}\/\d{2}/,"").replace(/[_(].*$/,"").trim());(obras[k]=obras[k]||[]).push(x.l.colab);});
   const ob=Object.entries(obras).sort((a,b)=>b[1].length-a[1].length);const mx=Math.max(1,...ob.map(o=>o[1].length));
   const tr=TREIN.map(t=>{let o=0,w=0,b=0;campo.forEach(p=>{const s=trSt(p,t);if(!s)return;s.s==="ok"?o++:s.s==="warn"?w++:b++;});return [t,o,w,b];}).filter(x=>x[1]+x[2]+x[3]);
+  return {ativos,d,emObra,campo,venc,passP,hAt,fer60,mesRef,adM,ob,mx,tr};}
+function vPainel(A){
+  const {ativos,d,emObra,campo,venc,passP,hAt,fer60,mesRef,adM,ob,mx,tr}=painelDados();EXP=()=>RL.painel(A);
   $("#view").innerHTML=`<div class="grid kpis">
    ${kpi("Equipe ativa",ativos.length,ST.colabs.filter(p=>p.condicao==="Campo").length+" de campo no cadastro","","equipe")}
    ${kpi("Em obra",emObra.length,d?"escala de "+fD(d)+(d!==today?" (último dia lançado)":""):"sem escala","","escala")}
@@ -367,7 +516,7 @@ const CAMPOS_COLAB=[{k:"nome",l:"Nome",req:1,w2:1},{k:"mat",l:"Matrícula"},{k:"
 function editarColab(p){const novo=!p;p=p||{id:"",trein:{}};form(novo?"Novo colaborador":"Editar "+p.nome,CAMPOS_COLAB,p,(o,chg)=>{if(!o.id)o.id=o.mat?"m"+o.mat.replace(/\D/g,""):uid("c");if(novo&&PX[o.id]){toast("Já existe colaborador com esta matrícula.");return;}o.afastado=/afastad/i.test(o.ativo||"");salvarEm("colabs","colabs",o,"Colaborador "+o.nome,chg);if(!novo)abrirColab(o.id);},novo?null:()=>{excluirDe("colabs",p.id,"Colaborador "+p.nome);$("#drawer").classList.remove("open");});}
 function vEquipe(){const f=UI.f;
   const L=ST.colabs.filter(p=>(!f.fil||p.filial===f.fil)&&(!f.set||p.setor===f.set)&&(!f.cond||p.condicao===f.cond)&&(!f.ctr||p.contrato===f.ctr)&&(!f.sit||(f.sit==="Ativo"?!/inativ|deslig|afast/i.test(p.ativo||""):(p.ativo||"")===f.sit))&&casa(UI.q,p.nome,p.mat,p.cargo,p.filial,p.aeroporto));
-  $("#view").innerHTML=`<div class="toolbar">${sel("f_fil","Filial",uniq(ST.colabs.map(p=>p.filial)),f.fil)}${sel("f_set","Setor",uniq(ST.colabs.map(p=>p.setor)),f.set)}${sel("f_cond","Condição",uniq(ST.colabs.map(p=>p.condicao)),f.cond)}${sel("f_ctr","Contrato",uniq(ST.colabs.map(p=>p.contrato)),f.ctr)}${sel("f_sit","Situação",["Ativo","Afastado","Inativo","Desligado"],f.sit)}
+  EXP=()=>RL.equipe(L,fsub());$("#view").innerHTML=`<div class="toolbar">${sel("f_fil","Filial",uniq(ST.colabs.map(p=>p.filial)),f.fil)}${sel("f_set","Setor",uniq(ST.colabs.map(p=>p.setor)),f.set)}${sel("f_cond","Condição",uniq(ST.colabs.map(p=>p.condicao)),f.cond)}${sel("f_ctr","Contrato",uniq(ST.colabs.map(p=>p.contrato)),f.ctr)}${sel("f_sit","Situação",["Ativo","Afastado","Inativo","Desligado"],f.sit)}
    <span class="muted" style="margin-left:auto;align-self:center">${L.length} de ${ST.colabs.length}</span><button class="btn pri" id="nv">${ic("plus")} Colaborador</button></div>`+
    tabela("tEq",[["Nome",p=>p.nome,p=>`<b>${esc(p.nome)}</b>${p.afastado?" "+pill("bad","afastado"):""}<div class="muted" style="font-size:12px">${esc(p.cargo||"")}</div>`],["Matrícula",p=>p.mat,p=>esc(p.mat||"—"),"nw"],["Filial / setor",p=>(p.filial||"")+(p.setor||""),p=>esc([p.filial,p.setor].filter(Boolean).join(" · ")||"—"),"nw"],["Condição",p=>p.condicao,p=>esc(p.condicao||"—")],["Contrato",p=>p.contrato,p=>esc(p.contrato||"—")],["Base",p=>p.aeroporto,p=>esc(p.aeroporto||"—")+(p.transporte?`<div class="muted" style="font-size:12px">${esc(p.transporte)}</div>`:"")],
     ["Onde está",p=>{const o=ondeEsta(p.id);return o?o.v:"";},p=>{const o=ondeEsta(p.id);return o?`<span class="k k-${o.k}" style="display:inline-block;border-radius:5px;padding:1px 7px;font-size:12px">${esc(o.v)}</span>`:(p.situacao?pill("",p.situacao):"—");}],
@@ -394,7 +543,7 @@ function abrirColab(id){const p=PX[id];if(!p)return;const r=segResumo(p),f=ST.fe
 function editarTrein(id,t){const p=PX[id];form(t+" · "+p.nome,[{k:"d",l:"Data de realização",t:"d",ajuda:"Validade de "+(ST.validade[t]||0)+" dias (tabela em Segurança do trabalho). Deixe vazio para apagar."}],Object.assign({id},{d:p.trein[t]||""}),o=>{const ant=(p.trein&&p.trein[t])||null;if(ant===(o.d||null)){toast("Nada foi alterado.");return;}p.trein=p.trein||{};if(o.d)p.trein[t]=o.d;else delete p.trein[t];if(!p.grupoSeg)p.grupoSeg="Outros";mudou("colabs",t+" de "+p.nome+": "+(o.d?fD(o.d):"apagado"),{mod:"seguranca",rid:id,acao:ant?(o.d?"alterou":"excluiu"):"incluiu",c:[[t,ant?fD(ant):"—",o.d?fD(o.d):"—"]]});if($("#drawer").classList.contains("open"))abrirColab(id);});}
 
 /* ---------- ESCALA ---------- */
-function vEscala(){const E=ST.escala;if(!E||!E.dias.length){$("#view").innerHTML='<div class="panel empty">Sem escala. Importe a planilha Equipe_CLI ou o banco de dados.</div>';return;}
+function vEscala(){const E=ST.escala;if(!E||!E.dias.length){EXP=()=>RL.escala(dias,L,gr);$("#view").innerHTML='<div class="panel empty">Sem escala. Importe a planilha Equipe_CLI ou o banco de dados.</div>';return;}
   const sem=[];E.dias.forEach(d=>{const dt=pd(d),w=(dt.getDay()+6)%7,ini=addD(d,-w);if(!sem.includes(ini))sem.push(ini);});
   const ref=escDia();const def=sem.filter(s=>s<=ref).pop()||sem[0];const ini=UI.f.sem&&sem.includes(UI.f.sem)?UI.f.sem:def;const dias=Array.from({length:7},(_,i)=>addD(ini,i));const gr=UI.f.egr||"";
   const L=E.linhas.filter(l=>(!gr||l.grupo===gr)&&casa(UI.q,nomeDe(l.colab),l.uf,...Object.values(l.v)));
@@ -422,7 +571,7 @@ function editarPass(p){const novo=!p;p=p||{id:uid("p"),status:"A solicitar",tipo
   form(novo?"Nova passagem":"Passagem de "+nomeDe(p.colab),cs,p,(o,chg)=>{o.atualizado=today;salvarEm("passagens","passagens",o,"Passagem de "+nomeDe(o.colab),chg);},novo?null:()=>excluirDe("passagens",p.id,"Passagem de "+nomeDe(p.colab)));}
 function vPass(){const f=UI.f;const L=ST.passagens.filter(p=>(!f.pst||(f.pst==="abertas"?!["Utilizada","Cancelada"].includes(p.status):p.status===f.pst))&&(!f.ptp||p.tipo===f.ptp)&&casa(UI.q,nomeDe(p.colab),p.origem,p.destino,p.cc,p.localizador,p.obs));
   const ab=ST.passagens.filter(p=>passInfo(p).a),em=ST.passagens.filter(p=>p.status==="Emitida"),val=ST.passagens.reduce((s,p)=>s+(p.valor||0),0);
-  $("#view").innerHTML=`<div class="grid kpis">${kpi("A resolver",ab.length,"solicitar, cotar, comprar ou retorno vencendo",ab.length?"warn":"ok")}${kpi("Emitidas",em.length,"")}${kpi("Aéreas / rodoviárias",ST.passagens.filter(p=>p.tipo==="Aérea").length+" / "+ST.passagens.filter(p=>p.tipo==="Rodoviária").length,"")}${kpi("Valor lançado",brl0(val),"soma das passagens com valor")}</div>
+  EXP=()=>RL.passagens(L,fsub());$("#view").innerHTML=`<div class="grid kpis">${kpi("A resolver",ab.length,"solicitar, cotar, comprar ou retorno vencendo",ab.length?"warn":"ok")}${kpi("Emitidas",em.length,"")}${kpi("Aéreas / rodoviárias",ST.passagens.filter(p=>p.tipo==="Aérea").length+" / "+ST.passagens.filter(p=>p.tipo==="Rodoviária").length,"")}${kpi("Valor lançado",brl0(val),"soma das passagens com valor")}</div>
    <div class="toolbar">${sel("f_pst","Status",[["abertas","Em aberto"]].concat(["A solicitar","Em cotação","A comprar","Emitida","Utilizada","Cancelada"]),f.pst)}${sel("f_ptp","Tipo",["Aérea","Rodoviária","Carro"],f.ptp)}<button class="btn pri" id="nv" style="margin-left:auto">${ic("plus")} Passagem</button></div>`+
    tabela("tPa",[["Colaborador",p=>nomeDe(p.colab),p=>`<b>${esc(nomeDe(p.colab))}</b>`],["Tipo",p=>p.tipo,p=>esc(p.tipo||"")+`<div class="muted" style="font-size:12px">${esc(p.trecho||"")}</div>`],["Trecho",p=>p.origem,p=>esc(p.origem||"—")+(p.destino?" → "+esc(p.destino):"")],["CC",p=>p.cc,p=>esc(p.cc||"—"),"nw"],["Ida",p=>p.ida,p=>fD(p.ida),"nw"],["Volta",p=>p.volta,p=>fD(p.volta),"nw"],["Retorno até",p=>passInfo(p).lim,p=>{const i=passInfo(p);return i.lim?`<span class="${i.a&&i.a[0]==="bad"?"late":""}">${fD(i.lim)}</span>`:"—";},"nw"],["Status",p=>p.status,p=>pill(PST[p.status]?PST[p.status].slice(2):"",p.status)],["Valor",p=>p.valor,p=>brl(p.valor),"n"],["Observações",p=>p.obs,p=>`<span class="muted">${esc(p.obs||"")}</span>`]],L,editarPass,"Nenhuma passagem com estes filtros.")+
    `<p class="muted" style="font-size:12.5px">Regra da planilha: o retorno deve acontecer em até 30 dias da ida, e a volta deve ser pedida 15 dias antes desse limite.</p>`;
@@ -433,7 +582,7 @@ const CAMPOS_HOSP=[{k:"hospedes",l:"Hóspedes",t:"colabs",req:1,w2:1,ajuda:"Ctrl
 function editarHosp(h){const novo=!h;h=h||{id:uid("h"),hospedes:[]};form(novo?"Nova hospedagem":"Hospedagem "+(h.obra||""),CAMPOS_HOSP,h,(o,chg)=>{o.uf=o.uf.toUpperCase();if(o.checkout<o.checkin){toast("O check-out está antes do check-in. Confira as datas.");}salvarEm("hospedagens","hospedagens",o,"Hospedagem "+(o.obra||o.uf),chg);},novo?null:()=>excluirDe("hospedagens",h.id,"Hospedagem "+(h.obra||h.uf)));}
 function vHosp(){const f=UI.f;const L=ST.hospedagens.filter(h=>(!f.hst||hospSt(h)[1]===f.hst||(f.hst==="Ativas"&&!["Encerrada","Futura"].includes(hospSt(h)[1])))&&(!f.huf||h.uf===f.huf)&&casa(UI.q,h.obra,h.uf,h.obs,h.solicLog,...h.hospedes.map(nomeDe)));
   const at=ST.hospedagens.filter(h=>!["Encerrada","Futura"].includes(hospSt(h)[1])&&hospSt(h)[0]!=="bad");const pes=new Set(at.flatMap(h=>h.hospedes));const cust=ST.hospedagens.reduce((s,h)=>s+(noites(h)&&h.valorDia?noites(h)*h.valorDia:0),0);
-  $("#view").innerHTML=`<div class="grid kpis">${kpi("Ativas hoje",at.length,pes.size+" pessoas hospedadas")}${kpi("Checkout em 3 dias",ST.hospedagens.filter(h=>hospSt(h)[0]==="warn").length,"renovar ou desmobilizar","warn")}${kpi("Datas a conferir",ST.hospedagens.filter(h=>hospSt(h)[0]==="bad").length,"check-out antes do check-in",ST.hospedagens.some(h=>hospSt(h)[0]==="bad")?"bad":"ok")}${kpi("Custo lançado",brl0(cust),"noites × diária, onde há diária")}</div>
+  EXP=()=>RL.hospedagem(L,fsub());$("#view").innerHTML=`<div class="grid kpis">${kpi("Ativas hoje",at.length,pes.size+" pessoas hospedadas")}${kpi("Checkout em 3 dias",ST.hospedagens.filter(h=>hospSt(h)[0]==="warn").length,"renovar ou desmobilizar","warn")}${kpi("Datas a conferir",ST.hospedagens.filter(h=>hospSt(h)[0]==="bad").length,"check-out antes do check-in",ST.hospedagens.some(h=>hospSt(h)[0]==="bad")?"bad":"ok")}${kpi("Custo lançado",brl0(cust),"noites × diária, onde há diária")}</div>
    <div class="toolbar">${sel("f_hst","Situação",["Ativas","Futura","Encerrada","Datas a conferir"],f.hst)}${sel("f_huf","UF",uniq(ST.hospedagens.map(h=>h.uf)),f.huf)}<button class="btn pri" id="nv" style="margin-left:auto">${ic("plus")} Hospedagem</button></div>`+
    tabela("tHo",[["Hóspedes",h=>h.hospedes.map(nomeDe).join(),h=>h.hospedes.map(i=>`<div><a href="javascript:void 0" data-colab="${esc(i)}" style="color:inherit"><b>${esc(nomeDe(i))}</b></a></div>`).join("")||"—"],["UF",h=>h.uf,h=>esc(h.uf),"nw"],["Obra",h=>h.obra,h=>esc(h.obra||"—"),"nw"],["Check-in",h=>h.checkin,h=>fD(h.checkin),"nw"],["Check-out",h=>h.checkout,h=>fD(h.checkout),"nw"],["Noites",h=>noites(h),h=>noites(h)==null?"—":noites(h),"n"],["Situação",h=>hospSt(h)[1],h=>{const s=hospSt(h);return pill(s[0],s[1]);}],["Solic.",h=>h.solicLog,h=>esc(h.solicLog||"—"),"nw"],["Diária",h=>h.valorDia,h=>brl(h.valorDia),"n"],["Endereço",h=>h.endereco,h=>{const u=h.endereco||"";const href=/^https?:\/\//i.test(u)?u:/^www\./i.test(u)?"https://"+u:"";return href?`<a href="${esc(href)}" target="_blank" rel="noopener">abrir reserva</a>`:esc(u||"—");}],["Obs.",h=>h.obs,h=>`<span class="muted">${esc(h.obs||"")}</span>`]],L,editarHosp);
   bindF(["hst","huf"]);$("#nv").onclick=()=>editarHosp(null);bindGo();
@@ -452,7 +601,7 @@ function vAlim(){const A=ST.adiantamentos;const refs=uniq(A.map(a=>a.ref));const
   const ali=L.reduce((s,a)=>s+(a.valor||0),0),ext=L.reduce((s,a)=>s+(a.extras||0),0),dias=L.reduce((s,a)=>s+(a.dias||0),0);
   const por={};L.forEach(a=>{(por[a.colab]=por[a.colab]||[]).push(a);});const rk=Object.entries(por).map(([c,x])=>[c,x.reduce((s,a)=>s+(a.valor||0)+(a.extras||0),0),x.reduce((s,a)=>s+(a.dias||0),0)]).sort((a,b)=>b[1]-a[1]);const rmx=Math.max(1,...rk.map(r=>r[1]));
   const ano=refs.reduce((s,r)=>s+tot(r),0);
-  $("#view").innerHTML=`<div class="grid kpis">${kpi(ref==="todos"?"Total no período":"Total de "+fRef(ref),brl0(ali+ext),L.length+" lançamentos")}${kpi("Alimentação",brl0(ali),dias+" dias · "+(dias?brl(ali/dias)+" por dia":"—"))}${kpi("Extras",brl0(ext),"material, hospedagem e outros")}${kpi("Colaboradores",rk.length,"com adiantamento")}${kpi("Total do ano",brl0(ano),refs.length+" meses lançados")}</div>
+  EXP=()=>RL.alimentacao(L,ref==="todos"?"Todos os meses":fRef(ref));$("#view").innerHTML=`<div class="grid kpis">${kpi(ref==="todos"?"Total no período":"Total de "+fRef(ref),brl0(ali+ext),L.length+" lançamentos")}${kpi("Alimentação",brl0(ali),dias+" dias · "+(dias?brl(ali/dias)+" por dia":"—"))}${kpi("Extras",brl0(ext),"material, hospedagem e outros")}${kpi("Colaboradores",rk.length,"com adiantamento")}${kpi("Total do ano",brl0(ano),refs.length+" meses lançados")}</div>
    <div class="cols"><div class="panel"><div class="ph"><div><h2>Adiantamentos por mês</h2><div class="sub">Alimentação + extras · clique num mês para filtrar</div></div><button class="btn sm" data-aref="todos" aria-pressed="${ref==="todos"}">Todos os meses</button></div>
    <div class="vb">${refs.map(r=>`<button data-aref="${r}" aria-pressed="${r===ref}" title="${fRef(r)}: ${brl(tot(r))}"><span class="c" style="height:${tot(r)/mx*100}%"><em>${Math.round(tot(r)/1000)} mil</em></span><span>${MES[+r.slice(5)-1]}</span></button>`).join("")}</div></div>
    <div class="panel"><div class="ph"><div><h2>Quem mais recebeu</h2><div class="sub">${ref==="todos"?"Todos os meses":fRef(ref)} · alimentação + extras</div></div></div><div class="bars">${rk.slice(0,8).map(([c,v,d])=>`<div class="br"><a href="javascript:void 0" data-colab="${esc(c)}" class="nw" style="color:inherit;overflow:hidden;text-overflow:ellipsis">${esc(curto(c))}</a><div class="bt"><i style="width:${v/rmx*100}%;background:var(--p)"></i></div><span class="n">${brl0(v)}</span></div>`).join("")||'<div class="muted">Sem lançamentos.</div>'}</div></div></div>
@@ -469,7 +618,7 @@ function vSeg(){const f=UI.f;const grupo=f.sgr||"";const so=f.sso||"campo";
   const L=ST.colabs.filter(p=>(temSeg(p)||p.grupoSeg)&&(!grupo||p.grupoSeg===grupo)&&(so!=="campo"||p.campoSeg!==false)&&(so!=="venc"||segResumo(p).bad.length)&&casa(UI.q,p.nome,p.mat,p.cargo));
   const base=ST.colabs.filter(p=>temSeg(p)&&!p.afastado&&p.campoSeg!==false);const tot={ok:0,warn:0,bad:0};base.forEach(p=>TREIN.forEach(t=>{const s=trSt(p,t);if(s)tot[s.s]++;}));
   const n=tot.ok+tot.warn+tot.bad;const aso=base.filter(p=>{const s=trSt(p,"ASO");return !s||s.s==="bad";});
-  $("#view").innerHTML=`<div class="grid kpis">${kpi("Treinamentos em dia",n?Math.round(tot.ok/n*100)+"%":"—",tot.ok+" de "+n+" registros da equipe de campo",tot.bad?"warn":"ok")}${kpi("Vencidos",tot.bad,base.filter(p=>segResumo(p).bad.length).length+" pessoas","bad")}${kpi("Vencem em 30 dias",tot.warn,"programar reciclagem","warn")}${kpi("Sem ASO válido",aso.length,"vencido ou não registrado",aso.length?"bad":"ok")}</div>
+  EXP=()=>RL.seguranca(L,fsub());$("#view").innerHTML=`<div class="grid kpis">${kpi("Treinamentos em dia",n?Math.round(tot.ok/n*100)+"%":"—",tot.ok+" de "+n+" registros da equipe de campo",tot.bad?"warn":"ok")}${kpi("Vencidos",tot.bad,base.filter(p=>segResumo(p).bad.length).length+" pessoas","bad")}${kpi("Vencem em 30 dias",tot.warn,"programar reciclagem","warn")}${kpi("Sem ASO válido",aso.length,"vencido ou não registrado",aso.length?"bad":"ok")}</div>
    <div class="toolbar"><div class="seg">${[["campo","Equipe de campo"],["todos","Todos"],["venc","Só com vencido"]].map(x=>`<button data-sso="${x[0]}" aria-pressed="${so===x[0]}">${x[1]}</button>`).join("")}</div>${sel("f_sgr","Planilha",["CLI","Outros"],grupo)}<span class="muted" style="align-self:center">${L.length} colaboradores</span><button class="btn" id="vVal" style="margin-left:auto">Validade dos treinamentos</button></div>
    <div class="tw mx"><table><thead><tr><th>Colaborador</th>${TREIN.map(t=>`<th style="text-align:center">${esc(t.replace(" - "," "))}<div class="muted" style="font-weight:400;font-size:11px">${ST.validade[t]?Math.round(ST.validade[t]/365*10)/10+" ano"+(ST.validade[t]>=730?"s":""):"sem validade"}</div></th>`).join("")}</tr></thead><tbody>
    ${L.sort((a,b)=>segResumo(b).bad.length-segResumo(a).bad.length||a.nome.localeCompare(b.nome,"pt-BR")).map(p=>`<tr><td class="nw"><a href="javascript:void 0" data-colab="${esc(p.id)}" style="color:inherit;font-weight:500">${esc(p.nome)}</a>${p.afastado?" "+pill("bad","afastado"):""}<div class="muted" style="font-size:11.5px">${esc(p.cargo||"")}${p.campoSeg===false?" · não atua em campo":""}</div></td>${TREIN.map(t=>{const s=trSt(p,t);return `<td class="c ${s?"c-"+s.s:""}" data-st="${esc(p.id)}|${esc(t)}" title="${s?"Feito em "+fD(s.d)+(s.venc?" · vence "+fD(s.venc):""):"Sem registro: clique para lançar"}">${s?(s.venc?fD(s.venc):"ok"):'<span class="muted">—</span>'}</td>`;}).join("")}</tr>`).join("")||`<tr><td colspan="${TREIN.length+1}"><div class="empty">Ninguém com estes filtros.</div></td></tr>`}</tbody></table></div>
@@ -489,7 +638,7 @@ function vFer(){const L=ST.ferias.filter(f=>casa(UI.q,nomeDe(f.colab),f.grupo,f.
   const meses=[];{let d=pd(ini);d.setDate(1);d.setMonth(d.getMonth()+1);while(isoD(d)<fim){meses.push(isoD(d));d.setMonth(d.getMonth()+1);}}
   const agora=ST.ferias.filter(f=>ferInfo(f).agora),prox=ST.ferias.filter(f=>{const i=ferInfo(f);return i.prox&&diff(today,i.prox.ini)<=60;}),risco=ST.ferias.filter(f=>{const i=ferInfo(f);return i.a&&i.a[0]==="bad";});
   const ord=L.slice().sort((a,b)=>{const pa=(a.periodos||[]).map(p=>p.ini).filter(Boolean).sort()[0]||"9",pb=(b.periodos||[]).map(p=>p.ini).filter(Boolean).sort()[0]||"9";return pa.localeCompare(pb)||nomeDe(a.colab).localeCompare(nomeDe(b.colab),"pt-BR");});
-  $("#view").innerHTML=`<div class="grid kpis">${kpi("Em férias hoje",agora.length,agora.map(f=>curto(f.colab)).join(", ")||"ninguém")}${kpi("Saem em 60 dias",prox.length,"planejar substituição e passagens")}${kpi("Data limite em risco",risco.length,"saldo sem programar ou vencido",risco.length?"bad":"ok")}${kpi("Saldo a programar",ST.ferias.reduce((s,f)=>s+(ferInfo(f).saldo||0),0)+" dias","soma dos saldos finais")}</div>
+  EXP=()=>RL.ferias(L,fsub());$("#view").innerHTML=`<div class="grid kpis">${kpi("Em férias hoje",agora.length,agora.map(f=>curto(f.colab)).join(", ")||"ninguém")}${kpi("Saem em 60 dias",prox.length,"planejar substituição e passagens")}${kpi("Data limite em risco",risco.length,"saldo sem programar ou vencido",risco.length?"bad":"ok")}${kpi("Saldo a programar",ST.ferias.reduce((s,f)=>s+(ferInfo(f).saldo||0),0)+" dias","soma dos saldos finais")}</div>
    <div class="panel"><div class="ph"><div><h2>Linha do tempo</h2><div class="sub">${fD(ini)} a ${fD(fim)} · barra azul = férias, traço vermelho = data limite, traço âmbar = hoje</div></div><div style="display:flex;gap:8px;flex-wrap:wrap">${sel("f_fgr","Grupo",uniq(ST.ferias.map(f=>f.grupo)),UI.f.fgr).replace("<label>",'<label style="flex-direction:row;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2)">')}<button class="btn pri" id="nv">${ic("plus")} Férias</button></div></div>
    <div class="tl"><div class="tlh"><span></span><div class="ms">${meses.map(m=>`<span style="left:${x(m)}%">${MES[+m.slice(5,7)-1]}/${m.slice(2,4)}</span>`).join("")}</div></div>
    ${ord.map(f=>{const i=ferInfo(f);return `<div class="tlr"><div class="nm" data-fe="${esc(f.id)}" title="${esc(nomeDe(f.colab))}">${esc(curto(f.colab))} ${i.a?`<span class="pill p-${i.a[0]}" style="font-size:10.5px">${i.saldo}d</span>`:""}</div><div class="tlt"><i class="hj" style="left:${x(today)}%"></i>${(f.periodos||[]).filter(p=>p.ini&&(p.fim||p.ini)>=ini&&p.ini<=fim).map(p=>`<span class="bar" style="left:${x(p.ini)}%;width:${Math.max(1.2,x(p.fim||p.ini)-x(p.ini))}%" title="${fD(p.ini)} a ${fD(p.fim)}">${p.dias||""}d</span>`).join("")}${f.limite&&f.limite>=ini&&f.limite<=fim?`<i class="lim" style="left:${x(f.limite)}%" title="Data limite ${fD(f.limite)}"></i>`:""}</div></div>`;}).join("")}</div></div>`+
@@ -500,25 +649,25 @@ function vFer(){const L=ST.ferias.filter(f=>casa(UI.q,nomeDe(f.colab),f.grupo,f.
 const CAMPOS_VE=[{k:"colab",l:"Responsável",t:"colab",req:1,w2:1},{k:"tipo",l:"Tipo",t:"sel",o:["Locação","Frota"],req:1},{k:"placa",l:"Placa",req:1},{k:"frota",l:"Nº frota"},{k:"locadora",l:"Locadora"},{k:"retirada",l:"Local de retirada"},{k:"solicitacao",l:"Solicitação"},{k:"devolucao",l:"Devolução",t:"d"},{k:"renovacao",l:"Renovação",t:"d"}];
 function editarVe(v){const novo=!v;v=v||{id:uid("v"),tipo:"Locação"};form(novo?"Novo veículo":"Veículo "+v.placa,CAMPOS_VE,v,(o,chg)=>{o.placa=o.placa.toUpperCase();o.atualizado=today;salvarEm("veiculos","veiculos",o,"Veículo "+o.placa,chg);},novo?null:()=>excluirDe("veiculos",v.id,"Veículo "+v.placa));}
 function vVeic(){const L=ST.veiculos.filter(v=>casa(UI.q,nomeDe(v.colab),v.placa,v.locadora,v.retirada,v.frota));
-  $("#view").innerHTML=`<div class="grid kpis">${kpi("Locados",ST.veiculos.filter(v=>v.tipo==="Locação").length,uniq(ST.veiculos.map(v=>v.locadora)).join(", ")||"")}${kpi("Frota",ST.veiculos.filter(v=>v.tipo==="Frota").length,"")}${kpi("Renovação vencida",ST.veiculos.filter(v=>(veicInfo(v).a||[])[0]==="bad").length,"devolver ou renovar contrato","bad")}${kpi("Vence em 15 dias",ST.veiculos.filter(v=>(veicInfo(v).a||[])[0]==="warn").length,"","warn")}</div>
+  EXP=()=>RL.veiculos(L,fsub());$("#view").innerHTML=`<div class="grid kpis">${kpi("Locados",ST.veiculos.filter(v=>v.tipo==="Locação").length,uniq(ST.veiculos.map(v=>v.locadora)).join(", ")||"")}${kpi("Frota",ST.veiculos.filter(v=>v.tipo==="Frota").length,"")}${kpi("Renovação vencida",ST.veiculos.filter(v=>(veicInfo(v).a||[])[0]==="bad").length,"devolver ou renovar contrato","bad")}${kpi("Vence em 15 dias",ST.veiculos.filter(v=>(veicInfo(v).a||[])[0]==="warn").length,"","warn")}</div>
    <div class="toolbar"><button class="btn pri" id="nv" style="margin-left:auto">${ic("plus")} Veículo</button></div>`+
    tabela("tVe",[["Responsável",v=>nomeDe(v.colab),v=>`<b>${esc(nomeDe(v.colab))}</b>`],["Tipo",v=>v.tipo,v=>esc(v.tipo)+(v.frota?`<div class="muted" style="font-size:12px">frota ${esc(v.frota)}</div>`:"")],["Placa",v=>v.placa,v=>`<b class="nw">${esc(v.placa)}</b>`],["Locadora",v=>v.locadora,v=>esc(v.locadora||"—")],["Retirada",v=>v.retirada,v=>esc(v.retirada||"—")],["Devolução",v=>v.devolucao,v=>fD(v.devolucao),"nw"],["Renovação",v=>v.renovacao,v=>fD(v.renovacao),"nw"],["Situação",v=>veicInfo(v).n,v=>{const i=veicInfo(v);return i.a?pill(i.a[0],i.a[1]):i.d?pill("ok","em dia"):'<span class="muted">—</span>';}]],L,editarVe);
   $("#nv").onclick=()=>editarVe(null);}
 
 /* ---------- BANCO DE DADOS ---------- */
-let XL=null;function xlsx(){if(window.XLSX)return Promise.resolve(window.XLSX);if(XL)return XL;XL=new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";s.onload=()=>ok(window.XLSX);s.onerror=()=>{XL=null;no(new Error("Não carregou a biblioteca de Excel"));};document.head.appendChild(s);});return XL;}
-function linhasHist(){const R=[];allLog().forEach(e=>{const base=[fH(e.em),nomeU(e.por)+(e.por&&!verifU(e.por)?" (não verificado)":""),MODL[e.mod]||e.mod||"",ACAO[e.acao]||e.acao||"",e.o||""];if((e.c||[]).length)e.c.forEach(x=>R.push(base.concat(x)));else R.push(base.concat(["","",""]));});return R;}
+let XL=null;function xlsx(){if(window.XLSX)return Promise.resolve(window.XLSX);if(XL)return XL;XL=new Promise((ok,no)=>{const s=document.createElement("script");s.src="lib/xlsx.full.min.js";s.onload=()=>ok(window.XLSX);s.onerror=()=>{const t=document.createElement("script");t.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";t.onload=()=>ok(window.XLSX);t.onerror=()=>{XL=null;no(new Error("Não carregou a biblioteca de Excel"));};document.head.appendChild(t);};document.head.appendChild(s);});return XL;}
+function linhasHist(){const R=[];allLog().forEach(e=>{const base=[fH(e.em),nomeU(e.por)+(semLogin(e.por)?" (não verificado)":""),MODL[e.mod]||e.mod||"",ACAO[e.acao]||e.acao||"",e.o||""];if((e.c||[]).length)e.c.forEach(x=>R.push(base.concat(x)));else R.push(base.concat(["","",""]));});return R;}
 async function baixarBD(){try{const X=await xlsx();await resolverNomes(allLog().map(e=>e.por).concat(EU.id));const por=EU.id?nomeU(EU.id):"";const buf=window.EquipeBD.gravar(X,ST,{em:new Date().toLocaleString("pt-BR"),por,historico:linhasHist()});
   const nome="BD_Equipe_CLI_"+today+".xlsx";const dl=await window.claude?.use?.("downloads");
   if(dl){await dl.save({filename:nome,data:new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})});toast("Banco de dados gerado: "+nome);}
   else toast("Este visualizador não permite baixar arquivos. Abra o app em claude.ai.");}catch(e){if(e&&e.code!=="declined")toast("Não deu para gerar o arquivo: "+(e.message||e.code||e));}}
 async function lerArquivos(files,tipo){try{const X=await xlsx();const wbs=[];for(const f of files)wbs.push(X.read(new Uint8Array(await f.arrayBuffer()),{type:"array"}));
   const N=tipo==="bd"?window.EquipeBD.ler(X,wbs[0]):window.EquipeParser.parse(X,wbs);
-  const resumo=[["Colaboradores",N.colabs],["Passagens",N.passagens],["Hospedagens",N.hospedagens],["Adiantamentos",N.adiantamentos],["Férias",N.ferias],["Veículos",N.veiculos],["Escala",N.escala&&N.escala.linhas]].map(([l,a])=>[l,a?a.length:0]);
+  const resumo=[["Colaboradores",N.colabs],["Passagens",N.passagens],["Hospedagens",N.hospedagens],["Adiantamentos",N.adiantamentos],["Férias",N.ferias],["Veículos",N.veiculos],["Escala",N.escala&&N.escala.linhas],["Usuários",N.users&&Object.keys(N.users)]].map(([l,a])=>[l,a?a.length:0]);
   openModal(`<h2>${tipo==="bd"?"Atualizar pelo banco de dados":"Importar planilhas de origem"}</h2><p>${esc([...files].map(f=>f.name).join(", "))}</p><div class="tw"><table><tbody>${resumo.map(([l,n])=>`<tr><td>${l}</td><td class="n">${n}</td></tr>`).join("")}</tbody></table></div>
    ${(N.avisos||[]).length?`<details style="margin-top:10px"><summary style="cursor:pointer;color:var(--warn)">${N.avisos.length} aviso(s)</summary><div class="muted" style="font-size:12.5px;max-height:160px;overflow:auto">${N.avisos.map(a=>`<div>${esc(a)}</div>`).join("")}</div></details>`:""}
    <p class="muted" style="font-size:13px">Os assuntos que vierem com dados substituem os do app. ${tipo==="bd"?"":"Os assuntos que as planilhas não trazem (por exemplo adiantamentos, se a planilha de adiantamentos não for escolhida) ficam como estão."}</p><div class="mact"><button class="btn" data-close>Cancelar</button><button class="btn pri" id="impOk">Substituir no app</button></div>`);
-  $("#impOk").onclick=()=>{let n=0;const ch=[];const cnt=(m,v)=>m==="escala"?((v&&v.linhas)||[]).length+" linhas":m==="validade"?Object.keys(v||{}).length+" itens":(v||[]).length+" registros";MODS.forEach(m=>{const v=N[m];const tem=m==="escala"?v&&v.linhas&&v.linhas.length:m==="validade"?v&&Object.keys(v).length:Array.isArray(v)&&v.length;if(tem){ch.push([MODL[m]||m,cnt(m,ST[m]),cnt(m,v)]);ST[m]=v;sujo.add(m);n++;}});closeModal();origem=[...files].map(f=>f.name).join(", ");mudou("colabs","Importado: "+origem+" ("+n+" assuntos)",{mod:"dados",acao:"importou",c:ch});toast(n+" assuntos atualizados.");};
+  $("#impOk").onclick=()=>{let n=0;const ch=[];const cnt=(m,v)=>m==="escala"?((v&&v.linhas)||[]).length+" linhas":m==="users"?Object.keys(v||{}).length+" usuários":m==="validade"?Object.keys(v||{}).length+" itens":(v||[]).length+" registros";MODS.forEach(m=>{const v=N[m];const tem=m==="escala"?v&&v.linhas&&v.linhas.length:(m==="validade"||m==="users")?v&&Object.keys(v).length:Array.isArray(v)&&v.length;if(tem){ch.push([MODL[m]||m,cnt(m,ST[m]),cnt(m,v)]);ST[m]=v;sujo.add(m);n++;}});closeModal();origem=[...files].map(f=>f.name).join(", ");mudou("colabs","Importado: "+origem+" ("+n+" assuntos)",{mod:"dados",acao:"importou",c:ch});if(USU)revalidarUsuario();else telaLogin();toast(n+" assuntos atualizados.");};
   }catch(e){toast("Não consegui ler o arquivo: "+(e.message||e));}}
 function vDados(){const S=ST;const cont=[["Colaboradores",S.colabs.length],["Treinamentos registrados",S.colabs.reduce((s,p)=>s+Object.keys(p.trein||{}).length,0)],["Passagens",S.passagens.length],["Hospedagens",S.hospedagens.length],["Adiantamentos",S.adiantamentos.length],["Férias",S.ferias.length],["Veículos",S.veiculos.length],["Linhas da escala",S.escala?S.escala.linhas.length:0]];
   const L=allLog();resolverNomes(L.slice(0,8).map(e=>e.por));
@@ -528,14 +677,14 @@ function vDados(){const S=ST;const cont=[["Colaboradores",S.colabs.length],["Tre
    <div class="tw"><table><tbody>${cont.map(([l,n])=>`<tr><td>${l}</td><td class="n">${n}</td></tr>`).join("")}</tbody></table></div>
    <p class="muted" style="font-size:12.5px">Origem dos dados: ${esc(origem)}. CPF, RG, nascimento, nome da mãe, telefone e e-mail não entram no banco.</p></div>
    <div class="panel"><div class="ph"><div><h2>Últimas alterações</h2><div class="sub">${L.length} registradas no app</div></div><a class="btn sm" href="#historico">${ic("clock")} Histórico completo</a></div>${L.slice(0,8).map(e=>histItem(e)).join("")||'<div class="muted">Nenhuma alteração ainda.</div>'}</div></div>`;
-  $("#bBD").onclick=()=>{if(podeEditar())$("#fBD").click();};$("#bOrig").onclick=()=>{if(podeEditar())$("#fOrig").click();};$("#bDown").onclick=baixarBD;}
+  const imp=()=>{if(!pode("importar")){toast("Seu usuário não tem permissão para importar. Fale com o administrador.");return false;}return true;};$("#bBD").onclick=()=>{if(imp())$("#fBD").click();};$("#bOrig").onclick=()=>{if(imp())$("#fOrig").click();};$("#bDown").onclick=baixarBD;}
 function vHist(){const L0=allLog();const f=UI.f;const per=f.hper||"30";const lim=per==="tudo"?"":new Date(Date.now()-(+per)*864e5).toISOString();
   const users=[...new Set(L0.map(e=>e.por).filter(Boolean))];resolverNomes(users);
   const L=L0.filter(e=>(!f.husr||e.por===f.husr)&&(!f.hmod||(MODL[e.mod]||e.mod)===f.hmod)&&(!lim||e.em>=lim)&&casa(UI.q,nomeU(e.por),e.o,MODL[e.mod],...(e.c||[]).flat()));
   const dl=e=>isoD(new Date(e.em));const hj=L0.filter(e=>dl(e)===today).length,sem7=L0.filter(e=>e.em>=new Date(Date.now()-7*864e5).toISOString()).length,meus=EU.id?L0.filter(e=>e.por===EU.id).length:0;
   let dia="",h="";L.slice(0,400).forEach(e=>{const d=dl(e);if(d!==dia){dia=d;const n=L.filter(x=>dl(x)===d).length;h+=`<div class="dia">${["domingo","segunda","terça","quarta","quinta","sexta","sábado"][pd(d).getDay()]}, ${fD(d)} · ${n} ${n===1?"alteração":"alterações"}</div>`;}h+=histItem(e);});
-  $("#view").innerHTML=`<div class="grid kpis">${kpi("Alterações hoje",hj,"")}${kpi("Últimos 7 dias",sem7,"")}${kpi("Pessoas que editaram",users.length,users.slice(0,3).map(u=>esc(nomeU(u).split(" ")[0])).join(", "))}${kpi("Feitas por você",EU.id?meus:"—",EU.id?esc(nomeU(EU.id)):"entre para editar")}</div>
-   <div class="toolbar">${sel("f_husr","Usuário",users.map(u=>[u,nomeU(u)+(verifU(u)?"":" (não verificado)")]),f.husr)}${sel("f_hmod","Assunto",uniq(L0.map(e=>MODL[e.mod]||e.mod)),f.hmod)}${sel("f_hper","Período",[["1","Últimas 24 horas"],["7","7 dias"],["30","30 dias"],["tudo","Tudo"]],per,false)}
+  EXP=()=>RL.historico(L,{"1":"Últimas 24 horas","7":"Últimos 7 dias","30":"Últimos 30 dias","tudo":"Todo o período"}[per]);$("#view").innerHTML=`<div class="grid kpis">${kpi("Alterações hoje",hj,"")}${kpi("Últimos 7 dias",sem7,"")}${kpi("Pessoas que editaram",users.length,users.slice(0,3).map(u=>esc(nomeU(u).split(" ")[0])).join(", "))}${kpi("Feitas por você",EU.id?meus:"—",EU.id?esc(nomeU(EU.id)):"entre para editar")}</div>
+   <div class="toolbar">${sel("f_husr","Usuário",users.map(u=>[u,nomeU(u)+(semLogin(u)?" (não verificado)":"")]),f.husr)}${sel("f_hmod","Assunto",uniq(L0.map(e=>MODL[e.mod]||e.mod)),f.hmod)}${sel("f_hper","Período",[["1","Últimas 24 horas"],["7","7 dias"],["30","30 dias"],["tudo","Tudo"]],per,false)}
    <span class="muted" style="align-self:center">${L.length} de ${L0.length}</span><button class="btn" id="hDown" style="margin-left:auto">${ic("down")} Baixar banco com histórico</button></div>
    <div class="panel">${h||`<div class="empty">${L0.length?"Nenhuma alteração com estes filtros.":"Nenhuma alteração registrada ainda. Cada inclusão, alteração ou exclusão feita no app aparece aqui com o nome de quem fez, data, hora e o valor antes e depois."}</div>`}${L.length>400?'<div class="muted" style="padding:8px 4px">Mostrando as 400 mais recentes. O arquivo baixado traz todas.</div>':""}</div>
    <p class="muted" style="font-size:12.5px">Quem abre o app pelo claude.ai é identificado pela própria conta Claude. Fora dele, a pessoa digita o nome e a edição fica marcada como "não verificado". Os dados que vieram das planilhas não têm autor até serem alterados aqui.</p>`;
@@ -543,11 +692,169 @@ function vHist(){const L0=allLog();const f=UI.f;const per=f.hper||"30";const lim
 $("#fBD").onchange=e=>{if(e.target.files.length)lerArquivos(e.target.files,"bd");e.target.value="";};
 $("#fOrig").onchange=e=>{if(e.target.files.length)lerArquivos(e.target.files,"orig");e.target.value="";};
 
+const fsub=()=>UI.q||Object.keys(UI.f).some(k=>UI.f[k]&&!["af","sem","aref","hper"].includes(k))?"Conforme os filtros da tela":"";
+/* ---------- relatórios: definições ----------
+   R = {titulo, sub, arquivo, paisagem, secoes:[{t:"kpis",itens:[[rótulo,valor,detalhe,cor]]} | {t:"barras",titulo,itens:[[rótulo,valor,texto]]} | {t:"pilha",titulo,itens:[[rótulo,ok,atenção,vencido,texto]]} | {t:"tabela",titulo,cols:[{h,f,w}],rows,cor(row,col)}], nota} */
+const RL={};
+const SIT={bad:"Vencido",warn:"Vence em 30 dias",ok:"Válido"};
+const corTxt=t=>/vencid|limite|conferir|passou/i.test(t||"")?"bad":/em \d|hoje|solicitar|comprar|cotação|vence/i.test(t||"")?"warn":"";
+RL.painel=A=>{const {ativos,d,emObra,campo,venc,passP,hAt,fer60,mesRef,adM,ob,tr}=painelDados();A=A||alertas();
+  return {titulo:"Painel da equipe",sub:"Situação em "+fD(today),arquivo:"Painel_Equipe_CLI",secoes:[
+   {t:"kpis",itens:[["Equipe ativa",ativos.length,ST.colabs.filter(p=>p.condicao==="Campo").length+" de campo no cadastro"],["Em obra",emObra.length,d?"escala de "+fD(d):"sem escala"],["Passagens a resolver",passP.length,ST.passagens.length+" no controle",passP.length?"warn":""],["Hospedagens ativas",hAt.length,ST.hospedagens.filter(h=>["warn","bad"].includes(hospSt(h)[0])).length+" pedem ação"],["NR vencida",venc.length,"de "+campo.length+" colaboradores de campo",venc.length?"bad":"ok"],["Férias em 60 dias",fer60.length,"programadas ou em curso"],["Adiantamentos "+fRef(mesRef),brl0(adM.reduce((s,a)=>s+a.valor+(a.extras||0),0)),new Set(adM.map(a=>a.colab)).size+" colaboradores"],["Pendências críticas",A.filter(a=>a.t==="bad").length,A.filter(a=>a.t==="warn").length+" de atenção",A.some(a=>a.t==="bad")?"bad":"ok"]]},
+   {t:"barras",titulo:"Equipe por obra"+(d?" · escala de "+fD(d):""),itens:ob.slice(0,12).map(([k,ids])=>[k,ids.length,ids.length+(ids.length===1?" pessoa":" pessoas")])},
+   {t:"pilha",titulo:"Treinamentos da equipe de campo",itens:tr.map(([t,o,w,b])=>[t,o,w,b,b?b+" vencido"+(b>1?"s":""):Math.round(o/(o+w+b)*100)+"% válidos"])},
+   RL._pend(A,"O que cobrar")]};};
+RL._pend=(A,tit)=>({t:"tabela",titulo:tit,cols:[{h:"Prioridade",w:22},{h:"Assunto",w:30},{h:"Quem / o quê",w:48},{h:"O que fazer"}],rows:A.map(a=>[{bad:"Crítico",warn:"Atenção",info:"Aviso"}[a.t],TIT[a.mod][0],a.titulo,a.msg]),cor:(r,c)=>c===0?(r[0]==="Crítico"?"bad":r[0]==="Atenção"?"warn":""):""});
+RL.pendencias=(nivel)=>{const A=alertas().filter(a=>!nivel||a.t===nivel);const por={};A.forEach(a=>por[TIT[a.mod][0]]=(por[TIT[a.mod][0]]||0)+1);
+  return {titulo:"O que cobrar",sub:(nivel==="bad"?"Só críticos · ":"")+fD(today),arquivo:"Pendencias_Equipe_CLI",secoes:[{t:"kpis",itens:[["Críticos",A.filter(a=>a.t==="bad").length,"","bad"],["Atenção",A.filter(a=>a.t==="warn").length,"","warn"],["Avisos",A.filter(a=>a.t==="info").length,""]]},{t:"barras",titulo:"Pendências por assunto",itens:Object.entries(por).sort((a,b)=>b[1]-a[1]).map(([k,n])=>[k,n,String(n)])},RL._pend(A,"Pendências")]};};
+RL.equipe=(L,sub)=>({titulo:"Equipe · cadastro",sub:sub||L.length+" colaboradores",arquivo:"Equipe_CLI_cadastro",paisagem:true,secoes:[{t:"kpis",itens:[["Colaboradores",L.length],["Campo",L.filter(p=>p.condicao==="Campo").length],["CLT",L.filter(p=>p.contrato==="CLT").length],["Intermitente",L.filter(p=>p.contrato==="Intermitente").length],["Afastados",L.filter(p=>p.afastado).length,"",L.some(p=>p.afastado)?"warn":""]]},
+  {t:"tabela",titulo:"Colaboradores",cols:[{h:"Nome",w:48},{h:"Matrícula"},{h:"Cargo",w:40},{h:"Filial"},{h:"Setor"},{h:"Condição"},{h:"Contrato"},{h:"Base de viagem"},{h:"Onde está"},{h:"Segurança"},{h:"Próximas férias",f:"d"}],
+   rows:L.slice().sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR")).map(p=>{const o=ondeEsta(p.id),r=segResumo(p),f=ST.ferias.find(x=>x.colab===p.id),fi=f&&ferInfo(f);return [p.nome,p.mat||"",p.cargo||"",p.filial||"",p.setor||"",p.condicao||"",p.contrato||"",p.aeroporto||"",o?o.v:(p.situacao||""),!r.tem?"":r.bad.length?r.bad.length+" vencido(s)":r.warn.length?"vence em 30 dias":"em dia",fi&&fi.prox?fi.prox.ini:null];}),cor:(r,c)=>c===9?(/vencido/.test(r[9])?"bad":/30/.test(r[9])?"warn":r[9]?"ok":""):""}]});
+RL.seguranca=(L,sub)=>{const base=L.filter(p=>temSeg(p));const lin=[];base.forEach(p=>TREIN.forEach(t=>{const x=trSt(p,t);if(x&&x.s!=="ok")lin.push([p.nome,p.cargo||"",t,x.d,x.venc,SIT[x.s]]);}));lin.sort((a,b)=>(a[4]||"").localeCompare(b[4]||""));
+  const tot={ok:0,warn:0,bad:0};base.forEach(p=>TREIN.forEach(t=>{const x=trSt(p,t);if(x)tot[x.s]++;}));const n=tot.ok+tot.warn+tot.bad;
+  return {titulo:"Segurança do trabalho",sub:sub||"ASO, OS e NRs · "+fD(today),arquivo:"Seguranca_Treinamentos",paisagem:true,secoes:[
+   {t:"kpis",itens:[["Colaboradores",base.length],["Registros em dia",n?Math.round(tot.ok/n*100)+"%":"—",tot.ok+" de "+n,"ok"],["Vencidos",tot.bad,base.filter(p=>segResumo(p).bad.length).length+" pessoas","bad"],["Vencem em 30 dias",tot.warn,"programar reciclagem","warn"],["Sem ASO válido",base.filter(p=>{const x=trSt(p,"ASO");return !x||x.s==="bad";}).length,"vencido ou sem registro","bad"]]},
+   {t:"pilha",titulo:"Situação por treinamento",itens:TREIN.map(t=>{let o=0,w=0,b=0;base.forEach(p=>{const x=trSt(p,t);if(!x)return;x.s==="ok"?o++:x.s==="warn"?w++:b++;});return [t,o,w,b,b?b+" vencido"+(b>1?"s":""):(o+w?Math.round(o/(o+w)*100)+"% válidos":"sem registro")];}).filter(x=>x[1]+x[2]+x[3])},
+   {t:"tabela",titulo:"Vencidos e a vencer em 30 dias",cols:[{h:"Colaborador",w:58},{h:"Cargo",w:50},{h:"Treinamento"},{h:"Realizado",f:"d"},{h:"Vencimento",f:"d"},{h:"Situação"}],rows:lin,cor:(r,c)=>c>=4?(r[5]==="Vencido"?"bad":"warn"):""},
+   {t:"tabela",titulo:"Matriz de vencimentos",cols:[{h:"Colaborador",w:52}].concat(TREIN.map(t=>({h:t.replace(" - "," "),f:"d"}))),rows:base.slice().sort((a,b)=>segResumo(b).bad.length-segResumo(a).bad.length||a.nome.localeCompare(b.nome,"pt-BR")).map(p=>[p.nome].concat(TREIN.map(t=>{const x=trSt(p,t);return x?(x.venc||"ok"):null;}))),
+    cor:(r,c)=>{if(!c)return "";const v=r[c];if(!v)return "";if(v==="ok")return "ok";const dd=diff(today,v);return dd<0?"bad":dd<=30?"warn":"ok";}}],nota:"Vencimento = data de realização + validade da tabela (ASO e NR06, NR12, NR34: 1 ano; NR18, NR35, NR10: 2 anos; OS sem validade)."};};
+RL.passagens=(L,sub)=>({titulo:"Passagens",sub:sub||L.length+" passagens",arquivo:"Passagens",paisagem:true,secoes:[{t:"kpis",itens:[["Passagens",L.length],["A resolver",L.filter(p=>passInfo(p).a).length,"","warn"],["Emitidas",L.filter(p=>p.status==="Emitida").length],["Valor lançado",brl0(L.reduce((s,p)=>s+(p.valor||0),0))]]},
+  {t:"tabela",titulo:"Passagens",cols:[{h:"Colaborador",w:46},{h:"Tipo"},{h:"Trecho"},{h:"Origem"},{h:"Destino"},{h:"CC"},{h:"Ida",f:"d"},{h:"Volta",f:"d"},{h:"Retorno até",f:"d"},{h:"Status"},{h:"Valor",f:"brl"},{h:"Observações",w:52}],
+   rows:L.map(p=>{const i=passInfo(p);return [nomeDe(p.colab),p.tipo||"",p.trecho||"",p.origem||"",p.destino||"",p.cc||"",p.ida,p.volta,i.lim,p.status||"",p.valor,(i.a&&i.a[1]!==p.status?i.a[1]+". ":"")+(p.obs||"")];}),cor:(r,c)=>c===9?(["A solicitar","A comprar"].includes(r[9])?"warn":r[9]==="Emitida"?"ok":""):c===11?corTxt(r[11]):""}]});
+RL.hospedagem=(L,sub)=>({titulo:"Hospedagem",sub:sub||L.length+" reservas",arquivo:"Hospedagens",paisagem:true,secoes:[{t:"kpis",itens:[["Reservas",L.length],["Ativas",L.filter(h=>["ok","warn"].includes(hospSt(h)[0])).length],["Pessoas",new Set(L.flatMap(h=>h.hospedes)).size],["Custo lançado",brl0(L.reduce((s,h)=>s+(noites(h)&&h.valorDia?noites(h)*h.valorDia:0),0))]]},
+  {t:"tabela",titulo:"Reservas",cols:[{h:"Hóspedes",w:60},{h:"UF"},{h:"Obra"},{h:"Check-in",f:"d"},{h:"Check-out",f:"d"},{h:"Noites",f:"n"},{h:"Situação"},{h:"Solicitação"},{h:"Diária",f:"brl"},{h:"Total",f:"brl"},{h:"Observações",w:50}],
+   rows:L.map(h=>{const n=noites(h);return [h.hospedes.map(nomeDe).join(", "),h.uf||"",h.obra||"",h.checkin,h.checkout,n,hospSt(h)[1],h.solicLog||"",h.valorDia,n&&h.valorDia?n*h.valorDia:null,h.obs||""];}),cor:(r,c)=>c===6?(r[6]==="Datas a conferir"?"bad":/check-out/i.test(r[6])?"warn":r[6]==="Ativa"?"ok":""):""}]});
+RL.alimentacao=(L,rot)=>{const T=a=>(a.valor||0)+(a.extras||0);const por={},cc={};L.forEach(a=>{const p=por[a.colab]=por[a.colab]||[0,0,0,0,0];p[0]++;p[1]+=a.dias||0;p[2]+=a.valor||0;p[3]+=a.extras||0;p[4]+=T(a);const c=cc[a.cc||"Sem CC"]=cc[a.cc||"Sem CC"]||[new Set(),0,0];c[0].add(a.colab);c[1]+=a.dias||0;c[2]+=T(a);});
+  const ali=L.reduce((s,a)=>s+(a.valor||0),0),dias=L.reduce((s,a)=>s+(a.dias||0),0);
+  return {titulo:"Alimentação · adiantamentos de viagem",sub:rot,arquivo:"Adiantamentos_"+String(rot).replace(/[^\w]+/g,"_"),secoes:[
+   {t:"kpis",itens:[["Total",brl0(L.reduce((s,a)=>s+T(a),0)),L.length+" lançamentos"],["Alimentação",brl0(ali),dias+" dias"+(dias?" · "+brl(ali/dias)+"/dia":"")],["Extras",brl0(L.reduce((s,a)=>s+(a.extras||0),0))],["Colaboradores",Object.keys(por).length]]},
+   {t:"barras",titulo:"Quem mais recebeu",itens:Object.entries(por).sort((a,b)=>b[1][4]-a[1][4]).slice(0,10).map(([c,v])=>[nomeDe(c),v[4],brl0(v[4])])},
+   {t:"tabela",titulo:"Por colaborador",cols:[{h:"Colaborador",w:62},{h:"Lançamentos",f:"n"},{h:"Dias",f:"n"},{h:"Alimentação",f:"brl"},{h:"Extras",f:"brl"},{h:"Total",f:"brl"}],rows:Object.entries(por).sort((a,b)=>b[1][4]-a[1][4]).map(([c,v])=>[nomeDe(c)].concat(v))},
+   {t:"tabela",titulo:"Por centro de custo",cols:[{h:"CC / obra",w:40},{h:"Colaboradores",f:"n"},{h:"Dias",f:"n"},{h:"Total",f:"brl"}],rows:Object.entries(cc).sort((a,b)=>b[1][2]-a[1][2]).map(([k,v])=>[k,v[0].size,v[1],v[2]])},
+   {t:"tabela",titulo:"Lançamentos",cols:[{h:"Colaborador",w:44},{h:"Unid."},{h:"Início",f:"d"},{h:"Fim",f:"d"},{h:"Dias",f:"n"},{h:"CC"},{h:"Alimentação",f:"brl"},{h:"Extras",f:"brl"},{h:"Status"}],rows:L.slice().sort((a,b)=>(a.ini||"").localeCompare(b.ini||"")).map(a=>[nomeDe(a.colab),a.unidade||"",a.ini,a.fim,a.dias,a.cc||"",a.valor,a.extras||null,a.status||""])}]};};
+RL.ferias=(L,sub)=>({titulo:"Férias",sub:sub||"Programação e saldos · "+fD(today),arquivo:"Ferias",paisagem:true,secoes:[{t:"kpis",itens:[["Colaboradores",L.length],["Em férias hoje",L.filter(f=>ferInfo(f).agora).length],["Saem em 60 dias",L.filter(f=>{const i=ferInfo(f);return i.prox&&diff(today,i.prox.ini)<=60;}).length],["Data limite em risco",L.filter(f=>(ferInfo(f).a||[])[0]==="bad").length,"","bad"],["Saldo a programar",L.reduce((s,f)=>s+(ferInfo(f).saldo||0),0)+" dias"]]},
+  {t:"tabela",titulo:"Férias por colaborador",cols:[{h:"Colaborador",w:52},{h:"Grupo"},{h:"Aquisitivo início",f:"d"},{h:"Aquisitivo fim",f:"d"},{h:"Data limite",f:"d"},{h:"Saldo",f:"n"},{h:"Programado",w:52},{h:"Abono",f:"n"},{h:"Saldo final",f:"n"},{h:"Atenção",w:50}],
+   rows:L.slice().sort((a,b)=>(a.limite||"9").localeCompare(b.limite||"9")).map(f=>{const i=ferInfo(f);return [nomeDe(f.colab),f.grupo||"",f.aqIni,f.aqFim,f.limite,f.saldo,(f.periodos||[]).map(p=>fD(p.ini)+" a "+fD(p.fim)+(p.dias?" ("+p.dias+"d)":"")).join("; "),f.abono||null,i.saldo,i.a?i.a[1]:(f.obs||"")];}),cor:(r,c)=>c===9||c===4?corTxt(r[9]):""}]});
+RL.veiculos=(L,sub)=>({titulo:"Veículos",sub:sub||L.length+" veículos",arquivo:"Veiculos",secoes:[{t:"kpis",itens:[["Locados",L.filter(v=>v.tipo==="Locação").length],["Frota",L.filter(v=>v.tipo==="Frota").length],["Vencidos",L.filter(v=>(veicInfo(v).a||[])[0]==="bad").length,"","bad"]]},
+  {t:"tabela",titulo:"Veículos",cols:[{h:"Responsável",w:46},{h:"Tipo"},{h:"Placa"},{h:"Frota"},{h:"Locadora"},{h:"Retirada"},{h:"Devolução",f:"d"},{h:"Renovação",f:"d"},{h:"Situação",w:40}],rows:L.map(v=>{const i=veicInfo(v);return [nomeDe(v.colab),v.tipo||"",v.placa||"",v.frota||"",v.locadora||"",v.retirada||"",v.devolucao,v.renovacao,i.a?i.a[1]:i.d?"Em dia":""];}),cor:(r,c)=>c===8?corTxt(r[8])||(r[8]==="Em dia"?"ok":""):""}]});
+RL.escala=(dias,L,gr)=>({titulo:"Escala semanal",sub:fD(dias[0])+" a "+fD(dias[6])+(gr?" · "+gr:""),arquivo:"Escala_"+dias[0],paisagem:true,secoes:[{t:"kpis",itens:Object.keys(CLS_L).map(k=>[CLS_L[k],L.filter(l=>classe(l.v[dias[0]]||"")===k).length,"em "+fD(dias[0])])},
+  {t:"tabela",titulo:"Escala",cols:[{h:"Colaborador",w:42},{h:"Grupo",w:24},{h:"UF",w:10}].concat(dias.map(d=>({h:["seg","ter","qua","qui","sex","sáb","dom"][(pd(d).getDay()+6)%7]+" "+fDm(d)}))),rows:L.map(l=>[nomeDe(l.colab),l.grupo||"",l.uf||""].concat(dias.map(d=>l.v[d]||""))),cor:(r,c)=>c>=3?({bh:"warn",aus:"bad",esc:"ok"}[classe(r[c])]||""):""}]});
+RL.historico=(L,rot)=>{const R=[];L.forEach(e=>{const b=[e.em,nomeU(e.por)+(semLogin(e.por)?" (não verificado)":""),MODL[e.mod]||e.mod||"",ACAO[e.acao]||e.acao||"",e.o||""];if((e.c||[]).length)e.c.forEach(x=>R.push(b.concat(x)));else R.push(b.concat(["","",""]));});
+  const users=new Set(L.map(e=>e.por));return {titulo:"Histórico de edições",sub:rot,arquivo:"Historico_edicoes",paisagem:true,secoes:[{t:"kpis",itens:[["Alterações",L.length],["Pessoas",users.size],["Campos alterados",R.filter(r=>r[5]).length]]},
+   {t:"barras",titulo:"Alterações por pessoa",itens:[...users].map(u=>[nomeU(u),L.filter(e=>e.por===u).length,String(L.filter(e=>e.por===u).length)]).sort((a,b)=>b[1]-a[1])},
+   {t:"tabela",titulo:"Alterações",cols:[{h:"Data e hora",f:"dh",w:26},{h:"Usuário",w:36},{h:"Assunto",w:22},{h:"Ação",w:16},{h:"O que mudou",w:62},{h:"Campo",w:30},{h:"De"},{h:"Para"}],rows:R}]};};
+
+/* ---------- relatórios: PDF e Excel ---------- */
+let PDFL=null;
+function pdfLib(){if(window.jspdf&&window.jspdf.jsPDF&&window.jspdf.jsPDF.API.autoTable)return Promise.resolve(window.jspdf.jsPDF);if(PDFL)return PDFL;
+  const load1=src=>new Promise((ok,no)=>{const sc=document.createElement("script");sc.src=src;sc.onload=ok;sc.onerror=()=>no(new Error("não carregou a biblioteca de PDF"));document.head.appendChild(sc);});
+  const load=(loc,cdn)=>load1(loc).catch(()=>load1(cdn));
+  PDFL=(window.jspdf?Promise.resolve():load("lib/jspdf.umd.min.js","https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js")).then(()=>load("lib/jspdf.plugin.autotable.min.js","https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js")).then(()=>window.jspdf.jsPDF).catch(e=>{PDFL=null;throw e;});return PDFL;}
+const san=v=>String(v==null?"":v).replace(/[→←]/g,">").replace(/[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF—–…“”‘’•€]/g,"");
+function celTxt(c,v){if(v==null||v==="")return c.f==="brl"||c.f==="n"?"":"";if(c.f==="d")return /^\d{4}-\d{2}-\d{2}$/.test(v)?fD(v):san(v);if(c.f==="dh")return fH(v);if(c.f==="brl")return typeof v==="number"?brl(v):san(v);if(c.f==="n")return typeof v==="number"?v.toLocaleString("pt-BR"):san(v);return san(v);}
+const quemGera=()=>RO?(ST.geradoPor?"painel de "+ST.geradoPor:"painel de consulta"):EU.id?nomeU(EU.id):"";
+async function gerarPDF(R){const J=await pdfLib();const doc=new J({orientation:R.paisagem?"landscape":"portrait",unit:"mm",format:"a4"});
+  const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),M=12,AZ=[0,90,156],INK=[27,42,58],MUT=[91,107,126];
+  const agora=new Date().toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}),quem=quemGera();
+  const cab=()=>{doc.setFillColor(...AZ);doc.rect(0,0,W,19,"F");doc.setFillColor(111,211,238);doc.rect(0,19,W,.8,"F");doc.setTextColor(255);doc.setFont("helvetica","bold");doc.setFontSize(14);doc.text(san(R.titulo),M,9);
+    doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.text(san("Clemar · Equipe CLI"+(R.sub?"  ·  "+R.sub:"")),M,14.8);doc.text(san("Gerado em "+agora+(quem?" por "+quem:"")),W-M,14.8,{align:"right"});doc.setTextColor(...INK);};
+  let y=0;const nova=()=>{doc.addPage();cab();y=27;};const cabe=h=>{if(y+h>H-14)nova();};
+  const tit=t=>{cabe(14);doc.setFont("helvetica","bold");doc.setFontSize(10.5);doc.setTextColor(...INK);doc.text(san(t),M,y+3.5);doc.setFont("helvetica","normal");y+=7;};
+  cab();y=27;
+  for(const sc of R.secoes){
+    if(sc.t==="kpis"){const n=Math.min(sc.itens.length,R.paisagem?6:4),w=(W-2*M-(n-1)*3)/n;const linhas=Math.ceil(sc.itens.length/n);cabe(linhas*21);
+      sc.itens.forEach((k,i)=>{const col=i%n,row=Math.floor(i/n),x=M+col*(w+3),yy=y+row*21;doc.setDrawColor(221,228,236);doc.setFillColor(247,249,251);doc.roundedRect(x,yy,w,18,2,2,"FD");
+        doc.setFontSize(7.5);doc.setTextColor(...MUT);doc.text(san(k[0]),x+3,yy+5);doc.setFont("helvetica","bold");doc.setFontSize(13.5);doc.setTextColor(...(k[3]==="bad"?[214,69,69]:k[3]==="warn"?[183,121,31]:k[3]==="ok"?[31,157,85]:INK));doc.text(san(k[1]),x+3,yy+11.8);
+        doc.setFont("helvetica","normal");doc.setFontSize(7);doc.setTextColor(...MUT);if(k[2])doc.text(doc.splitTextToSize(san(k[2]),w-6)[0],x+3,yy+15.6);});
+      y+=linhas*21+4;}
+    else if(sc.t==="barras"||sc.t==="pilha"){if(!sc.itens.length)continue;cabe(10+Math.min(sc.itens.length,6)*6);tit(sc.titulo);const lw=R.paisagem?62:48,vw=30,bw=W-2*M-lw-vw;
+      const mx=Math.max(1,...sc.itens.map(it=>it[1]));
+      sc.itens.forEach(it=>{cabe(6);doc.setFontSize(8);doc.setTextColor(...INK);doc.text(doc.splitTextToSize(san(it[0]),lw-3)[0],M,y+3.2);doc.setFillColor(236,240,244);doc.rect(M+lw,y,bw,4,"F");
+        if(sc.t==="pilha"){const tot=(it[1]+it[2]+it[3])||1;let x=M+lw;[[it[1],[31,157,85]],[it[2],[201,138,27]],[it[3],[214,69,69]]].forEach(([v,c])=>{const w=bw*v/tot;if(w>0){doc.setFillColor(...c);doc.rect(x,y,w,4,"F");x+=w;}});doc.setTextColor(...(it[3]?[214,69,69]:INK));doc.text(san(it[4]),W-M,y+3.2,{align:"right"});}
+        else{doc.setFillColor(...AZ);doc.rect(M+lw,y,Math.max(.6,bw*it[1]/mx),4,"F");doc.text(san(it[2]),W-M,y+3.2,{align:"right"});}y+=6;});
+      if(sc.t==="pilha"){doc.setFontSize(7);let x=M+lw;[["Válido",[31,157,85]],["Vence em 30 dias",[201,138,27]],["Vencido",[214,69,69]]].forEach(([l,c])=>{doc.setFillColor(...c);doc.rect(x,y+.6,3,3,"F");doc.setTextColor(...MUT);doc.text(l,x+4.5,y+3.2);x+=doc.getTextWidth(l)+11;});y+=6;}
+      y+=4;}
+    else if(sc.t==="tabela"){cabe(22);tit(sc.titulo+"  ("+sc.rows.length+")");
+      const cs={};sc.cols.forEach((c,i)=>{cs[i]={};if(c.f==="brl"||c.f==="n")cs[i].halign="right";if(c.w)cs[i].cellWidth=c.w*(R.paisagem?1:.8);});
+      doc.autoTable({startY:y,head:[sc.cols.map(c=>san(c.h))],body:sc.rows.length?sc.rows.map(r=>r.map((v,i)=>celTxt(sc.cols[i],v))):[[{content:"Nada a listar.",colSpan:sc.cols.length,styles:{textColor:MUT,halign:"center"}}]],
+        margin:{left:M,right:M,top:26,bottom:14},styles:{font:"helvetica",fontSize:sc.cols.length>9?6.8:7.6,cellPadding:1.5,textColor:INK,lineColor:[221,228,236],lineWidth:.1,overflow:"linebreak",valign:"top"},
+        headStyles:{fillColor:AZ,textColor:255,fontStyle:"bold"},alternateRowStyles:{fillColor:[247,249,251]},columnStyles:cs,
+        didParseCell:d=>{if(d.section!=="body"||!sc.cor||!sc.rows.length)return;const k=sc.cor(sc.rows[d.row.index],d.column.index);if(k==="bad"){d.cell.styles.textColor=[196,48,48];d.cell.styles.fontStyle="bold";}else if(k==="warn"){d.cell.styles.textColor=[166,104,14];d.cell.styles.fontStyle="bold";}else if(k==="ok")d.cell.styles.textColor=[26,135,72];},
+        didDrawPage:()=>cab()});y=doc.lastAutoTable.finalY+8;}
+  }
+  if(R.nota){cabe(10);doc.setFontSize(7.5);doc.setTextColor(...MUT);doc.text(doc.splitTextToSize(san(R.nota),W-2*M),M,y+2);}
+  const np=doc.getNumberOfPages();for(let i=1;i<=np;i++){doc.setPage(i);doc.setFontSize(7);doc.setTextColor(140,150,162);doc.text(san("Clemar · Equipe CLI · "+R.titulo),M,H-6);doc.text("Página "+i+" de "+np,W-M,H-6,{align:"right"});}
+  return doc.output("blob");}
+const serialX=v=>{const [y,m,d]=v.split("-").map(Number);return (Date.UTC(y,m-1,d)-Date.UTC(1899,11,30))/864e5;};
+async function gerarXLSX(R){const X=await xlsx();const wb=X.utils.book_new();const usados=new Set();
+  const nomeAba=t=>{let b=san(t).replace(/[\\\/\?\*\[\]:]/g," ").trim().slice(0,28)||"Dados",n=b,i=2;while(usados.has(n.toLowerCase()))n=b.slice(0,26)+" "+(i++);usados.add(n.toLowerCase());return n;};
+  const res=[[R.titulo],[R.sub||""],["Gerado em",new Date().toLocaleString("pt-BR")],["Gerado por",quemGera()],[""]];
+  R.secoes.forEach(sc=>{if(sc.t==="kpis"){res.push(["Indicador","Valor","Detalhe"]);sc.itens.forEach(k=>res.push([k[0],k[1],k[2]||""]));res.push([""]);}
+    else if(sc.t==="barras"){res.push([sc.titulo,"Quantidade"]);sc.itens.forEach(it=>res.push([it[0],it[1]]));res.push([""]);}
+    else if(sc.t==="pilha"){res.push([sc.titulo,"Válido","Vence em 30 dias","Vencido"]);sc.itens.forEach(it=>res.push([it[0],it[1],it[2],it[3]]));res.push([""]);}});
+  if(R.nota)res.push([R.nota]);
+  const wr=X.utils.aoa_to_sheet(res);wr["!cols"]=[{wch:34},{wch:16},{wch:44},{wch:12}];X.utils.book_append_sheet(wb,wr,nomeAba("Resumo"));
+  R.secoes.filter(sc=>sc.t==="tabela").forEach(sc=>{const aoa=[sc.cols.map(c=>c.h)].concat(sc.rows.map(r=>r.map((v,i)=>{const c=sc.cols[i];if(v==null)return "";if(c.f==="d"&&/^\d{4}-\d{2}-\d{2}$/.test(v))return serialX(v);if(c.f==="dh")return fH(v);return v;})));
+    const ws=X.utils.aoa_to_sheet(aoa);sc.cols.forEach((c,j)=>{if(c.f!=="d"&&c.f!=="brl")return;for(let i=1;i<aoa.length;i++){const cel=ws[X.utils.encode_cell({r:i,c:j})];if(cel&&cel.t==="n")cel.z=c.f==="d"?"dd/mm/yyyy":'"R$" #,##0.00';}});
+    ws["!cols"]=sc.cols.map(c=>({wch:Math.max(10,Math.round((c.w||22)*.55))}));ws["!autofilter"]={ref:X.utils.encode_range({s:{r:0,c:0},e:{r:Math.max(1,aoa.length-1),c:sc.cols.length-1}})};X.utils.book_append_sheet(wb,ws,nomeAba(sc.titulo));});
+  return X.write(wb,{bookType:"xlsx",type:"array"});}
+async function salvarArq(nome,data,tipo){const blob=data instanceof Blob?data:new Blob([data],{type:tipo});let dl=null;try{dl=await window.claude?.use?.("downloads");}catch(e){}
+  if(dl)await dl.save({filename:nome,data:blob});else{const u=URL.createObjectURL(blob);const a=document.createElement("a");a.href=u;a.download=nome;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);}
+  toast("Arquivo gerado: "+nome);return true;}
+let gerando=false;
+async function exportar(R,fmt){if(!R){toast("Nada para exportar nesta tela.");return;}if(gerando)return;gerando=true;toast("Gerando "+(fmt==="pdf"?"PDF":"Excel")+"…");
+  try{if(EU.id)await resolverNomes([EU.id]);const nome=R.arquivo+"_"+today+(fmt==="pdf"?".pdf":".xlsx");
+    if(fmt==="pdf")await salvarArq(nome,await gerarPDF(R),"application/pdf");else await salvarArq(nome,await gerarXLSX(R),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");}
+  catch(e){if(!(e&&e.code==="declined"))toast("Não deu para gerar o arquivo: "+(e.message||e.code||e));}finally{gerando=false;}}
+
+/* ---------- painel HTML (arquivo único, só consulta, abre sem Claude e sem internet) ---------- */
+const LIBS=[["lib/xlsx.full.min.js","XLSX"],["lib/jspdf.umd.min.js","jspdf"],["lib/jspdf.plugin.autotable.min.js","autotable"]];
+let gerandoHTML=false;
+async function gerarPainelHTML(){if(gerandoHTML)return;if(!pode("exportar")){toast("Seu usuário não tem a tela Relatórios liberada.");return;}gerandoHTML=true;toast("Gerando o painel HTML…");
+  try{const pega=async(u,cache)=>{const r=await fetch(u,{cache:cache||"no-store"});if(!r.ok)throw new Error("não consegui ler "+u);return r.text();};
+    let html=await pega("index.html");if(!html.startsWith("<!DOCTYPE"))throw new Error("modelo do app indisponível");
+    const inl=(code)=>code.replace(/<\/script/gi,"<\\/script");
+    for(const f of ["parser.js","bd.js"]){const tag='<script src="'+f+'"><\/script>';const k=html.indexOf(tag);if(k<0)continue;html=html.slice(0,k)+"<script>"+inl(await pega(f))+"<\/script>"+html.slice(k+tag.length);}
+    let libs="",off=0;for(const [loc] of LIBS){try{libs+='<script data-lib="'+loc+'">'+inl(await pega(loc,"force-cache"))+"<\/script>\n";off++;}catch(e){}}
+    await resolverNomes([EU.id]);
+    const d={};MODS.filter(m=>m!=="users").forEach(m=>d[m]=clone(ST[m]));d.readOnly=true;d.geradoEm=nowS();d.geradoPor=EU.id?nomeU(EU.id):"";d.origem=origem;
+    const json=JSON.stringify(d).replace(/</g,"\\u003c").replace(/\u2028/g,"\\u2028").replace(/\u2029/g,"\\u2029");
+    const ancora=html.indexOf("<script>",html.indexOf('<div id="toast">'));if(ancora<0)throw new Error("estrutura do app não reconhecida");
+    html=html.slice(0,ancora)+'<script id="state" type="application/json">'+json+"<\/script>\n"+libs+html.slice(ancora);
+    await salvarArq("Painel_Equipe_CLI.html",new Blob([html],{type:"text/html"}),"text/html");
+    toast("Painel gerado"+(off===LIBS.length?": funciona sem internet.":". Os botões de PDF e Excel do painel precisam de internet.")+" Salve na pasta compartilhada substituindo o anterior.");
+    mudou("colabs","Painel HTML gerado para a pasta compartilhada",{mod:"dados",acao:"exportou"});sujo.delete("colabs");
+  }catch(e){if(!(e&&e.code==="declined"))toast("Não foi possível gerar o painel. "+((e&&e.message)||""));}finally{gerandoHTML=false;}}
+
+/* ---------- tela de relatórios ---------- */
+function semanasEscala(){const E=ST.escala;if(!E||!E.dias.length)return [];const sem=[];E.dias.forEach(d=>{const w=(pd(d).getDay()+6)%7,ini=addD(d,-w);if(!sem.includes(ini))sem.push(ini);});return sem;}
+const RELS=[
+ {id:"painel",ic:"home",t:"Painel executivo",d:"Números do dia, equipe por obra, situação dos treinamentos e a lista do que cobrar.",mk:()=>RL.painel()},
+ {id:"pend",ic:"alert",t:"O que cobrar",d:"Todas as pendências por prioridade: hospedagem, passagens, NRs, férias e veículos.",lbl:"Prioridade",op:()=>[["","Todas"],["bad","Só críticas"],["warn","Só atenção"]],mk:v=>RL.pendencias(v)},
+ {id:"seg",ic:"shield",t:"Segurança do trabalho",d:"Vencidos e a vencer em 30 dias, situação por treinamento e matriz completa de vencimentos.",lbl:"Quem",op:()=>[["campo","Equipe de campo"],["todos","Todos com treinamento"]],mk:v=>RL.seguranca(ST.colabs.filter(p=>temSeg(p)&&(v==="todos"||(!p.afastado&&p.campoSeg!==false))),v==="todos"?"Todos com treinamento":"Equipe de campo")},
+ {id:"pass",ic:"plane",t:"Passagens",d:"Aéreas e rodoviárias com status, retorno-limite de 30 dias e valores.",lbl:"Status",op:()=>[["abertas","Em aberto"],["","Todas"]],mk:v=>RL.passagens(ST.passagens.filter(p=>!v||!["Utilizada","Cancelada"].includes(p.status)),v?"Em aberto":"Todas")},
+ {id:"hosp",ic:"bed",t:"Hospedagem",d:"Reservas por obra, check-in e check-out, noites e custo.",lbl:"Situação",op:()=>[["ativas","Ativas e futuras"],["","Todas"]],mk:v=>RL.hospedagem(ST.hospedagens.filter(h=>!v||hospSt(h)[1]!=="Encerrada"),v?"Ativas e futuras":"Todas")},
+ {id:"alim",ic:"food",t:"Alimentação",d:"Adiantamentos por colaborador, por centro de custo e a lista de lançamentos.",lbl:"Mês",op:()=>{const r=uniq(ST.adiantamentos.map(a=>a.ref)).reverse();return r.map(x=>[x,fRef(x)]).concat([["todos","Ano inteiro"]]);},def:()=>{const r=uniq(ST.adiantamentos.map(a=>a.ref));return r.includes(today.slice(0,7))?today.slice(0,7):r[r.length-1];},mk:v=>RL.alimentacao(ST.adiantamentos.filter(a=>v==="todos"||a.ref===v),v==="todos"?"Ano inteiro":fRef(v))},
+ {id:"fer",ic:"sun",t:"Férias",d:"Períodos aquisitivos, data limite, programação e saldos, com alertas de prazo.",mk:()=>RL.ferias(ST.ferias)},
+ {id:"veic",ic:"car",t:"Veículos",d:"Locação e frota com datas de devolução e renovação.",mk:()=>RL.veiculos(ST.veiculos)},
+ {id:"esc",ic:"cal",t:"Escala semanal",d:"Onde cada colaborador está em cada dia da semana.",lbl:"Semana",op:()=>semanasEscala().map(s=>[s,fD(s)+" a "+fD(addD(s,6))]).reverse(),mk:v=>{const dias=Array.from({length:7},(_,i)=>addD(v,i));return RL.escala(dias,ST.escala.linhas,"");}},
+ {id:"eq",ic:"users",t:"Equipe · cadastro",d:"Lista de colaboradores com cargo, filial, base de viagem, segurança e férias.",mk:()=>RL.equipe(ST.colabs)},
+ {id:"hist",ic:"clock",t:"Histórico de edições",d:"Quem alterou o quê e quando, com o valor antes e depois de cada campo.",lbl:"Período",op:()=>[["7","Últimos 7 dias"],["30","Últimos 30 dias"],["tudo","Todo o período"]],def:()=>"30",mk:v=>{const lim=v==="tudo"?"":new Date(Date.now()-(+v)*864e5).toISOString();return RL.historico(allLog().filter(e=>!lim||e.em>=lim),{"7":"Últimos 7 dias","30":"Últimos 30 dias","tudo":"Todo o período"}[v]);}}];
+function vRel(){resolverNomes(allLog().map(e=>e.por));
+  $("#view").innerHTML=`<p class="muted" style="margin:0 0 14px">O <b>painel HTML</b> é o arquivo para a pasta compartilhada. Cada relatório sai em <b>PDF</b> (pronto para imprimir ou enviar) ou em <b>Excel</b> (uma aba por tabela, para trabalhar os números). O cabeçalho registra quem gerou e quando. Em qualquer tela, o botão <b>Exportar</b> no topo gera o relatório daquela tela com os filtros aplicados.</p>
+   <div class="rgrid">${RO?"":`<div class="rc dest"><h3>${ic("globe")}Painel para pasta compartilhada · HTML</h3><p>Arquivo único só para consulta, com todas as telas (painel, equipe, escala, passagens, hospedagem, alimentação, segurança, férias e veículos), filtros, busca, PDF e Excel. Salve na pasta da rede substituindo o anterior: gerentes e diretores abrem com duplo clique, sem Claude e sem internet. Não leva usuários, senhas nem o histórico de edições.</p><div class="act"><button class="btn pri sm" id="rHTML">${ic("down")} Gerar painel</button></div></div>`}${RELS.map(r=>{const op=r.op?r.op():null;const def=r.def?r.def():op&&op[0]?op[0][0]:"";return `<div class="rc"><h3>${ic(r.ic)}${esc(r.t)}</h3><p>${esc(r.d)}</p><div class="act">${op?`<label>${esc(r.lbl)}<select data-rop="${r.id}">${op.map(([v,l])=>`<option value="${esc(v)}" ${v===def?"selected":""}>${esc(l)}</option>`).join("")}</select></label>`:""}<button class="btn pri sm" data-rpdf="${r.id}">${ic("doc")} PDF</button><button class="btn sm" data-rxls="${r.id}">${ic("grid")} Excel</button></div></div>`;}).join("")}</div>`;
+  const go=(id,fmt)=>{const r=RELS.find(x=>x.id===id);const e=$(`[data-rop="${id}"]`);exportar(r.mk(e?e.value:undefined),fmt);};
+  const rh=$("#rHTML");if(rh)rh.onclick=gerarPainelHTML;
+  $$("[data-rpdf]").forEach(b=>b.onclick=()=>go(b.dataset.rpdf,"pdf"));$$("[data-rxls]").forEach(b=>b.onclick=()=>go(b.dataset.rxls,"xlsx"));}
+
 /* ---------- início ---------- */
-(async()=>{try{const r=await fetch("seed.json");ST=await r.json();}catch(e){$("#root").innerHTML='<div class="loading">Não consegui carregar os dados iniciais. Recarregue a página.</div>';return;}
-  ["passagens","hospedagens","adiantamentos","valoresRef","ferias","veiculos"].forEach(k=>ST[k]=ST[k]||[]);ST.validade=ST.validade||{};
+(async()=>{const emb=document.getElementById("state");
+  if(emb){try{ST=JSON.parse(emb.textContent);RO=!!ST.readOnly;origem=ST.origem||"Painel de consulta";}catch(e){ST=null;}}
+  if(!ST){try{const r=await fetch("seed.json");ST=await r.json();}catch(e){$("#root").innerHTML='<div class="loading">Não consegui carregar os dados iniciais. Recarregue a página.</div>';return;}}
+  ["passagens","hospedagens","adiantamentos","valoresRef","ferias","veiculos"].forEach(k=>ST[k]=ST[k]||[]);ST.validade=ST.validade||{};ST.users=ST.users||{};
+  if(RO){indexar();shell();render();stSalvo("Painel só para consulta","off");return;}
   const loc=lsGet(LS);if(loc){try{const l=JSON.parse(loc);if(l&&l.ST&&l.em){MODS.forEach(m=>{if(l.ST[m]!=null)ST[m]=l.ST[m];});MEULOG=l.LOG||[];origem="Cópia salva neste navegador";}}catch(e){}}
-  indexar();shell();render();conectar();})();
+  indexar();telaLogin();conectar();})();
 }
 </script>
 </body></html>

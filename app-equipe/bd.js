@@ -4,6 +4,8 @@
    e o script que gerou a primeira versão da planilha também. */
 (function (root) {
   "use strict";
+  const TELAS = [["painel", "Painel"], ["equipe", "Equipe"], ["escala", "Escala semanal"], ["passagens", "Passagens"], ["hospedagem", "Hospedagem"], ["alimentacao", "Alimentação"], ["seguranca", "Segurança do trabalho"], ["ferias", "Férias"], ["veiculos", "Veículos"], ["relatorios", "Relatórios e exportação"], ["historico", "Histórico de edições"], ["dados", "Banco de dados"]];
+  const UCOLS = ["Usuário (login)", "Nome", "Perfil", "Situação"].concat(TELAS.map(t => t[1]), ["Pode editar", "Pode importar", "Senha (protegida)", "Alterado em"]);
   const TREIN = ["ASO", "OS", "NR06", "NR12", "NR18", "NR18 - Andaime", "NR35", "NR34", "NR10 Básico", "NR10 SEP"];
   const SIMNAO = v => v === true ? "Sim" : v === false ? "Não" : "";
   const simnao = v => /^s/i.test(String(v || "")) ? true : /^n/i.test(String(v || "")) ? false : undefined;
@@ -92,6 +94,11 @@
     S.hospedagens = (objs("Hospedagens") || []).map(r => Object.assign({}, r, { id: r.id || novoId("h"), hospedes: String(r.hospedes || "").split(/[;,]/).map(x => x.trim()).filter(Boolean) }));
     S.adiantamentos = (objs("Adiantamentos") || []).map(r => Object.assign({ id: r.id || novoId("a"), extras: 0, status: "Depositado" }, r));
     S.valoresRef = objs("Valores_Refeicao") || [];
+    /* usuários: aba opcional */
+    if (wb.Sheets.USUARIOS) { const R = XLSX.utils.sheet_to_json(wb.Sheets.USUARIOS, { header: 1, raw: false, defval: "" }); const H = (R[0] || []).map(h => String(h).trim()); const ix = h => H.indexOf(h); S.users = {};
+      R.slice(1).forEach(r => { const g = h => ix(h) >= 0 ? String(r[ix(h)] == null ? "" : r[ix(h)]).trim() : ""; const login = g("Usuário (login)").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, ""); if (!login) return;
+        const sim = h => /^s/i.test(g(h)); const admin = /admin/i.test(g("Perfil")); const pw = g("Senha (protegida)"); const k = pw.indexOf("$");
+        S.users[login] = { nome: g("Nome") || login, admin, ativo: !/inativ/i.test(g("Situação")), telas: admin ? TELAS.map(t => t[0]) : TELAS.filter(t => sim(t[1])).map(t => t[0]), editar: admin || sim("Pode editar"), importar: admin || sim("Pode importar"), salt: k > 0 ? pw.slice(0, k) : "", hash: k > 0 ? pw.slice(k + 1) : "", alteradoEm: g("Alterado em") }; }); }
     S.ferias = (objs("Ferias") || []).map(r => { const o = { id: r.id || novoId("f"), periodos: [] }; Object.keys(r).forEach(k => { if (!/^p\d[ifd]$/.test(k)) o[k] = r[k]; });
       for (let i = 0; i < 3; i++) if (r["p" + i + "i"] || r["p" + i + "f"] || r["p" + i + "d"]) o.periodos.push({ ini: r["p" + i + "i"] || null, fim: r["p" + i + "f"] || null, dias: r["p" + i + "d"] != null ? r["p" + i + "d"] : null }); return o; });
     S.veiculos = (objs("Veiculos") || []).map(r => Object.assign({ id: r.id || novoId("v") }, r));
@@ -110,12 +117,15 @@
   function gravar(XLSX, S, info) {
     const L = linhas(S), wb = XLSX.utils.book_new();
     const leia = [["BD_Equipe_CLI · banco de dados do app Equipe CLI"], [""], ["Gravado em", info && info.em || ""], ["Gravado por", info && info.por || ""], [""],
-      ["Como usar"], ["Cada aba é uma tabela: cabeçalho na linha 1 e um registro por linha. Não renomeie abas nem colunas."], ["A coluna ID liga as abas. Para um colaborador novo, crie o ID (por exemplo m + matrícula) e use o mesmo ID nas outras abas."], ["Colunas Colaborador e Hóspedes são só para leitura: o app refaz pelo ID."], ["Datas em formato de data do Excel. Valores em reais."], ["A aba Historico lista as edições feitas no app (quem, quando, campo, valor anterior e novo). É só para consulta: o app não lê essa aba."]];
+      ["Como usar"], ["Cada aba é uma tabela: cabeçalho na linha 1 e um registro por linha. Não renomeie abas nem colunas."], ["A coluna ID liga as abas. Para um colaborador novo, crie o ID (por exemplo m + matrícula) e use o mesmo ID nas outras abas."], ["Colunas Colaborador e Hóspedes são só para leitura: o app refaz pelo ID."], ["Datas em formato de data do Excel. Valores em reais."], ["A aba USUARIOS diz quem acessa o app, as telas liberadas (Sim/Não) e o que cada um pode fazer. A senha fica protegida: para alguém criar uma senha nova, apague a célula da senha dele e salve."], ["A aba Historico lista as edições feitas no app (quem, quando, campo, valor anterior e novo). É só para consulta: o app não lê essa aba."]];
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(leia), "LEIA-ME");
     ORDEM.forEach(aba => { const t = L[aba]; const aoa = [t.cols.map(c => c[0])].concat(t.rows.map(r => r.map((v, i) => t.cols[i][2] === "d" && v ? serial(v) : v)));
       const ws = XLSX.utils.aoa_to_sheet(aoa);
       t.cols.forEach((c, j) => { if (c[2] !== "d" && c[2] !== "m") return; for (let i = 1; i < aoa.length; i++) { const cel = ws[XLSX.utils.encode_cell({ r: i, c: j })]; if (cel && cel.t === "n") cel.z = c[2] === "d" ? "dd/mm/yyyy" : '"R$" #,##0.00'; } }); ws["!cols"] = t.cols.map(c => ({ wch: c[3] || 12 })); ws["!autofilter"] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: Math.max(1, aoa.length - 1), c: t.cols.length - 1 } }) };
       XLSX.utils.book_append_sheet(wb, ws, aba); });
+    const U = S.users && Object.keys(S.users).length ? S.users : null;
+    if (U) { const aoa = [UCOLS].concat(Object.keys(U).sort().map(l => { const u = U[l]; return [l, u.nome || "", u.admin ? "Administrador" : "Usuário", u.ativo === false ? "Inativo" : "Ativo"].concat(TELAS.map(t => u.admin || (u.telas || []).includes(t[0]) ? "Sim" : "Não"), [u.admin || u.editar ? "Sim" : "Não", u.admin || u.importar ? "Sim" : "Não", u.hash ? u.salt + "$" + u.hash : "", u.alteradoEm ? String(u.alteradoEm).slice(0, 10) : ""]); }));
+      const ws = XLSX.utils.aoa_to_sheet(aoa); ws["!cols"] = UCOLS.map((h, i) => ({ wch: i === UCOLS.length - 2 ? 30 : Math.max(10, h.length + 2) })); XLSX.utils.book_append_sheet(wb, ws, "USUARIOS"); }
     const H = info && info.historico;
     if (H && H.length) { const aoa = [["Data e hora", "Usuário", "Assunto", "Ação", "O que mudou", "Campo", "De", "Para"]].concat(H); const ws = XLSX.utils.aoa_to_sheet(aoa);
       ws["!cols"] = [16, 28, 14, 10, 46, 24, 24, 24].map(w => ({ wch: w })); ws["!autofilter"] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: aoa.length - 1, c: 7 } }) };
@@ -123,6 +133,6 @@
     return XLSX.write(wb, { bookType: "xlsx", type: "array" });
   }
 
-  const api = { ABAS, ORDEM, TREIN, linhas, ler, gravar };
+  const api = { ABAS, ORDEM, TREIN, TELAS, linhas, ler, gravar };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.EquipeBD = api;
 })(typeof self !== "undefined" ? self : this);
