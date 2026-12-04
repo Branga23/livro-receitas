@@ -58,6 +58,8 @@ details.hist{margin-top:14px;border-top:1px solid var(--line);padding-top:10px;f
 .ckl{display:flex;gap:8px;align-items:flex-start;font-size:13px;cursor:pointer;color:var(--ink)}.ckl input{margin-top:3px}
 .robar{background:var(--pale);color:var(--p);border-radius:10px;padding:9px 14px;margin-bottom:14px;font-size:13px}
 .rc.dest{border-color:var(--p);box-shadow:inset 3px 0 0 var(--p)}
+.sbtn.stpl{cursor:pointer}.sbtn.stpl[hidden]{display:none}
+.plbox{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px;background:var(--surf2)}.plbox h3{display:flex;align-items:center;gap:8px;font-size:14px;margin:0 0 6px}.plbox p{margin:0 0 8px;font-size:13px}
 .adref{border-top:1px solid var(--line);padding-top:10px;margin-top:2px;font-size:13px}.refq{flex-direction:row!important;flex-wrap:wrap;align-items:center;column-gap:8px}.refq input[type=number]{flex:1 0 100%}.refq input[type=checkbox]{width:16px;height:16px;margin:0}input.calc{background:var(--pale);color:var(--p);font-weight:600}
 .adcalc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:var(--pale);border-radius:10px;padding:10px 12px}.adcalc div{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--ink2)}.adcalc b{font-size:16px;color:var(--ink)}.adcalc b.dv{color:var(--warn)}.adcalc b.rb{color:var(--p)}.adcalc b.zr{color:var(--ok)}
 .dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:#8FA6BF;flex:none}.dot.on{background:#3CC27A}.dot.off{background:#E2AE4A}
@@ -304,12 +306,13 @@ function definirSenha(login){
     u.salt=novoSal(); u.hash=hashSenha(a,u.salt); u.alteradoEm=nowS(); u.alteradoPor=login; entrar(login); mudou("users","Senha criada por "+u.nome,{mod:"usuarios",rid:"u:"+login,acao:"alterou"}); };
   $("#nP1").focus();
 }
+let plFeito=false;const plUmaVez=()=>{if(!plFeito){plFeito=true;plIniciar();}};
 function entrar(login){
   try{ sessionStorage.setItem(SS_USER,login+"|"+String(usuarios()[login].hash||"").slice(0,16)); }catch(e){}
   sessao(); if(!USU)return telaLogin("Não foi possível entrar.");
   const t=primeiraTela(); if(!t){ try{ sessionStorage.removeItem(SS_USER); }catch(e){} return telaLogin("Seu usuário não tem nenhuma tela liberada. Fale com o administrador."); }
   if(!podeTela(location.hash.slice(1)))history.replaceState(null,"","#"+t);
-  shell(); render();
+  shell(); render(); plUmaVez();
 }
 function sair(){ try{ sessionStorage.removeItem(SS_USER); }catch(e){} telaLogin(); }
 /* depois de Atualizar ou de mudança vinda de outra pessoa: as permissões podem ter mudado */
@@ -381,7 +384,7 @@ function podeEditar(){if(RO){toast("Este painel é só para consulta.");return f
 function mudou(mod,msg,det){det=det||{};sujo.add(mod);
   const e={em:new Date().toISOString(),por:EU.id,mod:det.mod||mod,rid:det.rid||"",acao:det.acao||"alterou",o:msg};
   if(det.c&&det.c.length)e.c=det.c.slice(0,40).map(x=>x.map(v=>String(v==null?"":v).slice(0,120)));
-  MEULOG.unshift(e);MEULOG=MEULOG.slice(0,400);logSujo=true;indexar();if(RO)return render();lsSet(LS,JSON.stringify({ST,em:e.em,LOG:MEULOG}));stSalvo("Salvando…","off");clearTimeout(tSave);tSave=setTimeout(gravarDB,900);render();}
+  MEULOG.unshift(e);MEULOG=MEULOG.slice(0,400);logSujo=true;indexar();if(RO)return render();lsSet(LS,JSON.stringify({ST,em:e.em,LOG:MEULOG}));stSalvo("Salvando…","off");clearTimeout(tSave);tSave=setTimeout(gravarDB,900);plAgenda();render();}
 /* ---------- banco da equipe: grava registro por registro, campo por campo ----------
    Cada assunto fica em documentos bd/<assunto>__<parte> no formato {r:{<id>:{campo:"json"}}}.
    Cada salvamento manda só os campos que mudaram (update com mescla no servidor): duas pessoas
@@ -456,14 +459,14 @@ async function conectar(){
       else if(ADP[m]&&ST[m]!=null){const mp=ADP[m].map(ST[m]);for(const d in mp)SEM[d]=mp[d];}});/* sem documento no banco: o ponto de partida são os dados iniciais, iguais para todos */
     if(sujo.size){clearTimeout(tSave);tSave=setTimeout(gravarDB,1500);}
     if(n){origem="Banco compartilhado da equipe";indexar();}bdPronto();stSalvo(n?"Conectado ao banco da equipe":"Banco da equipe vazio: o primeiro salvamento cria","on");
-    try{DB.collection("bd").onSnapshot(qs=>{const ms=recebeBD(qs.docs);if(!ms.length)return;indexar();lsSet(LS,JSON.stringify({ST,em:new Date().toISOString(),LOG:MEULOG}));
+    try{DB.collection("bd").onSnapshot(qs=>{const ms=recebeBD(qs.docs);if(!ms.length)return;indexar();plAgenda(4000);lsSet(LS,JSON.stringify({ST,em:new Date().toISOString(),LOG:MEULOG}));
       if(ms.includes("users")){if(!USU&&!$("#app")){telaLogin();return;}if(!revalidarUsuario())return;}
       if($("#modal.open")){$("#view")&&render();toast("Outra pessoa salvou alterações: a tela foi atualizada.");return;}render();},()=>{});}catch(e){}
     try{DB.collection("log").onSnapshot(q=>{q.docs.forEach(d=>{const v=d.data();if(v&&Array.isArray(v.ent))LOGS[d.id]=v.ent;});if(!q.metadata||!q.metadata.fromCache)logOk=true;
       resolverNomes(Object.keys(LOGS));if(["historico","dados"].includes(rota()))render();},()=>{logOk=true;});}catch(e){logOk=true;}
   }catch(e){clearTimeout(tm);stSalvo("Banco da equipe indisponível: salvo neste navegador","off");bdPronto();}
 }
-function bdPronto(){if(BDPRONTO){return;}BDPRONTO=true;ST.users=ST.users||{};if(sessao()){if(!$("#app"))shell();revalidarUsuario();render();}else telaLogin();}
+function bdPronto(){if(BDPRONTO){return;}BDPRONTO=true;ST.users=ST.users||{};if(sessao()){if(!$("#app"))shell();revalidarUsuario();render();plUmaVez();}else telaLogin();}
 
 /* ---------- casca ---------- */
 const NAV=[["painel","Painel","home"],["equipe","Equipe","users"],["escala","Escala semanal","cal"],["passagens","Passagens","plane"],["hospedagem","Hospedagem","bed"],["alimentacao","Adiantamento de viagem","food"],["seguranca","Segurança","shield"],["ferias","Férias","sun"],["veiculos","Veículos","car"],["relatorios","Relatórios","doc"],["historico","Histórico","clock"],["dados","Banco de dados","data"]];
@@ -472,11 +475,12 @@ const rota=()=>{const h=location.hash.slice(1);if(TIT[h]&&podeTela(h))return h;r
 function shell(){
   $("#root").innerHTML=`<div class="app${UI.col?" col":""}" id="app"><aside class="side"><div class="brand"><img alt="" src="${$('link[rel=icon]').href}"><div><b>Clemar · Equipe CLI</b><span>Viagens, segurança e férias</span></div><button class="bcol" id="bc" aria-label="Recolher menu" title="Recolher menu">${ic("chev")}</button></div>
   <nav class="nav">${NAV.concat(USU&&USU.admin?[["usuarios","Usuários","user"]]:[]).filter(n=>podeTela(n[0])).map(n=>`<a data-r="${n[0]}" href="#${n[0]}" title="${n[1]}">${ic(n[2])}<span>${n[1]}</span><em class="ct" data-ct="${n[0]}" hidden></em></a>`).join("")}</nav>
-  <div class="sfoot"><div id="uBox"></div><button class="sbtn" id="bt">${ic("moon")}<span>Modo escuro</span></button><div class="sbtn" id="stS" style="cursor:default"><i class="dot"></i><span>Conectando…</span></div></div></aside>
+  <div class="sfoot"><div id="uBox"></div><button class="sbtn" id="bt">${ic("moon")}<span>Modo escuro</span></button><div class="sbtn" id="stS" style="cursor:default"><i class="dot"></i><span>Conectando…</span></div><button class="sbtn stpl" id="stPl" hidden></button></div></aside>
   <div><header class="top"><button class="ib" id="mb" aria-label="Abrir menu">${ic("list")}</button><div><div class="crumb" id="crumb"></div><h1 id="tt"></h1></div>
   <div class="search">${ic("search")}<input type="search" id="q" placeholder="Buscar colaborador, obra, placa, CC" aria-label="Buscar"></div>
   <div class="exp" ${pode("exportar")?"":"hidden"}><button class="btn" id="bExp" aria-haspopup="menu" aria-expanded="false">${ic("down")}<span>Exportar</span></button><div class="menu" id="mExp" role="menu" hidden></div></div></header><main id="view"></main></div></div>`;
   $("#bc").onclick=()=>{UI.col=!UI.col;$("#app").classList.toggle("col",UI.col);const t=UI.col?"Expandir menu":"Recolher menu";$("#bc").title=t;$("#bc").setAttribute("aria-label",t);salvaUI();};if(UI.col){$("#bc").title="Expandir menu";$("#bc").setAttribute("aria-label","Expandir menu");}
+  $("#stPl").onclick=()=>{if(PL.h&&!PL.ok)plReconectar();else location.hash="dados";};plPinta();
   $("#mb").onclick=()=>$("#app").classList.add("mopen");
   $$(".nav a").forEach(a=>a.addEventListener("click",()=>$("#app").classList.remove("mopen")));
   document.addEventListener("click",e=>{const app=$("#app");if(app&&app.classList.contains("mopen")&&!e.target.closest(".side")&&!e.target.closest("#mb"))app.classList.remove("mopen");});
@@ -769,11 +773,12 @@ function vDados(){const S=ST;const cont=[["Colaboradores",S.colabs.length],["Tre
   const L=allLog();resolverNomes(L.slice(0,8).map(e=>e.por));
   $("#view").innerHTML=`<div class="cols"><div class="panel"><div class="ph"><div><h2>BD_Equipe_CLI.xlsx</h2><div class="sub">Planilha única que guarda tudo do app. Uma aba por assunto, ligadas pelo ID do colaborador.</div></div></div>
    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="btn pri" id="bBD">${ic("up")} Atualizar pelo banco</button><button class="btn" id="bDown">${ic("down")} Baixar banco atualizado</button><button class="btn" id="bOrig">Importar planilhas de origem</button></div>
-   <p class="muted" style="font-size:13px;margin:0 0 10px">Fluxo: quem edita no Excel salva e aperta <b>Atualizar pelo banco</b>; quem edita no app aperta <b>Baixar banco atualizado</b> e substitui o arquivo da pasta. O arquivo baixado leva também a aba <b>Historico</b>, com todas as edições e seus autores.</p>
+   ${plCard()}
+   <p class="muted" style="font-size:13px;margin:0 0 10px">Sem a planilha ligada: quem edita no Excel salva e aperta <b>Atualizar pelo banco</b>; quem edita no app aperta <b>Baixar banco atualizado</b> e substitui o arquivo da pasta. O arquivo baixado leva também a aba <b>Historico</b>, com todas as edições e seus autores.</p>
    <div class="tw"><table><tbody>${cont.map(([l,n])=>`<tr><td>${l}</td><td class="n">${n}</td></tr>`).join("")}</tbody></table></div>
    <p class="muted" style="font-size:12.5px">Origem dos dados: ${esc(origem)}. CPF, RG, nascimento, nome da mãe, telefone e e-mail não entram no banco.</p></div>
    <div class="panel"><div class="ph"><div><h2>Últimas alterações</h2><div class="sub">${L.length} registradas no app</div></div><a class="btn sm" href="#historico">${ic("clock")} Histórico completo</a></div>${L.slice(0,8).map(e=>histItem(e)).join("")||'<div class="muted">Nenhuma alteração ainda.</div>'}</div></div>`;
-  const imp=()=>{if(!pode("importar")){toast("Seu usuário não tem permissão para importar. Fale com o administrador.");return false;}return true;};$("#bBD").onclick=()=>{if(imp())$("#fBD").click();};$("#bOrig").onclick=()=>{if(imp())$("#fOrig").click();};$("#bDown").onclick=baixarBD;}
+  const imp=()=>{if(!pode("importar")){toast("Seu usuário não tem permissão para importar. Fale com o administrador.");return false;}return true;};$("#bBD").onclick=()=>{if(imp())$("#fBD").click();};$("#bOrig").onclick=()=>{if(imp())$("#fOrig").click();};$("#bDown").onclick=baixarBD;plBind();}
 function vHist(){const L0=allLog();const f=UI.f;const per=f.hper||"30";const lim=per==="tudo"?"":new Date(Date.now()-(+per)*864e5).toISOString();
   const users=[...new Set(L0.map(e=>e.por).filter(Boolean))];resolverNomes(users);
   const L=L0.filter(e=>(!f.husr||e.por===f.husr)&&(!f.hmod||(MODL[e.mod]||e.mod)===f.hmod)&&(!lim||e.em>=lim)&&casa(UI.q,nomeU(e.por),e.o,MODL[e.mod],...(e.c||[]).flat()));
@@ -904,6 +909,49 @@ async function exportar(R,fmt){if(!R){toast("Nada para exportar nesta tela.");re
     if(fmt==="pdf")await salvarArq(nome,await gerarPDF(R),"application/pdf");else await salvarArq(nome,await gerarXLSX(R),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");}
   catch(e){if(!(e&&e.code==="declined"))toast("Não deu para gerar o arquivo: "+(e.message||e.code||e));}finally{gerando=false;}}
 
+/* ---------- planilha ligada: o app regrava o BD_Equipe_CLI.xlsx sozinho a cada alteração ----------
+   Chrome e Edge (File System Access). A pessoa escolhe o arquivo uma vez; o acesso fica guardado no navegador
+   e, ao reabrir o app, basta um clique em "Reconectar" se o navegador pedir a permissão de novo. */
+const PL={h:null,ok:false,nome:"",em:null,erro:"",tm:null,gravando:false,de:false};
+const LS_PL="clemar-equipe-planilha";
+const plSuporte=()=>{if(RO||typeof window.showSaveFilePicker!=="function")return false;try{return window.top===window;}catch(e){return false;}};
+const plIDB=(modo,v)=>new Promise(ok=>{try{const r=indexedDB.open("clemar-equipe",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");
+  r.onsuccess=()=>{try{const t=r.result.transaction("kv",modo==="get"?"readonly":"readwrite").objectStore("kv");const q=modo==="get"?t.get("planilha"):modo==="del"?t.delete("planilha"):t.put(v,"planilha");q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null);}catch(e){ok(null);}};r.onerror=()=>ok(null);}catch(e){ok(null);}});
+const plInfo=()=>{try{return JSON.parse(lsGet(LS_PL)||"{}");}catch(e){return {};}};
+function plPinta(){const e=$("#stPl");if(!e)return;if(!PL.h){e.hidden=true;return;}e.hidden=false;
+  e.innerHTML=PL.ok?`<i class="dot ${PL.erro?"off":"on"}"></i><span>${esc(PL.erro||("Planilha atualizada"+(PL.em?" às "+new Date(PL.em).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}):"")))}</span>`
+    :`<i class="dot off"></i><span>Planilha desligada: clique para reconectar</span>`;
+  e.title=PL.nome?"Planilha: "+PL.nome:"";if(rota()==="dados"&&$("#plBox"))$("#plBox").outerHTML=plCard();plBind();}
+async function plPerm(pedir){if(!PL.h)return false;try{const o={mode:"readwrite"};let p=await PL.h.queryPermission(o);if(p!=="granted"&&pedir)p=await PL.h.requestPermission(o);PL.ok=p==="granted";}catch(e){PL.ok=false;}return PL.ok;}
+async function plIniciar(){if(!plSuporte())return;const h=await plIDB("get");if(!h)return;PL.h=h;PL.nome=h.name||"";await plPerm(false);plPinta();if(PL.ok)plConfere();}
+/* a planilha foi mexida fora do app (no Excel) depois da última gravação? oferece carregar */
+async function plConfere(){try{const f=await PL.h.getFile();const ult=plInfo().em||0;if(f.size&&f.lastModified>ult+5000&&ult){
+  confirma("A planilha foi alterada fora do app","O arquivo "+PL.nome+" foi salvo em "+new Date(f.lastModified).toLocaleString("pt-BR")+", depois da última gravação do app. Carregar os dados dele? Se não, o app regrava a planilha com os dados daqui na próxima alteração.",()=>{if(pode("importar"))lerArquivos([f],"bd");else toast("Seu usuário não tem permissão para importar.");});}}catch(e){}}
+async function plEscolher(){if(!plSuporte()){toast("Abra o arquivo App_Equipe_CLI.html no Chrome ou no Edge para ligar a planilha.");return;}
+  let h;try{h=await window.showSaveFilePicker({suggestedName:"BD_Equipe_CLI.xlsx",types:[{description:"Planilha do Excel",accept:{"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":[".xlsx"]}}]});}catch(e){return;}
+  PL.h=h;PL.nome=h.name||"BD_Equipe_CLI.xlsx";PL.ok=true;PL.erro="";await plIDB("put",h);
+  let tem=false;try{tem=(await h.getFile()).size>0;}catch(e){}
+  if(tem&&pode("importar")){openModal(`<h2>Ligar a planilha ${esc(PL.nome)}</h2><p>O arquivo já tem dados. O que fazer agora?</p><div class="mact" style="flex-wrap:wrap"><button class="btn" id="plLer">Carregar os dados da planilha no app</button><button class="btn pri" id="plGrava">Gravar os dados do app na planilha</button></div>`);
+    $("#plLer").onclick=async()=>{closeModal();lerArquivos([await h.getFile()],"bd");plPinta();};$("#plGrava").onclick=()=>{closeModal();plGravar(true);};}
+  else plGravar(true);}
+async function plReconectar(){if(await plPerm(true)){PL.erro="";plPinta();plConfere();plAgenda(500);}else toast("O navegador não liberou o acesso ao arquivo.");}
+async function plDesligar(){PL.h=null;PL.ok=false;await plIDB("del");lsSet(LS_PL,"{}");plPinta();toast("Planilha desligada. O arquivo não foi apagado.");}
+function plAgenda(ms){if(!PL.h||!PL.ok)return;clearTimeout(PL.tm);PL.tm=setTimeout(()=>plGravar(false),ms==null?2500:ms);}
+async function plGravar(avisa){if(!PL.h)return;if(PL.gravando){plAgenda(1500);return;}PL.gravando=true;
+  try{if(!await plPerm(false)){plPinta();return;}const X=await xlsx();await resolverNomes(allLog().map(e=>e.por).concat(EU.id));
+    const buf=window.EquipeBD.gravar(X,ST,{em:new Date().toLocaleString("pt-BR"),por:EU.id?nomeU(EU.id):"",historico:linhasHist()});
+    const w=await PL.h.createWritable();await w.write(new Blob([buf]));await w.close();
+    PL.em=Date.now();PL.erro="";lsSet(LS_PL,JSON.stringify({em:PL.em,nome:PL.nome}));if(avisa)toast("Planilha "+PL.nome+" gravada. A partir de agora o app atualiza ela sozinho.");}
+  catch(e){const n=e&&e.name;PL.erro=n==="NoModificationAllowedError"||n==="InvalidStateError"||/lock|in use|being used/i.test((e&&e.message)||"")?"Planilha aberta no Excel: grava quando fechar":"Não gravou a planilha: tentando de novo";
+    clearTimeout(PL.tm);PL.tm=setTimeout(()=>plGravar(false),30000);}
+  finally{PL.gravando=false;plPinta();}}
+function plCard(){const sup=plSuporte();
+  return `<div class="plbox" id="plBox"><h3>${ic("grid")} Planilha ligada ao app</h3>${!sup?`<p class="muted">Para o app atualizar a planilha sozinho, abra o arquivo <b>App_Equipe_CLI.html</b> no <b>Chrome</b> ou no <b>Edge</b> (no link do Claude e em outros navegadores esse recurso não está disponível).</p>`
+   :!PL.h?`<p class="muted">Escolha o arquivo <b>BD_Equipe_CLI.xlsx</b> uma vez: a cada alteração o app regrava a planilha sozinho, sem precisar baixar e trocar o arquivo.</p><button class="btn pri" id="plEsc">${ic("grid")} Escolher a planilha</button>`
+   :`<p><b>${esc(PL.nome)}</b> · ${PL.ok?(PL.erro?`<span style="color:var(--warn)">${esc(PL.erro)}</span>`:"atualizada "+(PL.em?"às "+new Date(PL.em).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}):"a cada alteração")):'<span style="color:var(--warn)">o navegador pede a permissão de novo</span>'}</p>
+     <div style="display:flex;gap:8px;flex-wrap:wrap">${PL.ok?`<button class="btn sm" id="plAgora">Gravar agora</button>`:`<button class="btn pri sm" id="plRec">Reconectar planilha</button>`}<button class="btn sm" id="plTroca">Trocar arquivo</button><button class="btn sm" id="plDes">Desligar</button></div>
+     <p class="muted" style="font-size:12px;margin:8px 0 0">Com a planilha aberta no Excel o arquivo fica travado: o app grava assim que ela for fechada. Se alguém salvar mudanças no Excel, o app oferece carregar na próxima vez que conectar.</p>`}</div>`;}
+function plBind(){const b=(id,f)=>{const e=$("#"+id);if(e)e.onclick=f;};b("plEsc",plEscolher);b("plTroca",plEscolher);b("plRec",plReconectar);b("plAgora",()=>plGravar(true));b("plDes",plDesligar);}
 /* ---------- painel HTML (arquivo único, só consulta, abre sem Claude e sem internet) ---------- */
 const LIBS=[["lib/xlsx.full.min.js","XLSX"],["lib/jspdf.umd.min.js","jspdf"],["lib/jspdf.plugin.autotable.min.js","autotable"]];
 let gerandoHTML=false;
