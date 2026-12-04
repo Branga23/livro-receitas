@@ -943,7 +943,9 @@ async function plCarregar(){stSalvo("Lendo a planilha…","off");const r=await p
     let pend=null;try{pend=JSON.parse(lsGet(LS_PEND)||"null");}catch(e){}
     if(pend&&pend.nome===PL.nome&&pend.D&&Object.keys(pend.D).length){const nv=unflatTudo(aplicaTudo(PL.base,pend.D));MODS.forEach(m=>{if(nv[m]!==undefined)ST[m]=nv[m];});setTimeout(()=>plSync(),300);toast("Alterações que não tinham sido gravadas foram recuperadas e serão gravadas agora.");}}
   PL.nome=PL.h.name||PL.nome;origem="Planilha "+PL.nome;await plIDB("put",PL.h);indexar();
-  clearInterval(PL.poll);PL.poll=setInterval(plVerifica,POLL);stSalvo("Planilha conectada · "+hm(Date.now()),"on");bdPronto();}
+  clearInterval(PL.poll);PL.poll=setInterval(plVerifica,POLL);stSalvo("Planilha conectada · "+hm(Date.now()),"on");
+  /* banco escolhido: sempre pede o login (usuários e senhas vêm desta planilha) */
+  BDPRONTO=true;try{sessionStorage.removeItem(SS_USER);}catch(e){}telaLogin();}
 function plVerifica(){if(!PL.ok||PL.gravando||document.visibilityState==="hidden")return;PL.h.getFile().then(f=>{if(f.lastModified!==PL.mod)plSync();}).catch(e=>{PL.erro=plErroTxt(e);stSalvo(PL.erro,"off");});}
 window.addEventListener("focus",()=>{if(ARQ)plVerifica();});
 function plPendente(){if(!ARQ||!PL.ok)return;try{const D=diffTudo(PL.base,flatTudo(ST));lsSet(LS_PEND,JSON.stringify({nome:PL.nome,D}));}catch(e){}}
