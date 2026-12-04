@@ -4,7 +4,7 @@
    e o script que gerou a primeira versão da planilha também. */
 (function (root) {
   "use strict";
-  const TELAS = [["painel", "Painel"], ["equipe", "Equipe"], ["escala", "Escala semanal"], ["passagens", "Passagens"], ["hospedagem", "Hospedagem"], ["alimentacao", "Alimentação"], ["seguranca", "Segurança do trabalho"], ["ferias", "Férias"], ["veiculos", "Veículos"], ["relatorios", "Relatórios e exportação"], ["historico", "Histórico de edições"], ["dados", "Banco de dados"]];
+  const TELAS = [["painel", "Painel"], ["equipe", "Equipe"], ["escala", "Escala semanal"], ["passagens", "Passagens"], ["hospedagem", "Hospedagem"], ["alimentacao", "Adiantamento de viagem"], ["seguranca", "Segurança do trabalho"], ["ferias", "Férias"], ["veiculos", "Veículos"], ["relatorios", "Relatórios e exportação"], ["historico", "Histórico de edições"], ["dados", "Banco de dados"]];
   const UCOLS = ["Usuário (login)", "Nome", "Perfil", "Situação"].concat(TELAS.map(t => t[1]), ["Pode editar", "Pode importar", "Senha (protegida)", "Alterado em"]);
   const TREIN = ["ASO", "OS", "NR06", "NR12", "NR18", "NR18 - Andaime", "NR35", "NR34", "NR10 Básico", "NR10 SEP"];
   const SIMNAO = v => v === true ? "Sim" : v === false ? "Não" : "";
@@ -29,7 +29,7 @@
       ["Solicitação logística", "solicLog", "s", 12], ["Diária (R$)", "valorDia", "m", 12], ["Endereço / link", "endereco", "s", 40], ["Observações", "obs", "s", 30]] },
     Adiantamentos: { chave: "adiantamentos", cols: [
       ["ID", "id", "s", 8], ["ID colaborador", "colab", "s", 16], ["Colaborador", "_nome", "s", 30], ["Unidade", "unidade", "s", 9], ["Mês de referência", "ref", "s", 11], ["Início", "ini", "d", 12], ["Fim", "fim", "d", 12],
-      ["Dias", "dias", "n", 7], ["CC / obra", "cc", "s", 12], ["Alimentação (R$)", "valor", "m", 13], ["Extras (R$)", "extras", "m", 12], ["Motivo extras", "obsExtras", "s", 16],
+      ["Dias", "dias", "n", 7], ["CC / obra", "cc", "s", 12], ["Alimentação (R$)", "valor", "m", 13], ["Extras (R$)", "extras", "m", 12], ["Motivo extras", "obsExtras", "s", 16], ["Valor usado (R$)", "usado", "m", 13], ["Saldo a devolver (R$)", "_saldo", "m", 14], ["Obs. prestação de contas", "obsUso", "s", 24],
       ["Status", "status", "s", 14, ["Solicitado", "Depositado", "Prestado contas", "Cancelado"]], ["Período como digitado", "periodoTxt", "s", 16], ["Data a conferir", "ajustado", "b", 10]] },
     Valores_Refeicao: { chave: "valoresRef", cols: [["Unidade / região", "unidade", "s", 28], ["Valor por dia (R$)", "valorDia", "m", 14], ["Alimentação (R$)", "alimentacao", "m", 14], ["Hotel (R$)", "hotel", "m", 12], ["Café (R$)", "cafe", "m", 12]] },
     Ferias: { chave: "ferias", cols: [
@@ -54,7 +54,7 @@
     out.Validade_Treinamentos = { cols: ABAS.Validade_Treinamentos.cols, rows: TREIN.map(t => [t, S.validade && S.validade[t] != null ? S.validade[t] : "", t === "OS" ? "Sem validade: refazer se mudar de cargo" : ""]) };
     tab("Passagens", S.passagens || [], r => ({ _nome: nome[r.colab] || "" }));
     tab("Hospedagens", S.hospedagens || [], r => ({ hospedes: (r.hospedes || []).join("; "), _hospedes: (r.hospedes || []).map(i => nome[i] || i).join("; ") }));
-    tab("Adiantamentos", S.adiantamentos || [], r => ({ _nome: nome[r.colab] || "" }));
+    tab("Adiantamentos", S.adiantamentos || [], r => ({ _nome: nome[r.colab] || "", _saldo: r.usado == null || r.usado === "" ? null : Math.round(((r.valor || 0) + (r.extras || 0) - r.usado) * 100) / 100 }));
     tab("Valores_Refeicao", S.valoresRef || []);
     tab("Ferias", S.ferias || [], r => { const o = { _nome: nome[r.colab] || "" }; (r.periodos || []).slice(0, 3).forEach((p, i) => { o["p" + i + "i"] = p.ini; o["p" + i + "f"] = p.fim; o["p" + i + "d"] = p.dias; }); return o; });
     tab("Veiculos", S.veiculos || [], r => ({ _nome: nome[r.colab] || "" }));
@@ -83,7 +83,7 @@
     const val = (c, v) => { if (c[2] === "d") return isoCel(v, d1904); if (c[2] === "n" || c[2] === "m") { if (v == null || v === "") return null; const n = typeof v === "number" ? v : +String(v).replace(/\./g, "").replace(",", "."); return isNaN(n) ? null : n; }
       if (c[2] === "b") return simnao(v); return v == null ? "" : String(v).trim(); };
     const objs = aba => { const t = lerAba(aba); if (!t) return null; const A = ABAS[aba];
-      const idx = A.cols.map(c => t.H.indexOf(c[0])); A.cols.forEach((c, i) => { if (idx[i] < 0 && !c[1].startsWith("_")) avisos.push(aba + ": coluna " + c[0] + " não encontrada"); });
+      const idx = A.cols.map(c => t.H.indexOf(c[0])); A.cols.forEach((c, i) => { if (idx[i] < 0 && !c[1].startsWith("_") && !["usado", "obsUso"].includes(c[1])) avisos.push(aba + ": coluna " + c[0] + " não encontrada"); });
       return t.R.map(r => { const o = {}; A.cols.forEach((c, i) => { if (idx[i] >= 0 && !c[1].startsWith("_")) { const v = val(c, r[idx[i]]); if (v !== undefined && v !== "" && v !== null) o[c[1]] = v; } }); return o; }); };
     let n = 0; const novoId = p => p + Date.now().toString(36) + (++n);
     S.colabs = (objs("Colaboradores") || []).filter(p => p.nome).map(p => Object.assign({ id: p.mat ? "m" + p.mat : novoId("c"), trein: {} }, p));
@@ -98,7 +98,7 @@
     if (wb.Sheets.USUARIOS) { const R = XLSX.utils.sheet_to_json(wb.Sheets.USUARIOS, { header: 1, raw: false, defval: "" }); const H = (R[0] || []).map(h => String(h).trim()); const ix = h => H.indexOf(h); S.users = {};
       R.slice(1).forEach(r => { const g = h => ix(h) >= 0 ? String(r[ix(h)] == null ? "" : r[ix(h)]).trim() : ""; const login = g("Usuário (login)").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, ""); if (!login) return;
         const sim = h => /^s/i.test(g(h)); const admin = /admin/i.test(g("Perfil")); const pw = g("Senha (protegida)"); const k = pw.indexOf("$");
-        S.users[login] = { nome: g("Nome") || login, admin, ativo: !/inativ/i.test(g("Situação")), telas: admin ? TELAS.map(t => t[0]) : TELAS.filter(t => sim(t[1])).map(t => t[0]), editar: admin || sim("Pode editar"), importar: admin || sim("Pode importar"), salt: k > 0 ? pw.slice(0, k) : "", hash: k > 0 ? pw.slice(k + 1) : "", alteradoEm: g("Alterado em") }; }); }
+        S.users[login] = { nome: g("Nome") || login, admin, ativo: !/inativ/i.test(g("Situação")), telas: admin ? TELAS.map(t => t[0]) : TELAS.filter(t => sim(t[1]) || (t[0] === "alimentacao" && sim("Alimentação"))).map(t => t[0]), editar: admin || sim("Pode editar"), importar: admin || sim("Pode importar"), salt: k > 0 ? pw.slice(0, k) : "", hash: k > 0 ? pw.slice(k + 1) : "", alteradoEm: g("Alterado em") }; }); }
     S.ferias = (objs("Ferias") || []).map(r => { const o = { id: r.id || novoId("f"), periodos: [] }; Object.keys(r).forEach(k => { if (!/^p\d[ifd]$/.test(k)) o[k] = r[k]; });
       for (let i = 0; i < 3; i++) if (r["p" + i + "i"] || r["p" + i + "f"] || r["p" + i + "d"]) o.periodos.push({ ini: r["p" + i + "i"] || null, fim: r["p" + i + "f"] || null, dias: r["p" + i + "d"] != null ? r["p" + i + "d"] : null }); return o; });
     S.veiculos = (objs("Veiculos") || []).map(r => Object.assign({ id: r.id || novoId("v") }, r));
