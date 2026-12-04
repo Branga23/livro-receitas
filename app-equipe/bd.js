@@ -109,6 +109,8 @@
     const falta = new Set(); const chk = (id, onde) => { if (id && !byId[id]) falta.add(onde + ": " + id); };
     S.passagens.forEach(r => chk(r.colab, "Passagens")); S.adiantamentos.forEach(r => chk(r.colab, "Adiantamentos")); S.ferias.forEach(r => chk(r.colab, "Férias")); S.veiculos.forEach(r => chk(r.colab, "Veículos")); S.hospedagens.forEach(h => h.hospedes.forEach(i => chk(i, "Hospedagens")));
     falta.forEach(x => avisos.push("ID de colaborador sem cadastro · " + x));
+    if (wb.Sheets._LOG) { const R = XLSX.utils.sheet_to_json(wb.Sheets._LOG, { header: 1, raw: false, defval: "" }); S.log = R.slice(1).filter(r => r[0]).map(r => { const e = { em: String(r[0]), por: String(r[1] || ""), mod: String(r[2] || ""), rid: String(r[3] || ""), acao: String(r[4] || ""), o: String(r[5] || "") }; if (r[6]) try { e.c = JSON.parse(r[6]); } catch (x) {} return e; }); }
+    if (wb.Sheets._META) S.revs = XLSX.utils.sheet_to_json(wb.Sheets._META, { header: 1, raw: false, defval: "" }).slice(1).map(r => String(r[0] || "")).filter(Boolean);
     S.avisos = avisos; return S;
   }
 
@@ -130,6 +132,13 @@
     if (H && H.length) { const aoa = [["Data e hora", "Usuário", "Assunto", "Ação", "O que mudou", "Campo", "De", "Para"]].concat(H); const ws = XLSX.utils.aoa_to_sheet(aoa);
       ws["!cols"] = [16, 28, 14, 10, 46, 24, 24, 24].map(w => ({ wch: w })); ws["!autofilter"] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: aoa.length - 1, c: 7 } }) };
       XLSX.utils.book_append_sheet(wb, ws, "Historico"); }
+    /* histórico em formato que o app lê de volta (aba oculta), para todos verem as edições de todos */
+    const G = info && info.log;
+    if (G && G.length) { const aoa = [["em", "por", "mod", "rid", "acao", "o", "c"]].concat(G.map(e => [e.em || "", e.por || "", e.mod || "", e.rid || "", e.acao || "", String(e.o || "").slice(0, 500), e.c && e.c.length ? JSON.stringify(e.c).slice(0, 30000) : ""]));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), "_LOG"); }
+    /* códigos das últimas gravações: cada computador confere se a sua gravação continua na planilha */
+    if (info && info.revs && info.revs.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([["rev"]].concat(info.revs.map(r => [r]))), "_META");
+    wb.Workbook = { Sheets: wb.SheetNames.map(n => ({ Hidden: n === "_LOG" || n === "_META" ? 1 : 0 })) };
     return XLSX.write(wb, { bookType: "xlsx", type: "array" });
   }
 
