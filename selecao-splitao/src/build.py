@@ -152,7 +152,7 @@ MATHTML = '''
 '''
 NEXT = '<section class="card nextc" id="nextCard" style="margin-top:20px"><div class="calc-h"><h2 style="margin:0;font-size:21px">Próximos passos com esta máquina</h2></div><p class="lead" style="margin:0">A máquina usada é a do 3D e do cálculo (troque em “ver 3D e cálculo”).</p><div class="seltools"><button type="button" class="btn primary" data-go="mat">Material e quantitativos →</button><button type="button" class="btn" id="nextCabos">Dimensionar cabos →</button><button type="button" class="btn" data-go="rel">Relatório completo →</button></div></section>'
 smain = smain.replace('<section id="calcSec"', NEXT + '\n<section id="calcSec"', 1)
-MATSEC = ('<section id="v-mat" hidden>\n<h2 class="sec" style="margin-top:4px">Máquina</h2>\n' + MATHTML.replace('style="margin-top:20px"','',1) +
+MATSEC = ('<section id="v-mat" hidden>\n<section class="card" id="matProjCard"><div class="calc-h" style="flex-wrap:wrap;gap:8px"><h2 style="margin:0;font-size:21px">Lido do projeto</h2><span style="flex:1"></span><button type="button" class="btn" data-go="ler">Ler projeto →</button><button type="button" class="btn" id="projCab">Conferir cabos lidos (NBR 5410) →</button></div><div id="matProj"></div></section>\n<h2 class="sec" style="margin-top:28px">Máquina</h2>\n' + MATHTML.replace('style="margin-top:20px"','',1) +
   '<div class="card" id="matEmpty"><h2 style="margin:0 0 6px;font-size:21px">Material para a instalação</h2><p class="lead" style="margin:0">Nenhuma máquina selecionada ainda. Preencha a carga e as condições na aba <b>Seleção da máquina</b> — a lista de material aparece aqui.</p><div class="seltools" style="margin-top:10px"><button type="button" class="btn primary" data-go="sel">Ir para a seleção →</button></div></div>\n'
   '<h2 class="sec" style="margin-top:28px">Dutos</h2>__QUANT__'
   '<h2 class="sec" style="margin-top:28px">Elétrica</h2><section class="card"><div class="calc-h"><h2 style="margin:0;font-size:21px">Cabos e disjuntores</h2><button type="button" class="btn" data-go="cabos">Abrir Dimensionar cabos →</button></div><div id="matCab"></div></section>\n</section>\n')
@@ -195,8 +195,8 @@ nav_m = re.search(r'<nav class="tabs" id="tabs">.*?</nav>', dbody, flags=re.S)
 dbody = dbody[:nav_m.start()] + dbody[nav_m.end():]
 def nb(k, g=''): return f'<button data-t="{k}" data-g="{g}" data-title="{TT[k]}"><svg viewBox="0 0 24 24" aria-hidden="true">{IC[k]}</svg><span>{TT[k]}</span></button>'
 NAV = ('<nav class="tabs" id="tabs" aria-label="Menu">\n<div class="grp">Ar-condicionado</div>' + nb('sel','Ar-condicionado') +
-       '<div class="grp">Dutos</div>' + ''.join(nb(k,'Dutos') for k in ['ler','projeto','dim','tools','ref']) + '<div class="grp">Elétrica</div>' + nb('cabos','Elétrica') +
-       '<div class="grp">Obra</div>' + nb('mat','Obra') + nb('rel','Obra') + '</nav>')
+       '<div class="grp">Dutos</div>' + ''.join(nb(k,'Dutos') for k in ['projeto','dim','tools','ref']) + '<div class="grp">Elétrica</div>' + nb('cabos','Elétrica') +
+       '<div class="grp">Obra</div>' + nb('ler','Obra') + nb('mat','Obra') + nb('rel','Obra') + '</nav>')
 SIDEBAR = ('<aside class="side" id="side">\n<div class="sbrand"><div class="co">Clemar Engenharia</div><b>Splitão e dutos</b></div>\n' + NAV +
            '\n<div class="sfoot"><button id="btnTheme" type="button" aria-label="Alternar tema claro/escuro">◐ Tema claro/escuro</button></div>\n</aside>\n<div class="scrim" id="scrim"></div>\n')
 TOP = '<header class="top"><button id="menuBtn" type="button" aria-label="Abrir menu" aria-controls="side">☰</button><div><div class="crumb" id="pageCrumb">Ar-condicionado</div><h1 id="pageTitle">Seleção da máquina</h1></div></header>\n'
@@ -258,7 +258,7 @@ function reportBody(){
   <h2 class="part">1. Seleção da máquina</h2>${S.sel}
   <h2 class="part">2. Dutos – perda de carga</h2>${hasDuct?D.main.replace(/^\s*<h1>[^<]*<\/h1>/,''):'<p class="note">Nenhuma rede de dutos montada (abas Ler projeto / Projeto).</p>'}
   <h2 class="part">3. Dimensionamento de cabos</h2>${S.cab}
-  <h2 class="part">4. Quantitativos</h2><h3>Material para a instalação da máquina</h3>${S.mat}<h3>Dutos</h3>${hasDuct&&D.q?D.q:'<p class="note">Sem rede de dutos.</p>'}<h3>Elétrica</h3>${S.ele||''}`;
+  <h2 class="part">4. Quantitativos</h2><h3>Material para a instalação da máquina</h3>${S.mat}<h3>Dutos</h3>${hasDuct&&D.q?D.q:'<p class="note">Sem rede de dutos.</p>'}<h3>Elétrica</h3>${S.ele||''}${S.proj?'<h3>Lido do projeto (pranchas)</h3>'+S.proj:''}`;
 }
 function matDuctQ(){const el=document.getElementById('matDuctQ');if(!el)return;const D=splitDuct();el.innerHTML=P.secs&&P.secs.length&&D.q?`<div class="report" style="padding:16px;margin:0">${D.q}</div>`:'<p class="lead">Nenhuma rede de dutos montada ainda.</p>';}
 '''
@@ -279,6 +279,50 @@ def bod(a, b):
 bod('<h2>Baixar relatório</h2>', '<h2>Relatório completo</h2><p class="hint" style="margin-top:-4px">Reúne a seleção da máquina, a perda de carga dos dutos, o dimensionamento de cabos e os quantitativos (material da instalação + dutos). Os dados vêm das outras abas.</p>')
 bod('<button id="dl-csv">Baixar planilha (.csv)</button>', '<button id="dl-csv">Baixar planilha de dutos (.csv)</button>')
 bod('<button id="dl-json">Baixar projeto (.json)</button>', '<button id="dl-json">Baixar projeto de dutos (.json)</button>')
+
+# ---- leitura do projeto completo: dutos + frigorífica + dreno + elétrica + equipamentos + lista de material ----
+bod('<li>Solte uma ou mais pranchas do sistema de dutos.</li>', '<li>Solte as pranchas do projeto: dutos, frigorífica (cobre), dreno, elétrica e legendas/listas de material.</li>')
+bod('<li>O Claude lê vazões, medidas, comprimentos, conexões e terminais.</li>', '<li>O Claude lê os dutos (vazões, medidas, conexões, terminais), as linhas de cobre, o dreno, os cabos e eletrodutos, os equipamentos e a lista de material da prancha.</li>')
+bod('<li>O app calcula a perda de carga e os quantitativos.</li>', '<li>O app calcula a perda de carga e leva tudo para <b>Material e quantitativos</b> (cobre, fio, eletroduto, dreno e demais itens).</li>')
+bod('<div id="rv-pend"></div>', '<div id="rv-extra"></div><div id="rv-pend"></div>')
+bod('placeholder="Ex.: ler só o sistema de insuflamento da AHU-01; escala 1:50"', 'placeholder="Ex.: ler só o pavimento 3; escala 1:50; cabos em eletroduto de PVC"')
+drep("Leia o projeto de dutos de ar enviado (pranchas, plantas, cortes, legendas, tabelas, memoriais) e extraia os dados para cálculo de perda de carga e levantamento de quantitativos.",
+     "Leia o projeto de ar-condicionado enviado (pranchas, plantas, cortes, isométricos, diagramas unifilares, legendas, tabelas, listas de material, memoriais) e extraia TUDO o que for necessário para o cálculo de perda de carga dos dutos e para o levantamento completo de material da obra: dutos, tubulação frigorífica de cobre, dreno, elétrica (cabos, eletrodutos, disjuntores), equipamentos e demais itens.")
+drep("- Não invente: valor que não aparece",
+     """- Tubulação frigorífica (cobre): em "frigorifica", um item por trecho de linha com mesmo diâmetro: circuito/equipamento atendido, linha (succao | liquido | descarga | gas | outro), diâmetro em polegadas como aparece ("1 5/8\\""), comprimento em m (cotas, isométrico ou escala), espessura de isolamento em mm se indicada. Conte curvas, sifões e conexões quando desenhados.
+- Dreno: em "dreno", trechos por diâmetro (mm ou polegada, como aparece) e material, com comprimento.
+- Elétrica: em "eletrica", um item por circuito/alimentador (diagramas unifilares, quadros de carga, plantas): identificação, de, para, tensão, potência ou corrente se houver, quantidade e seção dos condutores de fase, neutro e terra (ex.: 3#10(10)T10 = 3 fases 10 mm², neutro 10 mm², terra 10 mm²), comprimento em m, disjuntor em A, eletroduto. Em "eletrodutos", trechos por tipo e diâmetro com comprimento.
+- Equipamentos: em "equipamentos", todos (evaporadoras, condensadoras, self, wall mounted, AHU, fancoil, ventiladores, exaustores), com tag, modelo, capacidade e quantidade.
+- Lista de material: em "itens", tudo que estiver em tabelas/legendas de material da prancha ou que você contar no desenho e não couber nas listas acima (suportes, válvulas, registros, dampers, isolamento, abraçadeiras, caixas de passagem, etc.), com descrição, unidade e quantidade e se foi "lido" (tabela da prancha) ou "contado" (no desenho).
+- Se o projeto não tiver alguma dessas disciplinas, devolva a lista vazia.
+- Não invente: valor que não aparece""")
+drep('"equipamentos":[{"tag":"","descricao":"","vazao_m3h":null,"pressao_Pa":null}],',
+     '"equipamentos":[{"tag":"","descricao":"","modelo":"","capacidade":"","vazao_m3h":null,"pressao_Pa":null,"qtd":1}],\n"frigorifica":[{"circuito":"","equipamento":"","linha":"succao|liquido|descarga|gas|outro","diametro":"","comprimento_m":null,"isolamento_mm":null,"curvas":null,"origem":"lido|estimado"}],\n"dreno":[{"diametro":"","material":"","comprimento_m":null}],\n"eletrica":[{"circuito":"","de":"","para":"","tensao_V":null,"potencia_kVA":null,"corrente_A":null,"fases_qtd":3,"fase_mm2":null,"neutro_qtd":0,"neutro_mm2":null,"terra_qtd":1,"terra_mm2":null,"comprimento_m":null,"disjuntor_A":null,"eletroduto":"","origem":"lido|estimado"}],\n"eletrodutos":[{"tipo":"","diametro":"","comprimento_m":null}],\n"itens":[{"descricao":"","unidade":"un","qtd":0,"origem":"lido|contado"}],')
+drep("  ['terminais','equipamentos'].forEach(k=>r[k]=Array.isArray(r[k])?r[k].filter(Boolean):[]);",
+     "  ['terminais','equipamentos','frigorifica','dreno','eletrica','eletrodutos','itens'].forEach(k=>r[k]=Array.isArray(r[k])?r[k].filter(x=>x&&typeof x==='object'):[]);")
+drep("...(miss?[[`${miss} sem medida`,'w']]:[]),", "...(miss?[[`${miss} sem medida`,'w']]:[]),...[['frigorifica','linhas de cobre'],['eletrica','circuitos elétricos'],['eletrodutos','eletrodutos'],['dreno','trechos de dreno'],['equipamentos','equipamentos'],['itens','itens de material']].filter(([k])=>(r[k]||[]).length).map(([k,l])=>[`${r[k].length} ${l}`,'g']),")
+drep("  $('#rv-pend').innerHTML=pd.length?", "  rvExtra(r);\n  $('#rv-pend').innerHTML=pd.length?")
+RVX = r'''
+const XCOLS={frigorifica:['Tubulação frigorífica (cobre)',[['circuito','Circuito'],['equipamento','Equipamento'],['linha','Linha'],['diametro','Diâmetro'],['comprimento_m','L m'],['isolamento_mm','Isol. mm'],['curvas','Curvas'],['origem','Origem']]],
+  dreno:['Dreno',[['diametro','Diâmetro'],['material','Material'],['comprimento_m','L m']]],
+  eletrica:['Circuitos elétricos',[['circuito','Circuito'],['de','De'],['para','Para'],['tensao_V','V'],['potencia_kVA','kVA'],['corrente_A','A'],['fases_qtd','Fases'],['fase_mm2','Fase mm²'],['neutro_qtd','N'],['neutro_mm2','N mm²'],['terra_qtd','T'],['terra_mm2','T mm²'],['comprimento_m','L m'],['disjuntor_A','Disj. A'],['eletroduto','Eletroduto']]],
+  eletrodutos:['Eletrodutos',[['tipo','Tipo'],['diametro','Diâmetro'],['comprimento_m','L m']]],
+  equipamentos:['Equipamentos',[['tag','Tag'],['descricao','Descrição'],['modelo','Modelo'],['capacidade','Capacidade'],['qtd','Qtd']]],
+  itens:['Outros itens / lista de material',[['descricao','Descrição'],['unidade','Un.'],['qtd','Qtd'],['origem','Origem']]]};
+function rvExtra(r){const el=$('#rv-extra');if(!el)return;
+  el.innerHTML=Object.entries(XCOLS).filter(([k])=>(r[k]||[]).length).map(([k,[t,cols]])=>`<details open style="margin-top:12px"><summary style="font-weight:600;cursor:pointer;min-height:32px">${t} (${r[k].length})</summary><div class="scroll"><table class="rvt" data-x="${k}"><thead><tr>${cols.map(c=>`<th>${c[1]}</th>`).join('')}<th></th></tr></thead><tbody>${r[k].map((x,i)=>`<tr data-i="${i}">${cols.map(([ck])=>`<td><input data-xk="${ck}" value="${esc(x[ck]??'')}" style="min-width:${/descr|equip|circuito|de$|para/.test(ck)?120:64}px"></td>`).join('')}<td><button class="sm ghost" data-xdel="${i}" aria-label="Remover">✕</button></td></tr>`).join('')}</tbody></table></div></details>`).join('')+
+    (Object.keys(XCOLS).some(k=>(r[k]||[]).length)?'<p class="hint">Estes itens vão para <b>Material e quantitativos</b> ao importar. Os circuitos elétricos podem ser conferidos pela NBR 5410 na aba Dimensionar cabos.</p>':'');}
+$('#rv-extra').addEventListener('input',e=>{const el=e.target,k=el.dataset.xk;if(!k)return;const tb=el.closest('table'),row=IMP[tb.dataset.x][+el.closest('tr').dataset.i];const v=el.value;row[k]=/^-?\d+([.,]\d+)?$/.test(v.trim())?num(v):v;});
+$('#rv-extra').addEventListener('click',e=>{const b=e.target.closest('[data-xdel]');if(!b)return;IMP[b.closest('table').dataset.x].splice(+b.dataset.xdel,1);renderReview();});
+const xCount=r=>['frigorifica','dreno','eletrica','eletrodutos','itens','equipamentos'].reduce((a,k)=>a+((r&&r[k])||[]).length,0);
+'''
+drep("const hasDims=t=>", RVX + "const hasDims=t=>")
+drep("  if(!IMP||!IMP.trechos.length){toast('Nenhum trecho para importar');return}\n  snap();const secs=toSecs(),r=IMP,p=r.projeto;",
+     "  if(!IMP||(!IMP.trechos.length&&!xCount(IMP))){toast('Nada para importar');return}\n  const r=IMP,p=r.projeto;\n  if(!r.trechos.length){P.imp=Object.assign(P.imp||{},{arquivos:r.arquivos||[],data:new Date().toLocaleString('pt-BR'),confianca:r.confianca||'',terminais:r.terminais,equipamentos:r.equipamentos,frigorifica:r.frigorifica,dreno:r.dreno,eletrica:r.eletrica,eletrodutos:r.eletrodutos,itens:r.itens,pendencias:r.pendencias,premissas:r.premissas});save();go('mat');toast('Itens lidos enviados para Material e quantitativos');return}\n  snap();const secs=toSecs();")
+drep("terminais:r.terminais,equipamentos:r.equipamentos,pendencias:r.pendencias,premissas:r.premissas};\n  syncGlobals();render();go('projeto');toast(`${secs.length} trechos ${replace?'calculados':'adicionados'}`);",
+     "terminais:r.terminais,equipamentos:r.equipamentos,frigorifica:r.frigorifica,dreno:r.dreno,eletrica:r.eletrica,eletrodutos:r.eletrodutos,itens:r.itens,pendencias:r.pendencias,premissas:r.premissas};\n  syncGlobals();render();go('projeto');toast(`${secs.length} trechos ${replace?'calculados':'adicionados'}`+(xCount(r)?' · cobre, elétrica e demais itens em Material e quantitativos':''));")
+drep("if(t==='mat'){renderQuant();", "if(t==='mat'){renderQuant();if(window.CLEMAR&&CLEMAR.renderProj)CLEMAR.renderProj();")
+drep("window.CLEMAR=Object.assign(window.CLEMAR||{},{\n", "window.CLEMAR=Object.assign(window.CLEMAR||{},{\n  projImp:()=>P.imp||null,\n")
 
 djs = '(()=>{' + djs.strip()[1:-1] + '})();'
 

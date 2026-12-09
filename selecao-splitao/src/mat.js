@@ -221,11 +221,12 @@ function matInit(){
     if(window.CLEMAR&&CLEMAR.dimFlow)CLEMAR.dimFlow(v/Math.max(1,lastEval.inp.qty||1));
   });
   const cabSel=()=>{const L=CLEMAR.matCircuits&&CLEMAR.matCircuits();if(L&&L.length&&window.CABOS&&CABOS.importSel)CABOS.importSel(L);if(CLEMAR.go){CLEMAR.go('cabos');scrollTo({top:0})}};
-  $('matCabos').addEventListener('click',cabSel);if($('nextCabos'))$('nextCabos').addEventListener('click',cabSel);
+  $('matCabos').addEventListener('click',cabSel);if($('projCab'))$('projCab').addEventListener('click',projCab);if($('nextCabos'))$('nextCabos').addEventListener('click',cabSel);
   window.CLEMAR=Object.assign(window.CLEMAR||{},{
     matCircuits:()=>{if(!LASTMAT)return null;const q=LASTMAT.q,out=[];for(let k=1;k<=q;k++)LASTMAT.circ.forEach(c=>out.push({...c,circ:c.circ+(q>1?' #'+k:'')}));return out;},
     refreshSel:()=>{try{render()}catch(e){}},
-    reportSel:()=>reportSel()
+    reportSel:()=>reportSel(),
+    renderProj:()=>renderProj()
   });
   const pb=$('pedFromDuct');
   if(pb)pb.addEventListener('click',()=>{
@@ -275,5 +276,61 @@ function reportSel(){
     `<p class="note">NBR 5410 — lógica da planilha “Dimensionamento de cabos padrão”: maior seção entre capacidade de condução corrigida (FCT × FCA), queda de tensão e seção mínima, com coordenação corrente ≤ disjuntor ≤ Iz.</p>`
     :'<p class="note">Nenhum circuito na aba Dimensionar cabos.</p>';
   {const T=window.CABOS&&CABOS.totals?CABOS.totals():{cab:[],dj:[]};out.ele=T.cab.length?tb(['Item','Qtd.','Un.'],[...T.cab.map(([k,m])=>[esc(k),`<b>${f1(m)}</b>`,'m']),...T.dj.map(([k,q])=>[esc(k),`<b>${q}</b>`,'un'])])+'<p class="note">Da aba Dimensionar cabos; metragens sem sobras.</p>':'<p class="note">Nenhum circuito dimensionado.</p>';}
+  {const o=projData();out.proj=o?projTable(o,true)+(o.varas.length?`<p class="note">Cobre: ${o.varas.join(' · ')}${o.kgT?` · ≈ ${f1(o.kgT)} kg`:''}</p>`:''):'';}
   return out;
+}
+/* ---------- itens lidos das pranchas (aba Ler projeto) ---------- */
+function normD(s){
+  let t=String(s??'').replace(/pol(egadas?)?|”|″|''/gi,'"').replace(/-/g,' ').replace(/\s+/g,' ').trim();
+  t=t.replace(/^(\d)\.(\d\/\d)/,'$1 $2').replace(/"$/,'').trim();
+  const k=t+'"';return OD[k]?k:(t||'?');
+}
+function projData(){
+  const imp=window.CLEMAR&&CLEMAR.projImp&&CLEMAR.projImp();if(!imp)return null;
+  const A=k=>Array.isArray(imp[k])?imp[k]:[];
+  const fr=A('frigorifica'),dr=A('dreno'),el=A('eletrica'),ed=A('eletrodutos'),it=A('itens'),eq=A('equipamentos');
+  if(!fr.length&&!dr.length&&!el.length&&!ed.length&&!it.length&&!eq.length)return null;
+  const p=(mnum(mat.perda)||0)/100,items=[],add=(g,item,spec,q,un,obs)=>{const k=g+'|'+item+'|'+spec+'|'+un;const o=items.find(x=>x.k===k);if(o){o.q+=q;return}items.push({k,g,item,spec,q,un,obs:obs||''})};
+  const n=v=>{const x=mnum(v);return isFinite(x)?x:0};
+  const bars={};let kgT=0,semL=0;
+  fr.forEach(x=>{const d=normD(x.diametro),L=n(x.comprimento_m);if(!L){semL++;return}const Lc=L*(1+p);
+    const t=OD[d]?wallCat(d):null,kg=t?kgm(d,t)*Lc:0;kgT+=kg;bars[d]=(bars[d]||0)+Lc;
+    const lin=String(x.linha||'').replace('succao','sucção').replace('liquido','líquido');
+    add('Tubulação frigorífica',`Tubo de cobre ${mat.tem==='mole'?'mole':'rígido'}`,`${d}${t?` × ${fS(t.toFixed(2))} mm`:''}`,Lc,'m',`${t?`≈ ${f1(kgm(d,t)*Lc)} kg · `:''}${lin?'linha de '+lin:''}`);
+    const iso=n(x.isolamento_mm)||(/l[ií]q/.test(lin)?13:19);add('Tubulação frigorífica','Isolamento elastomérico tubular',`${d} × ${iso} mm`,Math.ceil(Lc/2),'tubo de 2 m','');
+    if(n(x.curvas))add('Tubulação frigorífica','Curva 90° de cobre',d,n(x.curvas),'un','contada na prancha');});
+  dr.forEach(x=>{const L=n(x.comprimento_m);if(L)add('Dreno',`Tubo ${x.material||'PVC'}`,String(x.diametro||'?'),L*(1+p),'m','');});
+  const dj={};
+  el.forEach(x=>{const L=n(x.comprimento_m)*(1+p);const nm=x.circuito||x.para||'circuito';
+    if(L){const fq=n(x.fases_qtd)||3;if(n(x.fase_mm2))add('Elétrica',`Cabo de cobre ${fS(n(x.fase_mm2))} mm² (fase)`,'',fq*L,'m','');
+      if(n(x.neutro_qtd)&&n(x.neutro_mm2||x.fase_mm2))add('Elétrica',`Cabo de cobre ${fS(n(x.neutro_mm2)||n(x.fase_mm2))} mm² azul (neutro)`,'',n(x.neutro_qtd)*L,'m','');
+      if(n(x.terra_qtd)&&n(x.terra_mm2||x.fase_mm2))add('Elétrica',`Cabo de cobre ${fS(n(x.terra_mm2)||n(x.fase_mm2))} mm² verde-amarelo (terra)`,'',n(x.terra_qtd)*L,'m','');}
+    if(n(x.disjuntor_A)){const k=`Disjuntor ${(n(x.fases_qtd)||3)>=3?'tripolar':(n(x.fases_qtd)===2?'bipolar':'monopolar')} ${n(x.disjuntor_A)} A`;dj[k]=(dj[k]||0)+1;}});
+  Object.entries(dj).forEach(([k,q])=>add('Elétrica',k,'',q,'un',''));
+  ed.forEach(x=>{const L=n(x.comprimento_m);if(L)add('Elétrica',`Eletroduto ${x.tipo||''}`.trim(),String(x.diametro||''),L*(1+p),'m','');});
+  eq.forEach(x=>add('Equipamentos',[x.tag,x.descricao].filter(Boolean).join(' – ')||'Equipamento',[x.modelo,x.capacidade].filter(Boolean).join(' · '),n(x.qtd)||1,'un',''));
+  it.forEach(x=>add('Outros itens',String(x.descricao||'Item'),'',n(x.qtd)||0,String(x.unidade||'un'),x.origem==='contado'?'contado no desenho':'lista da prancha'));
+  const roll=mat.tem==='mole';
+  return{items,kgT,semL,varas:Object.entries(bars).map(([d,m])=>roll?`${d}: ${Math.ceil(m/15)} rolos de 15 m`:`${d}: ${Math.ceil(m/5)} varas de 5 m`),el,imp};
+}
+function projTable(o,rep){
+  const G=['Equipamentos','Tubulação frigorífica','Dreno','Elétrica','Outros itens'];
+  const qf=(x,un)=>un==='m'?f1(x):f0(Math.ceil(x-1e-9));
+  if(rep)return`<div class="scroll"><table><thead><tr><th>Grupo</th><th>Item</th><th>Especificação</th><th>Qtd.</th><th>Un.</th><th>Observação</th></tr></thead><tbody>${G.flatMap(g=>o.items.filter(i=>i.g===g).map(i=>`<tr><td>${esc(g)}</td><td>${esc(i.item)}</td><td>${esc(i.spec)}</td><td><b>${qf(i.q,i.un)}</b></td><td>${esc(i.un)}</td><td>${esc(i.obs)}</td></tr>`)).join('')}</tbody></table></div>`;
+  return`<div class="tw"><table><thead><tr><th class="l">Item</th><th class="l">Especificação</th><th>Qtd.</th><th class="l">Un.</th><th class="l">Observação</th></tr></thead>`+G.map(g=>{const L=o.items.filter(i=>i.g===g);if(!L.length)return'';
+    return`<tbody><tr><td colspan="5" class="l" style="background:var(--zone);font-weight:700;color:var(--ink)">${g}</td></tr>`+L.map(i=>`<tr><td class="l">${esc(i.item)}</td><td class="l">${esc(i.spec)}</td><td class="mono"><b>${qf(i.q,i.un)}</b></td><td class="l">${esc(i.un)}</td><td class="l" style="white-space:normal;color:var(--muted);font-size:12.5px">${esc(i.obs)}</td></tr>`).join('')+'</tbody>'}).join('')+'</table></div>';
+}
+function renderProj(){
+  const el=$('matProj');if(!el)return;const o=projData();
+  $('projCab').classList.toggle('hide',!(o&&o.el.length));
+  if(!o){el.innerHTML='<p class="lead" style="margin:0">Nada lido ainda. Na aba <b>Ler projeto</b>, solte as pranchas (dutos, frigorífica, elétrica, legendas): o cobre, os cabos, eletrodutos, dreno, equipamentos e a lista de material lidos aparecem aqui. Os dutos lidos entram nos quantitativos de Dutos abaixo.</p>';return;}
+  el.innerHTML=`<p class="lead" style="margin:0 0 8px">Lido em ${esc(o.imp.data||'—')}${o.imp.arquivos&&o.imp.arquivos.length?' de '+esc(o.imp.arquivos.join(', ')):''}${o.imp.confianca?' · confiança '+esc(o.imp.confianca):''}. Comprimentos com ${esc(mat.perda)}% de perdas (campo da lista da máquina); parede do cobre pela têmpera escolhida.</p>`+
+    (o.varas.length?`<div class="zone" style="margin-bottom:10px">Cobre: ${o.varas.join(' · ')}${o.kgT?` · <b>≈ ${f1(o.kgT)} kg</b>`:''}${o.semL?` · ${o.semL} trecho(s) sem comprimento`:''}</div>`:'')+projTable(o,false)+
+    `<p class="hint" style="margin-top:6px">Leitura automática: confira com as pranchas. Corrija na aba Ler projeto (tabelas editáveis ou “Pedir correção ao Claude”).</p>`;
+}
+function projCab(){
+  const o=projData();if(!o||!o.el.length)return;
+  const n=v=>{const x=mnum(v);return isFinite(x)?x:0};
+  const L=o.el.map(x=>({circ:String(x.circuito||''),de:String(x.de||''),para:String(x.para||''),sys:(n(x.fases_qtd)||3)>=3?'3':'2',L:String(n(x.comprimento_m)||''),P:n(x.potencia_kVA)?String(n(x.potencia_kVA)):'',I:n(x.corrente_A)?String(n(x.corrente_A)):'',V:String(n(x.tensao_V)||mat.volt||380),dj:n(x.disjuntor_A)?String(n(x.disjuntor_A)):'',sman:n(x.fase_mm2)?String(n(x.fase_mm2)):'',nN:String(n(x.neutro_qtd)),nT:String(n(x.terra_qtd)||1)}));
+  if(window.CABOS&&CABOS.importSrc)CABOS.importSrc(L,'proj');if(CLEMAR.go){CLEMAR.go('cabos');scrollTo({top:0})}
 }

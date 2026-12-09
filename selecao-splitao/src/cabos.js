@@ -149,7 +149,8 @@ $('cabList').addEventListener('click',e=>{const b=e.target.closest('[data-act]')
 $('cabAdd').addEventListener('click',()=>{st.list.push(NEW());C.save();draw();const l=$('cabList').lastElementChild;if(l)l.scrollIntoView({behavior:'smooth',block:'start'});});
 $('cabSample').addEventListener('click',()=>{st.list.push({...SAMPLE});C.save();draw();});
 $('cabClear').addEventListener('click',()=>{if(!st.list.length||confirm('Remover todos os circuitos?')){st.list=[];C.save();draw();}});
-C.importSel=L=>{st.list=st.list.filter(c=>c.src!=='sel');L.forEach(x=>st.list.push({...NEW(),...x,src:'sel'}));C.save();draw();};
+C.importSrc=(L,src)=>{st.list=st.list.filter(c=>c.src!==src);L.forEach(x=>st.list.push({...NEW(),...x,src}));C.save();draw();};
+C.importSel=L=>C.importSrc(L,'sel');
 C.results=()=>st.list.map(c=>({c,r:C.calc(c)}));
 C.totals=()=>{const cab={},dj={};C.results().filter(x=>!x.r.err).forEach(({c,r})=>{const cu=c.mat==='Al'?'alumínio':'cobre',isoN=(c.iso||'PVC')==='PVC'?'PVC 70 °C':(c.iso||'EPR')+' 90 °C';
   const add=(k,m)=>{if(m>0)cab[k]=(cab[k]||0)+m};add(`Cabo de ${cu} ${fS(r.S)} mm² · ${isoN} (fase${r.nN?'/neutro':''})`,r.mFase+r.mNeutro);add(`Cabo de ${cu} ${fS(r.St)} mm² · ${isoN} verde-amarelo (terra)`,r.mTerra);
