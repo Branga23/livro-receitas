@@ -307,7 +307,7 @@ function projData(){
       if(n(x.terra_qtd)&&n(x.terra_mm2||x.fase_mm2))add('Elétrica',`Cabo de cobre ${fS(n(x.terra_mm2)||n(x.fase_mm2))} mm² verde-amarelo (terra)`,'',n(x.terra_qtd)*L,'m','');}
     if(n(x.disjuntor_A)){const k=`Disjuntor ${(n(x.fases_qtd)||3)>=3?'tripolar':(n(x.fases_qtd)===2?'bipolar':'monopolar')} ${n(x.disjuntor_A)} A`;dj[k]=(dj[k]||0)+1;}});
   Object.entries(dj).forEach(([k,q])=>add('Elétrica',k,'',q,'un',''));
-  ed.forEach(x=>{const L=n(x.comprimento_m);if(L)add('Elétrica',`Eletroduto ${x.tipo||''}`.trim(),String(x.diametro||''),L*(1+p),'m','');});
+  ed.forEach(x=>{const L=n(x.comprimento_m);if(L)add('Elétrica',(/eletro|calha|leito|canaleta|bandeja/i.test(x.tipo||'')?x.tipo:`Eletroduto ${x.tipo||''}`.trim()),String(x.diametro||''),L*(1+p),'m','');});
   eq.forEach(x=>add('Equipamentos',[x.tag,x.descricao].filter(Boolean).join(' – ')||'Equipamento',[x.modelo,x.capacidade].filter(Boolean).join(' · '),n(x.qtd)||1,'un',''));
   it.forEach(x=>add('Outros itens',String(x.descricao||'Item'),'',n(x.qtd)||0,String(x.unidade||'un'),x.origem==='contado'?'contado no desenho':'lista da prancha'));
   const roll=mat.tem==='mole';

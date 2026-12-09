@@ -1,3 +1,4 @@
+import os
 import re, sys
 S = open('' + __import__('os').path.dirname(__import__('os').path.abspath(__file__)) + '/splitao.src.html', encoding='utf-8').read()
 D = open('' + __import__('os').path.dirname(__import__('os').path.abspath(__file__)) + '/dutos.src.html', encoding='utf-8').read()
@@ -323,6 +324,27 @@ drep("terminais:r.terminais,equipamentos:r.equipamentos,pendencias:r.pendencias,
      "terminais:r.terminais,equipamentos:r.equipamentos,frigorifica:r.frigorifica,dreno:r.dreno,eletrica:r.eletrica,eletrodutos:r.eletrodutos,itens:r.itens,pendencias:r.pendencias,premissas:r.premissas};\n  syncGlobals();render();go('projeto');toast(`${secs.length} trechos ${replace?'calculados':'adicionados'}`+(xCount(r)?' · cobre, elétrica e demais itens em Material e quantitativos':''));")
 drep("if(t==='mat'){renderQuant();", "if(t==='mat'){renderQuant();if(window.CLEMAR&&CLEMAR.renderProj)CLEMAR.renderProj();")
 drep("window.CLEMAR=Object.assign(window.CLEMAR||{},{\n", "window.CLEMAR=Object.assign(window.CLEMAR||{},{\n  projImp:()=>P.imp||null,\n")
+
+
+# ---- IFC (BIM): leitura local, sem IA ----
+IFCJS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ifc.js'), encoding='utf-8').read()
+drep('Planilhas (.xlsx/.csv) e projetos (.json) ainda podem ser importados.','Arquivos IFC, planilhas (.xlsx/.csv) e projetos (.json) ainda podem ser importados.')
+drep("function buildPrompt(parts){", IFCJS + "\nlet LASTIFC=null;\nfunction buildPrompt(parts){")
+drep("e==='json'?'json':'?'}", "e==='json'?'json':e==='ifc'?'ifc':'?'}")
+drep("json:'Projeto','?':'?'}", "json:'Projeto',ifc:'IFC (BIM)','?':'?'}")
+drep("function updGo(){const onlyXls=FILES.length&&FILES.every(f=>kind(f)==='xls');$('#go').disabled=BUSY||!FILES.length||(!SAMPLE&&!onlyXls);$('#go').textContent=SAMPLE?'Ler projeto':'Importar planilha'}",
+     "function updGo(){const loc=FILES.length&&FILES.every(f=>['xls','ifc'].includes(kind(f))),onlyIfc=FILES.length&&FILES.every(f=>kind(f)==='ifc');$('#go').disabled=BUSY||!FILES.length||(!SAMPLE&&!loc);$('#go').textContent=onlyIfc?'Ler IFC':SAMPLE?'Ler projeto':FILES.some(f=>kind(f)==='ifc')?'Importar IFC e planilha':'Importar planilha'}")
+drep("      if(!SAMPLE){const sh=[];for(const f of FILES)sh.push(...await readXLS(f));",
+     """      LASTIFC=null;const IFCS=FILES.filter(f=>kind(f)==='ifc'),REST=FILES.filter(f=>kind(f)!=='ifc');
+      for(const f of IFCS){prog('Lendo o IFC '+f.name+'… (no navegador, sem IA)');await new Promise(r=>setTimeout(r,30));LASTIFC=mergeImp(LASTIFC,parseIFC(await f.text(),f.name))}
+      if(LASTIFC&&!REST.length){IMP=normRes(LASTIFC);LASTIFC=null;IMP.arquivos=FILES.map(f=>f.name);prog('');renderReview();$('#rv').scrollIntoView({behavior:'smooth',block:'start'});return}
+      if(!SAMPLE){const sh=[];for(const f of REST)sh.push(...await readXLS(f));""")
+drep("IMP=normRes(parseJSON(r.text));IMP.arquivos=FILES.map(f=>f.name);IMP.pendencias=[...ex,...IMP.pendencias];",
+     "IMP=normRes(parseJSON(r.text));if(LASTIFC)mergeImp(IMP,normRes(JSON.parse(JSON.stringify(LASTIFC))));IMP.arquivos=FILES.map(f=>f.name);IMP.pendencias=[...ex,...IMP.pendencias];")
+bod('.csv,.json,.dwg" hidden>', '.csv,.json,.dwg,.ifc" hidden>')
+bod('PDF, imagem (PNG/JPG), DXF, planilha (.xlsx/.csv) ou projeto salvo (.json).', 'PDF, imagem (PNG/JPG), DXF, IFC (BIM), planilha (.xlsx/.csv) ou projeto salvo (.json).')
+bod('<li><b>DWG</b> não abre no navegador: exporte a prancha como PDF ou DXF.</li>', '<li><b>IFC (BIM)</b> é lido direto no navegador, <b>sem o Claude</b>: dutos (medida, vazão, comprimento), tubos de cobre e dreno, cabos, eletrodutos/eletrocalhas, equipamentos, terminais, conexões e acessórios. O resultado depende do que o modelo exportou (disciplinas MEP e propriedades). O IFC não indica o caminho crítico: desmarque na tabela os trechos que não fazem parte dele.</li>\n        <li><b>DWG</b> não abre no navegador: exporte a prancha como PDF, DXF ou, do Revit, como IFC.</li>')
+bod('só planilha (.xlsx/.csv) e projeto (.json) são importados.', 'só IFC, planilha (.xlsx/.csv) e projeto (.json) são importados.')
 
 djs = '(()=>{' + djs.strip()[1:-1] + '})();'
 
