@@ -259,6 +259,22 @@ h2.sec{font-size:21px;margin:26px 0 10px}
       <button type="button" data-v="DX" aria-pressed="false">40DX — Sirocco / Limit Load</button>
       <button type="button" data-v="RT" aria-pressed="false">40RT — rooftop</button>
       <button type="button" data-v="ALL" aria-pressed="false">Comparar todas</button>
+      <button type="button" data-v="SELF" aria-pressed="false">Self Contained / Wall Mounted</button>
+    </div>
+    <div id="selfBox" class="hide" style="margin-top:12px">
+      <div class="f"><label>Tipo de condensação</label>
+      <div class="seg" id="selfSeg" role="group" aria-label="Tipo de Self">
+        <button type="button" data-v="BZ" aria-pressed="true">40BZ — ar, condensador remoto</button>
+        <button type="button" data-v="BX" aria-pressed="false">40BX — ar, condensador incorporado</button>
+        <button type="button" data-v="BRS" aria-pressed="false">40BR Standard — água</button>
+        <button type="button" data-v="BRP" aria-pressed="false">40BR Premium — água</button>
+        <button type="button" data-v="BW" aria-pressed="false">50BW — Wall Mounted</button>
+      </div></div>
+      <div class="fields" style="margin-top:10px">
+        <div class="f" id="waterBox"><label for="water">Temperatura da água de entrada no condensador (T.E.A)</label>
+        <div class="in"><input id="water" inputmode="decimal" placeholder="29,4"><span class="u">°C</span></div>
+        <span class="hint">Torre de resfriamento: 29,4 °C (ARI). Tabela 40BR: 18 a 35 °C</span><span class="err" id="waterErr"></span></div>
+      </div>
     </div>
     <div class="zone" id="lineInfo"></div>
   </section>
@@ -301,12 +317,12 @@ h2.sec{font-size:21px;margin:26px 0 10px}
 
 <section id="resultsSec">
   <h2 class="sec">Resultado completo</h2>
-  <p class="lead" style="margin-top:-4px">CTF e CSF são as capacidades <b>finais</b>, já descontado o calor do motor do ventilador. A máquina atende quando CTF ≥ CT necessária e CSF ≥ CS necessária. Clique em <b>ver 3D e cálculo</b> para ver o conjunto em 3D e a interpolação passo a passo.</p>
+  <p class="lead" style="margin-top:-4px" id="resLead">CTF e CSF são as capacidades <b>finais</b>, já descontado o calor do motor do ventilador. A máquina atende quando CTF ≥ CT necessária e CSF ≥ CS necessária. Clique em <b>ver 3D e cálculo</b> para ver o conjunto em 3D e a interpolação passo a passo.</p>
   <div class="card">
-    <div class="calc-h"><span class="pill fx">FIXA</span><b>Condensadoras 38EX — velocidade fixa (R-410A)</b></div>
+    <div class="calc-h"><span class="pill fx" id="fixPill">FIXA</span><b id="fixHead">Condensadoras 38EX — velocidade fixa (R-410A)</b></div>
     <div class="tw"><table id="tFix"></table></div>
   </div>
-  <div class="card">
+  <div class="card" id="invCard">
     <div class="calc-h"><span class="pill iv">INVERTER</span><b>Condensadoras 38EV — DC inverter (R-410A ou R-32)</b></div>
     <div class="tw"><table id="tInv"></table></div>
   </div>
@@ -471,7 +487,7 @@ LINES.RT.units=mkUnits('RT',LINES.RT);
 const fe=v=>Array.isArray(v)?`${f1(v[0])}–${f1(v[1])}`:f1(v);
 
 const EXAMPLE={ct:'49000',unit:'kcal',cs:'38000',qty:'1',tbs:'26,7',tbu:'18',text:'35',vae:'8704',ped:'20',motor:'4',filter:'G4+M5',line:'MX',method:'pl',bf:'0,20',motorOn:true};
-const DEFAULTS={ct:'',unit:'kcal',cs:'',qty:'1',tbs:'',tbu:'',text:'',vae:'',ped:'',motor:'',filter:'G4',line:'MX',method:'pl',bf:'0,20',motorOn:true,dunit:'w'};
+const DEFAULTS={ct:'',unit:'kcal',cs:'',qty:'1',tbs:'',tbu:'',text:'',vae:'',ped:'',motor:'',filter:'G4',line:'MX',method:'pl',bf:'0,20',motorOn:true,dunit:'w',selfType:'BZ',water:'29,4'};
 
 /* ======== Utilidades ======== */
 const $=id=>document.getElementById(id);
@@ -603,13 +619,13 @@ function evaluate(inp){
 /* ======== Estado / formulário ======== */
 let state={...DEFAULTS};
 let calcSel=null, calcKey='ct', lastEval=null;
-const FIELDS=['ct','cs','qty','tbs','tbu','text','vae','ped','motor','bf'];
+const FIELDS=['ct','cs','qty','tbs','tbu','text','vae','ped','motor','bf','water'];
 function load(){try{const s=JSON.parse(localStorage.getItem('selecaoSplitao.v1')||'null');if(s)state={...DEFAULTS,...s};}catch(e){}}
 function save(){try{localStorage.setItem('selecaoSplitao.v1',JSON.stringify(state));}catch(e){}}
 function toForm(){
   FIELDS.forEach(k=>$(k).value=state[k]??'');
   $('unit').value=state.unit;
-  setSeg('filterSeg',state.filter);setSeg('lineSeg',state.line);setSeg('methodSeg',state.method);setSeg('duSeg',state.dunit);
+  setSeg('filterSeg',state.filter);setSeg('lineSeg',state.line);setSeg('methodSeg',state.method);setSeg('duSeg',state.dunit);setSeg('selfSeg',state.selfType||'BZ');
   $('motorOn').checked=state.motorOn!==false;
 }
 function setSeg(id,v){[...$(id).querySelectorAll('button')].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));}
@@ -619,7 +635,7 @@ function readInputs(){
   const errs={};const k=TO_KCAL[state.unit];
   const ctRaw=num(state.ct),csRaw=num(state.cs);
   const qty=state.qty===''?1:num(state.qty),bf=state.bf===''?0.2:num(state.bf);
-  const inp={ctReq:ctRaw*k,csReq:csRaw*k,qty,bf,method:state.method,motorOn:state.motorOn!==false,tbs:num(state.tbs),tbu:num(state.tbu),text:num(state.text),vae:num(state.vae),ped:num(state.ped),motor:num(state.motor),filter:state.filter,line:state.line};
+  const inp={ctReq:ctRaw*k,csReq:csRaw*k,qty,bf,method:state.method,motorOn:state.motorOn!==false,tbs:num(state.tbs),tbu:num(state.tbu),text:num(state.text),vae:num(state.vae),ped:num(state.ped),motor:num(state.motor),filter:state.filter,line:state.line,selfType:state.selfType||'BZ',water:num(state.water)};
   inp.ctU=inp.ctReq/(qty||1);inp.csU=inp.csReq/(qty||1);const PL=inp.method==='pl';
   const warn=[];
   if(!(inp.ctReq>0))errs.ct=state.ct?'Informe um número maior que zero.':'';
@@ -630,6 +646,8 @@ function readInputs(){
   else if(isFinite(inp.tbs)&&inp.tbu>=inp.tbs)errs.tbu='O TBU precisa ser menor que o TBS.';
   if(!isFinite(inp.text))errs.text=state.text?'Número inválido.':'';
   else if(inp.text<18||inp.text>48)errs.text='Fora do limite de operação da condensadora (18 a 48 °C).';
+  if(!isFinite(inp.water))errs.water=state.water?'Número inválido.':'';
+  else if(inp.water<10||inp.water>40)errs.water='Fora da faixa usual (10 a 40 °C).';
   if(!(inp.vae>0))errs.vae=state.vae?'Informe a vazão em m³/h.':'';
   if(!(inp.ped>=0))errs.ped=state.ped?'Número inválido.':'';
   if(state.motor&&!(inp.motor>0))errs.motor='Número inválido (ou deixe vazio).';
@@ -659,8 +677,10 @@ function lineInfo(){
   const t={MX:'<b>40MX</b>: 10, 15, 20, 25, 30, 40, 45, 50 e 60 TR. Inverter disponível de 10 a 45 TR (50 e 60 TR só fixa). Filtros G4, G4+M5 ou G4+F8.',
     DX:'<b>40DX</b>: 10, 15, 20, 25, 30, 40, 45 e 50 TR. Inverter de 10 a 45 TR (50 TR só fixa); 20 TR fixa com 1 ou 2 circuitos. Ventilador <b>Sirocco</b> (PED 10/30 mmca) ou <b>Limit Load</b> (PED 30/50 mmca): o app escolhe o de menor motor que atende a sua PED.',
     RT:'<b>40RT</b> (rooftop, insuflamento para baixo): 10, 15, 20, 25, 30 e 40 TR, fixa ou inverter. Somente filtragem G4.',
+    SELF:'<b>Self Contained</b> (catálogo Carrier New Generation / Hi Capacity): 40BZ (ar, condensador remoto), 40BX (ar, condensador incorporado) e 40BR (água, Standard ou Premium) de 5 a 15 TR (06 a 16) e 22,5 TR (25); <b>Wall Mounted 50BW</b> de 3 e 5 TR. Escolha o tipo de condensação acima. PED, motor e filtragem não entram na seleção do Self.',
     ALL:'Comparando <b>40MX</b> (10 a 60 TR), <b>40DX</b> (10 a 50 TR) e <b>40RT</b> (10 a 40 TR). A 40RT só aceita filtro G4.'};
   $('lineInfo').innerHTML=t[L];
+  $('selfBox').classList.toggle('hide',L!=='SELF');$('waterBox').classList.toggle('hide',!(state.selfType==='BRS'||state.selfType==='BRP'));
   const f8=$('filterSeg').querySelectorAll('button');
   $('filterHint').textContent=L==='RT'?'A 40RT só tem filtragem G4.':'Filtros mais finos exigem motor maior (mais calor descontado).';
   f8.forEach(b=>{b.disabled=L==='RT'&&b.dataset.v!=='G4';});
@@ -669,12 +689,15 @@ function lineInfo(){
 
 function methodInfo(){
   const pl=state.method==='pl';
-  $('bfBox').classList.toggle('hide',!pl);
+  $('bfBox').classList.toggle('hide',!pl||state.line==='SELF');
+  if(state.line==='SELF'){$('methodInfo').innerHTML='<b>Self Contained:</b> o método é o do catálogo (vazão → TBU → temperatura de condensação → C.S.C com o B.F. da própria tabela). As opções acima valem só para o Splitão.';return;}
   $('methodInfo').innerHTML=pl?'<b>Como na planilha:</b> lê a tabela na coluna de TBS de entrada 26,7 °C, interpola no TBU (blocos Menor / Desejado / Maior) para os dois TBS externos vizinhos, depois interpola no TBS externo. Por fim, corrige o calor sensível pelo TBS real de entrada: <b>C.S.C = CS + 0,29 × Vazão × (1 − B.F.) × (TBSE − 26,7)</b>.'
     :'<b>Interpolação completa:</b> usa todas as colunas de TBS de entrada do catálogo (22 · 24,35 · 26,7 °C) e interpola TBU → TBS de entrada → vazão → TBS externo. Não usa fator de bypass.';
 }
 function render(){
   showConv();lineInfo();methodInfo();
+  if(state.line==='SELF'){renderSelf();return;}
+  selfRestore();
   const {inp,errs,warn}=readInputs();
   ['ct','cs','qty','tbs','tbu','text','vae','ped','motor','bf'].forEach(k=>{const e=$(k+'Err');if(e)e.textContent=errs[k]||'';});
   const missing=[];
@@ -1165,7 +1188,7 @@ $('lineSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(
 $('methodSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.method=b.dataset.v;setSeg('methodSeg',state.method);save();render();});
 $('duSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.dunit=b.dataset.v;setSeg('duSeg',state.dunit);save();render();});
 $('calcTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;calcKey=b.dataset.k;render();});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-calc]');if(!b)return;calcSel={key:b.dataset.calc};render();$('v3dSec').scrollIntoView({behavior:'smooth',block:'start'});});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-calc]');if(!b)return;calcSel={key:b.dataset.calc};render();($('v3dSec').classList.contains('hide')?$('calcSec'):$('v3dSec')).scrollIntoView({behavior:'smooth',block:'start'});});
 $('btnExample').addEventListener('click',()=>{state={...DEFAULTS,...EXAMPLE,dunit:state.dunit};toForm();save();calcSel={key:'MX20F'};render();
   $('alerts').insertAdjacentHTML('afterbegin','<div class="al i"><b>Exemplo do catálogo:</b> 40MX, 49.000 kcal/h total, 38.000 sensível, 8.704 m³/h, 26,7/18 °C, 35 °C externo, PED 20 mmca, G4+M5. O exemplo do catálogo desconta um motor de 4 CV (2.811 kcal/h) — por isso o campo de motor vem preenchido. Resultado esperado: 40MX20 com CT 52.346, CS 41.152, CTF 49.535 e CSF 38.341 kcal/h.</div>');});
 $('btnReset').addEventListener('click',()=>{$('impStatus').innerHTML='';$('impResult').innerHTML='';state={...DEFAULTS,dunit:state.dunit};toForm();save();calcSel=null;render();});

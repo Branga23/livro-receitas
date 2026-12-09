@@ -1,77 +1,153 @@
 
-/* ---------- material para a instalação ---------- */
-const MAT_KEY='clemar.material.v1';
-const MDEF={dist:'15',desn:'3',volt:'380',quadro:'20',dreno:'5',perda:'10',ps:'auto',pl:'auto'};
-let mat={...MDEF};try{Object.assign(mat,JSON.parse(localStorage.getItem(MAT_KEY)||'{}'))}catch(e){}
-// diâmetros típicos por circuito (R-410A), pré-dimensionamento: confirmar no manual de instalação
-const PIPE={10:{s:'1 1/8"',l:'1/2"'},15:{s:'1 3/8"',l:'5/8"'},20:{s:'1 3/8"',l:'5/8"'},25:{s:'1 5/8"',l:'7/8"'},30:{s:'1 5/8"',l:'7/8"'}};
-const OD={'1/2"':12.7,'5/8"':15.88,'7/8"':22.23,'1 1/8"':28.58,'1 3/8"':34.93,'1 5/8"':41.28}; // mm, diâmetro externo
-// parede típica para R-410A (automática): até 1/2" 0,79 mm; 5/8" a 7/8" 1,00 mm; 1 1/8" ou mais 1,27 mm
-const wallAuto=d=>OD[d]<=12.7?0.79:OD[d]<=22.23?1.0:1.27;
-const wallOf=(d,v)=>v&&v!=='auto'?mnum(v):wallAuto(d);
-const kgm=(d,t)=>Math.PI*(OD[d]-t)*t*8.94/1000; // kg/m de cobre
-const CAB=[[1.5,15.5],[2.5,21],[4,28],[6,36],[10,50],[16,68],[25,89],[35,110],[50,134],[70,171],[95,207],[120,239]]; // NBR 5410, B1, 3 condutores, PVC
-const DJ=[10,16,20,25,32,40,50,63,70,80,100,125,160,200];
+/* ---------- material para a instalação — dados dos manuais/catálogos Carrier ---------- */
+const MAT_KEY='clemar.material.v2';
+const MDEF={dist:'15',desn:'3',volt:'380',quadro:'20',dreno:'5',perda:'10',tem:'dura',dia:'rec',ps:'auto',pl:'auto'};
+let mat={...MDEF};try{Object.assign(mat,JSON.parse(localStorage.getItem(MAT_KEY)||localStorage.getItem('clemar.material.v1')||'{}'))}catch(e){}
 const mnum=s=>{const v=parseFloat(String(s??'').replace(',','.'));return isFinite(v)?v:NaN};
-function cabo(Ib,L,V){
-  for(const [S,Iz] of CAB){
-    if(Iz<Ib)continue;
-    const dj=DJ.find(d=>d>=Ib);if(!dj||dj>Iz)continue;
-    const dv=Math.sqrt(3)*Ib*L*0.0172/S*0.85/V*100;
-    if(dv>3)continue;
-    const T=S<=16?S:S<=35?16:S/2;
-    return{S,Iz,dj,dv,T};
-  }
-  return null;
-}
 const fS=s=>String(s).replace('.',',');
+const OD={'3/8"':9.53,'1/2"':12.7,'5/8"':15.88,'3/4"':19.05,'7/8"':22.23,'1"':25.4,'1 1/8"':28.58,'1 3/8"':34.93,'1 5/8"':41.28,'1 7/8"':47.63};
+// parede [mole, meio-dura/dura] em mm — tabela do manual 38EX/38EV/38EXD; '*' = típica (não consta do manual)
+const WALL={'1/2"':[0.70,0.70],'5/8"':[0.79,0.79],'1 1/8"':[1.14,1.00],'1 3/8"':[1.27,1.14],'1 5/8"':[1.59,1.27],'1 7/8"':[1.77,1.40],'3/8"':[0.79,0.79,'*'],'3/4"':[0.79,0.79,'*'],'7/8"':[0.89,0.89,'*'],'1"':[1.00,1.00,'*']};
+const wallCat=d=>(WALL[d]||[1,1])[mat.tem==='mole'?0:1];
+const wallOf=(d,v)=>v&&v!=='auto'?mnum(v):wallCat(d);
+const kgm=(d,t)=>Math.PI*(OD[d]-t)*t*8.94/1000;
+// Split 38EX / 38EV / 38EXD — diâmetros pelo comprimento equivalente (CME = CML + nº de conexões × 0,3 m)
+const BANDS=[12,24,36,60,84],BANDL=['0 a 12 m','13 a 24 m','25 a 36 m','37 a 60 m','61 a 84 m'];
+const SUC={rec:{10:['1 3/8"','1 5/8"','1 5/8"','1 5/8"','1 5/8"'],15:['1 5/8"','1 5/8"','1 5/8"','1 7/8"','1 7/8"']},
+           min:{10:['1 1/8"','1 3/8"','1 3/8"','1 5/8"','1 5/8"'],15:['1 3/8"','1 3/8"','1 5/8"','1 5/8"','1 7/8"']}};
+const LIQ_UP={10:['1/2"','1/2"','5/8"','5/8"','5/8"'],15:['1/2"','5/8"','5/8"','5/8"','5/8"']};
+const DESN_UP=[10,20,20,20,20],DESN_DN={10:[10,20,20,20,20],15:[10,20,20,20,15]};
+const KGL={'1/2"':0.100,'5/8"':0.150},KGS={'1 1/8"':0.020,'1 3/8"':0.030,'1 5/8"':0.045,'1 7/8"':0.060};
+const CHG={10:[12,4],15:[13,7],20:[15,7],25:[10,1,'38EXD'],30:[12.5,1,'38EXD']}; // [CI, CC] kg
+const OIL={EX10:[22.5,'PVE'],EX15:[25,'PVE'],EV10:[45,'PVE'],EV15:[50,'PVE'],EX20:[6,'POE'],EX25:[6,'POE'],EX30:[6,'POE']}; // ml/m acima de 30 m
+// corrente máxima da condensadora (compressor + ventilador) [220, 380, 440 V]; null = sem dado no catálogo
+const IMAX={'38EX10':[48.3,29.7,null],'38EX15':[57.9,37.8,null],'38EX20':[67.1,43.8,null],'38EV10':[51.8,32.2,null],'38EV15':[58.0,35.2,null],'38EX25':[108.5,61.1,51.6],'38EX30':[120.5,89.2,70.3]};
+// corrente nominal do motor do ventilador (A) por CV [220, 380, 440 V]
+const FLA=[[2,5.7,3.3,null],[3,8.3,4.8,4.1],[4,11.6,6.7,5.8],[5,14.1,8.2,null],[6,16.0,9.2,null],[7.5,20.0,11.5,10.0],[10,26.4,15.2,13.2],[12.5,32.0,18.5,16.0],[15,37.5,21.7,18.8],[20,53.0,31.0,null]];
+const VI=V=>V<=220?0:V<=380?1:2;
+function curAt(arr,V){const i=VI(V);if(arr[i]!=null)return{I:arr[i],est:false};if(i===2&&arr[1]!=null)return{I:arr[1]*380/440,est:true};if(i===1&&arr[0]!=null)return{I:arr[0]/1.73,est:true};return{I:null,est:true};}
+// Self: Imáx a 220 V (380 V = ÷ 1,73; 440 V = ÷ 2) — catálogo Self Contained
+const SIMAX={BRS:{'06':22.6,'08':30.3,'12':45.9,'14':53.6,'16':59.6,'25':89.8},BZ:{'06':23.9,'08':31.6,'12':48.5,'14':56.2,'16':62.2,'25':96.8},BX:{'06':27.4,'08':37.2,'12':54.5,'14':62.2,'16':71.2}};
+SIMAX.BRP=SIMAX.BRS;
+const BWIMAX={'36':[20.9,11.7,null],'60':[28.3,17.3,null]};
+// 40BZ: linhas por circuito [0–15 m, 15–30 m] × [ascendente (condensador abaixo), demais]
+const BZL={5:[['1/2"','3/8"'],['1/2"','1/2"']],7.5:[['1/2"','1/2"'],['1/2"','1/2"']]};
+const BZD={5:[['3/4"','7/8"'],['3/4"','1"']],7.5:[['7/8"','1"'],['7/8"','1 1/8"']]};
+const GPM={'1/2"':104,'3/8"':54,'3/4"':22,'7/8"':28,'1"':37,'1 1/8"':48}; // g/m de refrigerante (R-407C) — 3/8" estimado
+const CK={5:3.51,7.5:5.03}; // carga média do condensador remoto 9CK por circuito (kg)
+const WPIPE=[['3/4"',20.9],['1"',26.6],['1 1/4"',35.1],['1 1/2"',40.9],['2"',52.5],['2 1/2"',62.7],['3"',77.9],['4"',102.3]];
+
+function cabCalc(I,L,V,nome){
+  const C=window.CABOS;if(!C)return null;
+  return C.calc({...C.padrao(),fn:'F',sys:'3',I:String(I),L:String(L),V:String(V),T:'1',nN:'0',nT:'1',dj:'',sman:''});
+}
 function matCalc(r,inp){
   const dist=mnum(mat.dist),desn=mnum(mat.desn)||0,V=mnum(mat.volt)||380,Lq=mnum(mat.quadro),Ld=mnum(mat.dreno),p=(mnum(mat.perda)||0)/100;
-  if(!(dist>0)||!(Lq>0))return null;
+  const needLine=!r.self||r.type==='BZ'||r.type==='BRS'||r.type==='BRP';
+  if((needLine&&!(dist>0))||!(Lq>0))return null;
   const q=Math.max(1,inp.qty||1);
-  const mods=r.cond.replace(/\(.*\)/,'').split('+').map(s=>s.trim()).filter(Boolean).map(s=>({nome:s,tr:parseInt(s.replace(/\D+/g,'').slice(-2))||10}));
-  const sumTR=mods.reduce((t,m)=>t+m.tr,0);
-  const Lr=dist+Math.abs(desn);
   const items=[],add=(g,item,spec,qt,un,obs)=>{const k=g+'|'+item+'|'+spec+'|'+un;const o=items.find(x=>x.k===k);if(o){o.q+=qt;return}items.push({k,g,item,spec,q:qt,un,obs:obs||''})};
-  let juntas=0,carga=0,kgCu=0;const bars={},warnW=new Set();
-  mods.forEach(m=>{
-    const pp=PIPE[m.tr]||PIPE[10];
-    const Lc=Lr*(1+p);
-    const curv=4+2*Math.floor(Lr/10);
-    [[pp.s,'sucção','19 mm',mat.ps],[pp.l,'líquido','13 mm',mat.pl]].forEach(([d,lin,iso,wv])=>{
-      const t=wallOf(d,wv),wa=wallAuto(d),kg=kgm(d,t)*Lc*q;kgCu+=kg;
-      if(t<wa-1e-6)warnW.add(`${d} (${lin}): parede ${fS(t.toFixed(2))} mm abaixo da típica de ${fS(wa.toFixed(2))} mm para R-410A`);
-      add('Linha frigorífica','Tubo de cobre rígido',`${d} × ${fS(t.toFixed(2))} mm (linha de ${lin})`,Lc*q,'m',`≈ ${f2(kgm(d,t))} kg/m · ${f1(kg)} kg${wv&&wv!=='auto'?'':' · parede automática'}`);
-      bars[d]=(bars[d]||0)+Lc*q;
-      add('Linha frigorífica','Curva 90° de cobre (raio longo)',d,curv*q,'un','Estimativa: 4 + 2 a cada 10 m');
-      add('Linha frigorífica','Isolamento elastomérico tubular',`${d} × ${iso}`,Math.ceil(Lc/2)*q,'tubo de 2 m',lin==='sucção'?'Sucção sempre isolada':'Líquido isolado (clima quente / trecho externo)');
-      juntas+=(Math.ceil(Lc/5)-1+curv*2+2)*q;
+  const warn=[],info=[],circ=[],lines=[];let juntas=0,kgCu=0,carga=0,oleo=0;const bars={};
+  const CML=(dist||0)+Math.abs(desn);
+  const tube=(d,lin,iso,wv,Lc,obsX)=>{
+    const t=wallOf(d,wv),kg=kgm(d,t)*Lc*q;kgCu+=kg;const wc=wallCat(d);
+    if(wv&&wv!=='auto'&&t<wc-1e-6)warn.push(`${d} (${lin}): parede de ${fS(t.toFixed(2))} mm abaixo da indicada no manual (${fS(wc.toFixed(2))} mm, ${mat.tem==='mole'?'mole':'dura'}).`);
+    add('Linha frigorífica',`Tubo de cobre ${mat.tem==='mole'?'mole (rolo)':'rígido (dura/meio-dura)'}`,`${d} × ${fS(t.toFixed(2))} mm (linha de ${lin})`,Lc*q,'m',`≈ ${f2(kgm(d,t))} kg/m · ${f1(kg)} kg${wv&&wv!=='auto'?' · parede manual':(WALL[d]&&WALL[d][2]?' · parede típica (fora da tabela do manual)':' · parede do manual')}${obsX?' · '+obsX:''}`);
+    bars[d]=(bars[d]||0)+Lc*q;
+    if(iso)add('Linha frigorífica','Isolamento elastomérico tubular',`${d} × ${iso}`,Math.ceil(Lc/2)*q,'tubo de 2 m',lin==='sucção'?'Sucção sempre isolada':'Isolar no trecho externo / exposto ao sol');
+  };
+  const feed=(nome,I,est,de,obs)=>{
+    const c=cabCalc(I,Lq,V,nome);
+    circ.push({circ:nome,de:'Quadro',para:nome,L:String(Lq),I:String(+I.toFixed(1)),V:String(V),sys:'3',fn:'F',nN:'0',nT:'1'});
+    if(!c||c.err){add('Elétrica','Alimentação',nome,q,'un','Dimensionar na aba Dimensionar cabos');return;}
+    add('Elétrica',`Cabo de cobre ${fS(c.S)} mm² (fases)`,`alimentação ${nome}`,3*Lq*(1+p)*q,'m',`I = ${f1(I)} A${est?' (estimada)':''} · ${c.crit} · ΔV ${f2(c.dvR)}%`);
+    add('Elétrica',`Cabo de cobre ${fS(c.St)} mm² verde-amarelo (terra)`,`alimentação ${nome}`,Lq*(1+p)*q,'m','');
+    add('Elétrica',`Disjuntor tripolar ${c.In} A`,`${de} · ${nome}`,q,'un',obs||'Confirmar com o MOCP da placa');
+    if(c.warn.length)warn.push(`${nome}: ${c.warn.join('; ')}.`);
+  };
+  let mods=[];
+  if(!r.self){
+    mods=r.cond.replace(/\(.*\)/,'').split('+').map(s=>s.trim()).filter(Boolean).map(s=>({nome:s,fam:/38EV/.test(s)?'EV':'EX',tr:parseInt(s.replace(/\D+/g,'').slice(-2))||10}));
+    const curv=4+2*Math.floor(CML/10),CME=CML+2*curv*0.3;
+    let b=BANDS.findIndex(x=>CME<=x);if(b<0){b=4;warn.push(`CME de ${f1(CME)} m acima do máximo de 84 m do manual: consulte a Carrier.`);}
+    mods.forEach((m,mi)=>{
+      const tk=m.tr===10?10:15;
+      const s=SUC[mat.dia==='min'?'min':'rec'][tk][b];
+      const l=desn<0?'5/8"':LIQ_UP[tk][b];
+      const lim=desn<0?DESN_DN[tk][b]:DESN_UP[b];
+      if(Math.abs(desn)>lim)warn.push(`${m.nome}: desnível de ${f1(Math.abs(desn))} m acima do máximo de ${lim} m (condensadora ${desn<0?'abaixo':'acima'} da evaporadora, CME ${BANDL[b]}).`);
+      const Lc=CML*(1+p);
+      tube(s,'sucção','19 mm',mat.ps,Lc);tube(l,'líquido','13 mm',mat.pl,Lc);
+      add('Linha frigorífica','Curva 90° de cobre (raio longo)',s,curv*q,'un','4 + 2 a cada 10 m (cada uma soma 0,3 m ao CME)');
+      add('Linha frigorífica','Curva 90° de cobre (raio longo)',l,curv*q,'un','4 + 2 a cada 10 m (cada uma soma 0,3 m ao CME)');
+      juntas+=2*(Math.ceil(Lc/5)-1+curv*2+2)*q;
+      if(desn>0)add('Linha frigorífica','Sifão de óleo na sucção',s,(1+Math.floor(desn/6))*q,'un','Condensadora acima: 1 na base da subida + 1 a cada 6 m');
+      add('Fixação e serviços','Suporte / abraçadeira para o par de linhas','perfilado + abraçadeira com isolamento',(Math.ceil(CML/1.5)+1)*q,'un','1 a cada 1,5 m');
+      const ch=CHG[m.tr]||CHG[10],CA=(CML-7)*((KGL[l]||0.15)+(KGS[s]||0.045)),CF=Math.max(0,ch[0]-ch[1]+CA);carga+=CF*q;
+      const ok=OIL[m.fam+m.tr]||[m.tr>=20?6:25,m.tr>=20?'POE':'PVE'],ol=CML>30?(CML-30)*ok[0]:0;oleo+=ol*q;
+      lines.push(`<b>${m.nome}</b>${mods.length>1?' (circuito '+(mi+1)+')':''}: sucção <b>${s}</b> + líquido <b>${l}</b> · CF = (${fS(ch[0])} − ${fS(ch[1])}) + (${f1(CML)} − 7) × (${fS(KGL[l]||0.15)} + ${fS(KGS[s]||0.045)}) = <b>${f1(CF)} kg</b>${ch[2]?' <span style="color:var(--muted)">(dados 38EXD)</span>':''}${ol>0?` · óleo ${ok[1]} adicional <b>${f0(ol)} ml</b>`:''}`);
+      const im=IMAX[m.nome];const cur=im?curAt(im,V):{I:null,est:true};
+      if(cur.I!=null)feed(m.nome,cur.I,cur.est,'curva D','Corrente máxima do catálogo (compressor + ventilador); confirmar com o MOCP da placa');
+      else add('Elétrica','Alimentação da condensadora',m.nome,q,'un','Sem corrente no catálogo: ver placa');
+      add('Elétrica','Cabo de comando / interligação','vias e seção conforme esquema elétrico',CML*(1+p)*q,'m',`evaporadora ↔ ${m.nome}`);
+      add('Fixação e serviços','Amortecedor de vibração (coxim)',`base da ${m.nome}`,4*q,'un','');
     });
-    if(desn>0)add('Linha frigorífica','Sifão de óleo na sucção',pp.s,(1+Math.floor(desn/6))*q,'un','Condensadora acima: 1 na base da subida + 1 a cada 6 m');
-    add('Fixação e serviços','Suporte / abraçadeira para o par de linhas','perfilado + abraçadeira com isolamento',(Math.ceil(Lr/1.5)+1)*q,'un','1 a cada 1,5 m');
-    {const di=OD[pp.l]-2*wallOf(pp.l,mat.pl);carga+=Lr*(Math.PI/4*di*di)*1.05/1000*q;}
-    // elétrica da condensadora
-    const P=r.pec*(m.tr/sumTR),Iop=P/(Math.sqrt(3)*V*0.85),Ib=1.5*Iop;
-    const c=cabo(Ib,Lq,V);
-    if(c){
-      add('Elétrica',`Cabo de cobre flexível ${fS(c.S)} mm² (fases)`,`alimentação ${m.nome}`,3*Lq*(1+p)*q,'m',`I estimada ${f0(Ib)} A · queda ${f1(c.dv)}%`);
-      add('Elétrica',`Cabo de cobre flexível ${fS(c.T)} mm² verde-amarelo (terra)`,`alimentação ${m.nome}`,Lq*(1+p)*q,'m','');
-      add('Elétrica',`Disjuntor tripolar ${c.dj} A`,`curva D · ${m.nome}`,q,'un','Confirmar com o MOCP da placa');
-    }else add('Elétrica','Alimentação da condensadora',m.nome,q,'un','Corrente alta para cálculo simples: dimensionar com o projeto elétrico');
-    add('Elétrica','Cabo de comando / interligação','vias e seção conforme esquema elétrico',Lr*(1+p)*q,'m',`evaporadora ↔ ${m.nome}`);
-    add('Fixação e serviços','Amortecedor de vibração (coxim)',`base da ${m.nome}`,4*q,'un','');
-  });
-  // motor da evaporadora
-  const cv=r.motor||0;
-  if(cv>0){
-    const Iop=cv*736/0.85/(Math.sqrt(3)*V*0.85),Ib=1.25*Iop,c=cabo(Ib,Lq,V);
-    if(c){
-      add('Elétrica',`Cabo de cobre flexível ${fS(c.S)} mm² (fases)`,`motor da evaporadora ${f1(cv)} CV`,3*Lq*(1+p)*q,'m',`I estimada ${f1(Ib)} A · queda ${f1(c.dv)}%`);
-      add('Elétrica',`Cabo de cobre flexível ${fS(c.T)} mm² verde-amarelo (terra)`,'motor da evaporadora',Lq*(1+p)*q,'m','');
-      add('Elétrica',`Disjuntor-motor / disjuntor tripolar ${c.dj} A`,'motor da evaporadora',q,'un','Ajustar à corrente nominal do motor');
+    info.push(`CME = CML + nº de conexões × 0,3 m = ${f1(CML)} + ${2*curv} × 0,3 = <b>${f1(CME)} m</b> (faixa ${BANDL[b]}) · diâmetros ${mat.dia==='min'?'mínimos':'recomendados'} do manual · condensadora ${desn<0?'abaixo (líquido 5/8" em todas as faixas)':'acima ou no mesmo nível'}.`);
+    const cv=r.motor||0;
+    if(cv>0){
+      const row=FLA.find(x=>x[0]>=cv-1e-9)||FLA[FLA.length-1],cur=curAt(row.slice(1),V);
+      if(cur.I!=null){
+        const c=cabCalc(1.25*cur.I,Lq,V);
+        circ.push({circ:'Motor evaporadora',de:'Quadro',para:`motor ${f1(cv)} CV`,L:String(Lq),I:String(+(1.25*cur.I).toFixed(1)),V:String(V),sys:'3',fn:'F',nN:'0',nT:'1'});
+        if(c&&!c.err){
+          add('Elétrica',`Cabo de cobre ${fS(c.S)} mm² (fases)`,`motor da evaporadora ${f1(cv)} CV`,3*Lq*(1+p)*q,'m',`In motor ${f1(cur.I)} A${cur.est?' (estimada)':''} × 1,25 = ${f1(1.25*cur.I)} A · ΔV ${f2(c.dvR)}%`);
+          add('Elétrica',`Cabo de cobre ${fS(c.St)} mm² verde-amarelo (terra)`,'motor da evaporadora',Lq*(1+p)*q,'m','');
+        }
+        add('Elétrica','Disjuntor-motor (ajustável)',`faixa que contenha ${f1(cur.I)} A · motor ${f1(row[0])} CV`,q,'un','Ajustar na corrente nominal do motor (placa)');
+      }
     }
+  }else{
+    const T=r.type,nm=r.model;
+    if(T==='BZ'){
+      const bd=dist<=15?0:1;if(dist>30)warn.push(`Distância de ${f1(dist)} m acima dos 30 m da tabela de linhas do 40BZ: consulte a Carrier.`);
+      const asc=desn<0,Lc=CML*(1+p);
+      r.circ.forEach((tr,ci)=>{
+        const lq=BZL[tr][bd][asc?0:1],dc=BZD[tr][bd][asc?0:1];
+        tube(lq,'líquido','13 mm',mat.pl,Lc);tube(dc,'descarga',null,mat.ps,Lc,'isolar só onde houver risco de contato');
+        const g=(GPM[lq]+GPM[dc])*CML/1000,ck=CK[tr]||3.51;carga+=(g+ck)*q;
+        lines.push(`Circuito ${ci+1} (${fS(tr)} TR): líquido <b>${lq}</b> + descarga <b>${dc}</b> (${bd?'15 a 30 m':'até 15 m'}, ${asc?'ascendente':'horizontal/descendente'}) · carga das linhas ${f1(g)} kg + condensador 9CK ≈ ${fS(ck)} kg = <b>${f1(g+ck)} kg</b>`);
+        const curv=4+2*Math.floor(CML/10);
+        add('Linha frigorífica','Curva 90° de cobre (raio longo)',lq,curv*q,'un','Estimativa');add('Linha frigorífica','Curva 90° de cobre (raio longo)',dc,curv*q,'un','Estimativa');
+        juntas+=2*(Math.ceil(Lc/5)-1+curv*2+2)*q;
+        if(desn>0)add('Linha frigorífica','Sifão na linha de descarga',dc,Math.ceil(desn/3)*q,'un','Condensador acima: 1 a cada 3 m de subida');
+      });
+      add('Fixação e serviços','Suporte / abraçadeira para as linhas','perfilado + abraçadeira',(Math.ceil(CML/1.5)+1)*r.circ.length*q,'un','1 a cada 1,5 m por circuito');
+      add('Elétrica','Alimentação do condensador remoto','conforme catálogo do 9CK / 9BX',q,'un','Ventiladores do condensador: circuito próprio ou derivado do Self (ver esquema)');
+      add('Fixação e serviços','Amortecedor de vibração (coxim)','base do condensador remoto',4*q,'un','');
+    }
+    if(T==='BRS'||T==='BRP'){
+      const Q=r.vac||0;let dn=WPIPE.find(([,di])=>Q/3600/(Math.PI/4*(di/1000)**2)<=1.8)||WPIPE[WPIPE.length-1];
+      const vel=Q/3600/(Math.PI/4*(dn[1]/1000)**2);
+      lines.push(`Água de condensação: V.A.C = ${f0(r.ctr)} × 0,182 ÷ 1000 = <b>${f2(Q)} m³/h</b> por máquina → tubo <b>${dn[0]}</b> (v ≈ ${f2(vel)} m/s, limite 1,8 m/s)`);
+      const Lw=2*CML*(1+p);
+      add('Hidráulica (água de condensação)','Tubo de aço galvanizado ou PVC soldável marrom',`${dn[0]} (ida + retorno)`,Lw*q,'m',`${f2(Q)} m³/h · v ≈ ${f2(vel)} m/s`);
+      add('Hidráulica (água de condensação)','Registro de esfera / gaveta',dn[0],2*q,'un','Isolamento da máquina (entrada e saída)');
+      add('Hidráulica (água de condensação)','Filtro Y',dn[0],q,'un','Na entrada do condensador');
+      add('Hidráulica (água de condensação)','Junta / mangote flexível antivibração',dn[0],2*q,'un','');
+      add('Hidráulica (água de condensação)','Termômetro + manômetro (poço e tomada)',dn[0],2*q,'jogo','Entrada e saída do condensador');
+      add('Hidráulica (água de condensação)','Válvula de balanceamento',dn[0],q,'un','Ajustar a vazão de projeto');
+      add('Hidráulica (água de condensação)','Curvas / tês',dn[0],(4+Math.ceil(CML/5))*q,'un','Estimativa');
+      info.push('Torre de resfriamento e bomba de água de condensação: dimensionar à parte pela soma das vazões (V.A.C) e pela perda de carga do circuito.');
+    }
+    if(T==='BX')info.push('40BX: condensador incorporado — sem linha frigorífica. Prever a tomada e a descarga de ar do condensador (dutos ou venezianas) conforme o catálogo.');
+    if(T==='BW'){info.push('Wall Mounted 50BW: sem linha frigorífica. Abertura na parede conforme o gabarito do catálogo.');add('Fixação e serviços','Abertura e moldura na parede','gabarito do catálogo 50BW',q,'un','Vedação contra chuva no perímetro');}
+    // elétrica do Self
+    let cur;
+    if(T==='BW'){cur=curAt(BWIMAX[r.code],V);if(V>380)warn.push('50BW: o catálogo lista 220 e 380 V; 440 V estimado.');}
+    else{const i220=(SIMAX[T]||{})[r.code];cur=i220?{I:V<=220?i220:V<=380?i220/1.73:i220/2,est:false}:{I:null};}
+    if(cur.I!=null)feed(nm,cur.I,cur.est,'curva D',T==='BZ'&&r.code==='25'?'Imáx do catálogo (inclui 3 ventiladores 9CK); confirmar com a placa':T==='BW'?'Imáx sem resistência de aquecimento; com resistência é maior':'Imáx do catálogo; confirmar com a placa');
+    add('Fixação e serviços','Amortecedor de vibração (coxim)',`base da ${nm}`,4*q,'un','');
   }
-  add('Elétrica','Eletroduto + conexões','diâmetro pela ocupação dos cabos',Lq*(1+p)*q,'m','Um por circuito ou bandeja compartilhada');
   // dreno
   if(Ld>0){
     const dd=r.size<=20?'32 mm (1")':'40 mm (1 1/4")';
@@ -80,49 +156,73 @@ function matCalc(r,inp){
     add('Dreno','Joelhos / tês PVC',dd,(2+Math.ceil(Ld/3))*q,'un','Estimativa');
     add('Dreno','Isolamento do dreno (trecho no forro)',dd,Math.ceil(Ld/2)*q,'tubo de 2 m','Evita condensação no forro');
   }
-  add('Fixação e serviços','Amortecedor de vibração (coxim)','base da evaporadora',4*q,'un','');
-  add('Fixação e serviços','Solda foscoper / prata',`≈ ${f0(juntas)} juntas`,Math.ceil(juntas/6),'vareta','≈ 1 vareta a cada 6 juntas (estimativa)');
-  add('Fixação e serviços','Nitrogênio seco','solda com purga + teste de estanqueidade',1,'cilindro','Teste com a pressão indicada no manual (R-410A)');
-  add('Fixação e serviços','Fita de acabamento e cola para elastomérico','',Math.max(1,Math.ceil(Object.values(bars).reduce((a,b)=>a+b,0)/40)),'kit','≈ 1 kit a cada 40 m de tubo isolado');
-  const varas=Object.entries(bars).map(([d,m])=>`${d}: ${Math.ceil(m/5)} varas de 5 m`);
-  return{items,mods,Lr,q,carga,varas,V,inv:r.inv,kgCu,warnW:[...warnW]};
+  add('Elétrica','Eletroduto + conexões','diâmetro pela ocupação dos cabos',Lq*(1+p)*q,'m','Um por circuito ou bandeja compartilhada');
+  if(!r.self)add('Fixação e serviços','Amortecedor de vibração (coxim)','base da evaporadora',4*q,'un','');
+  if(juntas>0){
+    add('Fixação e serviços','Solda foscoper / prata',`≈ ${f0(juntas)} juntas`,Math.ceil(juntas/6),'vareta','≈ 1 vareta a cada 6 juntas (estimativa)');
+    add('Fixação e serviços','Nitrogênio seco','solda com purga + teste de estanqueidade',1,'cilindro','Pressão de teste do manual');
+    add('Fixação e serviços','Fita de acabamento e cola para elastomérico','',Math.max(1,Math.ceil(Object.values(bars).reduce((a,b)=>a+b,0)/40)),'kit','≈ 1 kit a cada 40 m de tubo isolado');
+  }
+  if(carga>0)add('Linha frigorífica',r.self?'Refrigerante (carga de campo)':'Refrigerante R-410A (carga adicional)',r.self?'linhas + condensador remoto':'CF = (CI − CC) + CA',carga,'kg','Conferir o fluido na placa; pesar com balança');
+  if(oleo>0)add('Linha frigorífica','Óleo adicional do compressor','PVE (38EX/38EV 10–15) ou POE (20+ e 38EXD)',oleo/1000,'L','Linhas acima de 30 m');
+  const roll=mat.tem==='mole';
+  const varas=Object.entries(bars).map(([d,m])=>roll?`${d}: ${Math.ceil(m/15)} rolos de 15 m`:`${d}: ${Math.ceil(m/5)} varas de 5 m`);
+  return{items,mods,CML,q,carga,oleo,varas,V,kgCu,warn:[...new Set(warn)],info,lines,circ,self:!!r.self};
 }
+let LASTMAT=null;
 function renderMat(r,inp){
   const sec=$('matSec');if(!sec)return;
   if(!r||r.ct==null){sec.classList.add('hide');return}
   sec.classList.remove('hide');
   $('matWho').className='pill '+(r.inv?'iv':'fx');
-  $('matWho').textContent=`${inp.qty>1?inp.qty+'× ':''}${r.model}${r.tag?' · '+r.tag:''} · ${r.inv?'Inverter':'Fixa'}`;
+  $('matWho').textContent=`${inp.qty>1?inp.qty+'× ':''}${r.model}${r.tag?' · '+r.tag:''} · ${r.self?'Self':r.inv?'Inverter':'Fixa'}`;
+  const sp=!r.self,bz=r.type==='BZ',br=r.type==='BRS'||r.type==='BRP';
+  $('matLead').innerHTML=sp?'Levantamento para instalar a máquina selecionada (a mesma do 3D e do cálculo — troque em “ver 3D e cálculo”). Diâmetros, carga de refrigerante, óleo e correntes vêm dos manuais 38EX/38EV/38EXD e do catálogo 40DX; cabos e disjuntores pela aba <b>Dimensionar cabos</b> (NBR 5410). Confirme na placa da máquina antes de comprar.'
+    :'Levantamento para instalar o Self selecionado. Linhas do 40BZ, vazão de água do 40BR e correntes vêm do catálogo Self Contained; cabos e disjuntores pela aba <b>Dimensionar cabos</b> (NBR 5410). Confirme na placa da máquina antes de comprar.';
+  const lab={m_dist:sp?'Distância evaporadora → condensadora':bz?'Distância Self → condensador remoto':br?'Distância até a prumada / torre de água':'Distância (não usada neste modelo)',m_desn:sp?'Desnível':bz?'Desnível do condensador':'Desnível'};
+  Object.entries(lab).forEach(([id,t])=>{const l=document.querySelector(`label[for="${id}"]`);if(l)l.textContent=t;});
+  ['m_dia','m_ps'].forEach(id=>{const f=$(id)&&$(id).closest('.f');if(f)f.classList.toggle('hide',!sp&&!(bz&&id==='m_ps'));});
+  {const f=$('m_pl')&&$('m_pl').closest('.f');if(f)f.classList.toggle('hide',!sp&&!bz);const t=$('m_tem')&&$('m_tem').closest('.f');if(t)t.classList.toggle('hide',!sp&&!bz);}
+  {const l=document.querySelector('label[for="m_ps"]');if(l)l.textContent=bz?'Parede do tubo – descarga':'Parede do tubo – sucção';}
   const o=matCalc(r,inp);
-  if(!o){$('matSum').innerHTML='Informe a distância até a condensadora e até o quadro elétrico.';$('matTab').innerHTML='';LASTMAT=null;return}
+  if(!o){$('matSum').innerHTML='Informe a distância e a distância até o quadro elétrico.';$('matTab').innerHTML='';LASTMAT=null;return}
   LASTMAT=o;
-  const nc=o.mods.length*o.q;
-  $('matSum').innerHTML=`<b>${nc} circuito${nc>1?'s':''} frigorífico${nc>1?'s':''}</b> (${esc(r.cond.replace(/\(.*\)/,'').trim())}${o.q>1?' em cada uma das '+o.q+' máquinas':''}) · trajeto de ${f1(o.Lr)} m · alimentação ${o.V} V trifásico.<br>
-    Cobre: ${o.varas.join(' · ')} · <b>≈ ${f1(o.kgCu)} kg</b> de tubo.<br>
-    Refrigerante contido nas linhas de líquido: <b>≈ ${f1(o.carga)} kg</b>${o.inv?' (valor para R-410A; com R-32 fica ≈ 10% menor)':' de R-410A'}. Use como referência para a carga adicional; a carga de fábrica e a regra de complemento estão no manual da condensadora.`+(o.warnW.length?`<div class="al w" style="margin-top:8px"><b>Parede fina para R-410A:</b> ${o.warnW.map(esc).join('; ')}. Confirme a pressão de trabalho com o fabricante do tubo.</div>`:'');
-  const G=['Linha frigorífica','Elétrica','Dreno','Fixação e serviços'];
-  const qf=(x,un)=>un==='m'?f1(x):f0(Math.ceil(x-1e-9));
+  let h='';
+  if(sp){const nc=o.mods.length*o.q;h+=`<b>${nc} circuito${nc>1?'s':''} frigorífico${nc>1?'s':''}</b> (${esc(r.cond.replace(/\(.*\)/,'').trim())}${o.q>1?' em cada uma das '+o.q+' máquinas':''}) · CML ${f1(o.CML)} m · ${o.V} V trifásico.<br>`;}
+  else h+=`<b>${esc(r.model)}</b> · ${r.circ.length} circuito${r.circ.length>1?'s':''} · ${o.V} V trifásico.<br>`;
+  h+=o.info.map(x=>x+'<br>').join('');
+  if(o.lines.length)h+='<ul style="margin:6px 0;padding-left:18px">'+o.lines.map(x=>`<li>${x}</li>`).join('')+'</ul>';
+  if(o.varas.length)h+=`Cobre: ${o.varas.join(' · ')} · <b>≈ ${f1(o.kgCu)} kg</b>.<br>`;
+  if(o.carga>0)h+=`Refrigerante a completar: <b>≈ ${f1(o.carga)} kg</b>${o.q>1?' (todas as máquinas)':''}${o.oleo>0?` · óleo adicional ≈ ${f2(o.oleo/1000)} L`:''}.`;
+  if(o.warn.length)h+=`<div class="al w" style="margin-top:8px">${o.warn.map(esc).join('<br>')}</div>`;
+  $('matSum').innerHTML=h;
+  const G=['Linha frigorífica','Hidráulica (água de condensação)','Elétrica','Dreno','Fixação e serviços'];
+  const qf=(x,un)=>un==='m'?f1(x):un==='kg'||un==='L'?f2(x):f0(Math.ceil(x-1e-9));
   $('matTab').innerHTML=`<thead><tr><th class="l">Item</th><th class="l">Especificação</th><th>Qtd.</th><th class="l">Un.</th><th class="l">Observação</th></tr></thead>`+
     G.map(g=>{const L=o.items.filter(i=>i.g===g);if(!L.length)return'';return`<tbody><tr><td colspan="5" class="l" style="background:var(--zone);font-weight:700;color:var(--ink)">${g}</td></tr>`+
       L.map(i=>`<tr><td class="l">${esc(i.item)}</td><td class="l">${esc(i.spec)}</td><td class="mono"><b>${qf(i.q,i.un)}</b></td><td class="l">${esc(i.un)}</td><td class="l" style="white-space:normal;color:var(--muted);font-size:12.5px;min-width:200px">${esc(i.obs)}</td></tr>`).join('')+'</tbody>'}).join('');
 }
-let LASTMAT=null;
-function matToForm(){['dist','desn','volt','quadro','dreno','perda','ps','pl'].forEach(k=>{const e=$('m_'+k);if(e)e.value=mat[k]})}
+function matToForm(){Object.keys(MDEF).forEach(k=>{const e=$('m_'+k);if(e)e.value=mat[k]})}
 function matInit(){
   if(!$('matSec'))return;
   matToForm();
-  $('matForm').addEventListener('input',e=>{const k=(e.target.id||'').replace(/^m_/,'');if(k in MDEF){mat[k]=e.target.value;try{localStorage.setItem(MAT_KEY,JSON.stringify(mat))}catch(_){}render()}});
-  $('matForm').addEventListener('change',e=>{const k=(e.target.id||'').replace(/^m_/,'');if(k in MDEF){mat[k]=e.target.value;try{localStorage.setItem(MAT_KEY,JSON.stringify(mat))}catch(_){}render()}});
+  const on=e=>{const k=(e.target.id||'').replace(/^m_/,'');if(k in MDEF){mat[k]=e.target.value;try{localStorage.setItem(MAT_KEY,JSON.stringify(mat))}catch(_){}render()}};
+  $('matForm').addEventListener('input',on);$('matForm').addEventListener('change',on);
   $('matCopy').addEventListener('click',async()=>{
     if(!LASTMAT)return;
     const n=x=>String(+(+x).toFixed(2)).replace('.',',');
-    const t=[['Grupo','Item','Especificação','Qtd','Un','Observação'].join('\t')].concat(LASTMAT.items.map(i=>[i.g,i.item,i.spec,i.un==='m'?n(i.q):Math.ceil(i.q-1e-9),i.un,i.obs].join('\t'))).join('\n');
+    const t=[['Grupo','Item','Especificação','Qtd','Un','Observação'].join('\t')].concat(LASTMAT.items.map(i=>[i.g,i.item,i.spec,i.un==='m'||i.un==='kg'||i.un==='L'?n(i.q):Math.ceil(i.q-1e-9),i.un,i.obs].join('\t'))).join('\n');
     try{await navigator.clipboard.writeText(t);$('matCopy').textContent='Copiado ✓'}catch(e){$('matCopy').textContent='Não foi possível copiar'}
     setTimeout(()=>$('matCopy').textContent='Copiar tabela p/ Excel',1800);
   });
   $('matDuct').addEventListener('click',()=>{
     const v=lastEval&&lastEval.inp&&lastEval.inp.vae;if(!(v>0))return;
     if(window.CLEMAR&&CLEMAR.dimFlow)CLEMAR.dimFlow(v/Math.max(1,lastEval.inp.qty||1));
+  });
+  $('matCabos').addEventListener('click',()=>{if(window.CLEMAR&&CLEMAR.go){CLEMAR.go('cabos');scrollTo({top:0})}});
+  window.CLEMAR=Object.assign(window.CLEMAR||{},{
+    matCircuits:()=>{if(!LASTMAT)return null;const q=LASTMAT.q,out=[];for(let k=1;k<=q;k++)LASTMAT.circ.forEach(c=>out.push({...c,circ:c.circ+(q>1?' #'+k:'')}));return out;},
+    refreshSel:()=>{try{render()}catch(e){}}
   });
   const pb=$('pedFromDuct');
   if(pb)pb.addEventListener('click',()=>{

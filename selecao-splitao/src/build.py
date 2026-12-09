@@ -1,7 +1,12 @@
 import re, sys
 S = open('' + __import__('os').path.dirname(__import__('os').path.abspath(__file__)) + '/splitao.src.html', encoding='utf-8').read()
 D = open('' + __import__('os').path.dirname(__import__('os').path.abspath(__file__)) + '/dutos.src.html', encoding='utf-8').read()
-MAT = open('' + __import__('os').path.dirname(__import__('os').path.abspath(__file__)) + '/mat.js', encoding='utf-8').read()
+HERE = __import__('os').path.dirname(__import__('os').path.abspath(__file__))
+rd = lambda f: open(HERE + '/' + f, encoding='utf-8').read()
+MAT = rd('mat.js')
+SELFJS = rd('self.js').replace('/*SELF_DATA*/{}', rd('self_data.json').strip(), 1)
+CABJS = rd('cabos.js').replace('/*CABOS_DATA*/{}', rd('cabos_data.json').strip(), 1)
+assert 'SELF_DATA' not in SELFJS and 'CABOS_DATA' not in CABJS
 OUT = sys.argv[1]
 
 def between(s, a, b, start=0):
@@ -37,7 +42,7 @@ def prefix_css(css, pre):
     return '\n'.join(out)
 
 scss = strip_comments(between(S, '<style>', '</style>'))
-scss = prefix_css(scss, '#v-sel')
+scss = prefix_css(scss, ':is(#v-sel,#v-cabos)')
 
 dcss = between(D, '<style>', '</style>')
 dcss = re.sub(r'/\*.*?\*/', '', dcss, count=1, flags=re.S)
@@ -104,6 +109,8 @@ EXTRA = '''
 #v-sel .seltools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
 #v-sel .btn.primary{color:#fff}
 '''
+EXTRA = EXTRA.replace('#v-sel', ':is(#v-sel,#v-cabos)')
+EXTRA += '#v-cabos .cab .fields{grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))!important}#v-cabos .cab{margin-top:14px}#v-cabos tr.bad td{background:var(--warnbg)}#v-sel .hide,#v-cabos .hide{display:none!important}'
 CSS = dcss + EXTRA + '\n/* ---- seleção de splitão (escopo #v-sel) ---- */\n' + scss
 
 # ---------------- HTML ----------------
@@ -114,28 +121,30 @@ smain = smain.replace('<span class="hint">Perda de carga dos dutos, grelhas e di
 MATHTML = '''
 <section id="matSec" class="card hide" style="margin-top:20px">
   <div class="calc-h"><h2 style="margin:0;font-size:21px">Material para a instalação</h2><span id="matWho" class="pill fx"></span></div>
-  <p class="lead">Levantamento estimado para instalar a máquina selecionada (a mesma do 3D e do cálculo — troque em “ver 3D e cálculo”). Informe as distâncias da obra. Diâmetros de tubulação, cabos e disjuntores são de <b>pré-dimensionamento</b>: confirme no manual de instalação da Carrier, na placa da máquina (MCA/MOCP) e no projeto elétrico antes de comprar.</p>
+  <p class="lead" id="matLead"></p>
   <div class="fields" id="matForm">
     <div class="f"><label for="m_dist">Distância evaporadora → condensadora</label><div class="in"><input id="m_dist" inputmode="decimal"><span class="u">m</span></div><span class="hint">Trajeto horizontal da tubulação</span></div>
-    <div class="f"><label for="m_desn">Desnível</label><div class="in"><input id="m_desn" inputmode="decimal"><span class="u">m</span></div><span class="hint">+ condensadora acima · − abaixo</span></div>
+    <div class="f"><label for="m_desn">Desnível</label><div class="in"><input id="m_desn" inputmode="decimal"><span class="u">m</span></div><span class="hint">+ condensadora acima · − abaixo da evaporadora</span></div>
     <div class="f"><label for="m_volt">Tensão de alimentação</label><div class="in"><select id="m_volt"><option value="220">220 V trifásico</option><option value="380">380 V trifásico</option><option value="440">440 V trifásico</option></select></div></div>
-    <div class="f"><label for="m_quadro">Distância até o quadro elétrico</label><div class="in"><input id="m_quadro" inputmode="decimal"><span class="u">m</span></div></div>
+    <div class="f"><label for="m_quadro">Distância até o quadro elétrico</label><div class="in"><input id="m_quadro" inputmode="decimal"><span class="u">m</span></div><span class="hint">Instalação, temperatura e isolação: padrões da aba Dimensionar cabos</span></div>
     <div class="f"><label for="m_dreno">Comprimento do dreno</label><div class="in"><input id="m_dreno" inputmode="decimal"><span class="u">m</span></div></div>
     <div class="f"><label for="m_perda">Perdas e sobras</label><div class="in"><input id="m_perda" inputmode="decimal"><span class="u">%</span></div></div>
-    <div class="f"><label for="m_ps">Parede do tubo – sucção</label><div class="in"><select id="m_ps"><option value="auto">Automática (típica R-410A)</option><option value="0.79">0,79 mm (1/32")</option><option value="1.00">1,00 mm</option><option value="1.27">1,27 mm (0,050")</option><option value="1.59">1,59 mm (1/16")</option></select></div><span class="hint">Automática: 1,27 mm (sucção é 1 1/8" ou maior)</span></div>
-    <div class="f"><label for="m_pl">Parede do tubo – líquido</label><div class="in"><select id="m_pl"><option value="auto">Automática (típica R-410A)</option><option value="0.79">0,79 mm (1/32")</option><option value="1.00">1,00 mm</option><option value="1.27">1,27 mm (0,050")</option><option value="1.59">1,59 mm (1/16")</option></select></div><span class="hint">Automática: 0,79 mm até 1/2"; 1,00 mm de 5/8" a 7/8"</span></div>
+    <div class="f"><label for="m_dia">Diâmetros da linha</label><div class="in"><select id="m_dia"><option value="rec">Recomendados (manual)</option><option value="min">Mínimos (manual)</option></select></div><span class="hint">Tabela do manual por faixa de CME</span></div>
+    <div class="f"><label for="m_tem">Têmpera do cobre</label><div class="in"><select id="m_tem"><option value="dura">Dura / meio-dura (barras)</option><option value="mole">Mole (rolos)</option></select></div><span class="hint">Define a parede pela tabela do manual</span></div>
+    <div class="f"><label for="m_ps">Parede do tubo – sucção</label><div class="in"><select id="m_ps"><option value="auto">Pela tabela do manual</option><option value="0.70">0,70 mm</option><option value="0.79">0,79 mm (1/32")</option><option value="1.00">1,00 mm</option><option value="1.14">1,14 mm</option><option value="1.27">1,27 mm (0,050")</option><option value="1.40">1,40 mm</option><option value="1.59">1,59 mm (1/16")</option><option value="1.77">1,77 mm</option></select></div></div>
+    <div class="f"><label for="m_pl">Parede do tubo – líquido</label><div class="in"><select id="m_pl"><option value="auto">Pela tabela do manual</option><option value="0.70">0,70 mm</option><option value="0.79">0,79 mm (1/32")</option><option value="1.00">1,00 mm</option><option value="1.14">1,14 mm</option><option value="1.27">1,27 mm (0,050")</option></select></div></div>
   </div>
   <div class="zone" id="matSum"></div>
   <div class="tw" style="margin-top:12px"><table id="matTab"></table></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="matCopy">Copiar tabela p/ Excel</button><button type="button" class="btn primary" id="matDuct">Dimensionar os dutos com a vazão desta máquina →</button></div>
-  <details><summary>Como os quantitativos são estimados</summary>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="matCopy">Copiar tabela p/ Excel</button><button type="button" class="btn" id="matCabos">Abrir Dimensionar cabos →</button><button type="button" class="btn primary" id="matDuct">Dimensionar os dutos com a vazão desta máquina →</button></div>
+  <details><summary>De onde vêm os números</summary>
     <ul style="margin:8px 0 0;padding-left:18px;font-size:13.5px;color:var(--muted)">
-      <li><b>Circuitos:</b> um par de linhas (sucção + líquido) por condensadora. Diâmetros típicos para R-410A por capacidade do circuito: 10 TR 1 1/8" + 1/2"; 15 e 20 TR 1 3/8" + 5/8"; 25 e 30 TR 1 5/8" + 7/8".</li>
-      <li><b>Cobre:</b> (distância + |desnível|) × (1 + perdas), em varas de 5 m. Curvas: 4 por linha + 2 a cada 10 m. Juntas: emendas + 2 por curva + 2 conexões.</li>
-      <li><b>Parede do cobre:</b> escolha por linha ou deixe automática (típica para R-410A: até 1/2" 0,79 mm; 5/8" a 7/8" 1,00 mm; 1 1/8" ou mais 1,27 mm). O peso é π × (D − e) × e × 8,94 kg/dm³, e a parede escolhida também muda o volume interno usado no cálculo do refrigerante. O app avisa quando a parede escolhida é mais fina que a típica.</li>
-      <li><b>Isolamento:</b> elastomérico, 19 mm na sucção e 13 mm no líquido, em tubos de 2 m.</li>
-      <li><b>Refrigerante nas linhas:</b> volume interno da linha de líquido × 1,05 kg/L (R-410A líquido).</li>
-      <li><b>Elétrica:</b> corrente estimada pela potência da condensadora na condição calculada (FP 0,85) × 1,5 para cobrir a corrente máxima; motor da evaporadora pelos CV (rendimento 0,85) × 1,25. Cabo pela NBR 5410 (método B1, 3 condutores carregados, PVC 70 °C) com queda de tensão ≤ 3%; terra pela tabela 58.</li>
+      <li><b>Diâmetros (splitão):</b> tabela do manual 38EX/38EV (catálogo 40DX) e 38EXD, pelo comprimento equivalente CME = CML + nº de conexões × 0,3 m, em 5 faixas (até 84 m). 10 TR usa a coluna de 10 TR; 15 a 30 TR a de 15/20 TR. Condensadora abaixo da evaporadora: líquido 5/8" em todas as faixas. O app avisa se o desnível passa do máximo do manual.</li>
+      <li><b>Parede:</b> tabela do manual por têmpera (mole ou meio-dura/dura): 1/2" 0,70 · 5/8" 0,79 · 1 1/8" 1,14/1,00 · 1 3/8" 1,27/1,14 · 1 5/8" 1,59/1,27 · 1 7/8" 1,77/1,40 mm. Peso = π × (D − e) × e × 8,94 kg/dm³.</li>
+      <li><b>Refrigerante:</b> CF = (CI − CC) + CA, com CA = (CL − 7) × (kg/m do líquido + kg/m da sucção). 25 e 30 TR usam os dados do 38EXD (o manual não traz o 38EX25/30 nessa tabela).</li>
+      <li><b>Óleo:</b> acima de 30 m de linha, por circuito: 38EX10 22,5 · 38EX15 25 · 38EV10 45 · 38EV15 50 ml/m (PVE); 38EX20 e 38EXD 6 ml/m (POE).</li>
+      <li><b>Elétrica:</b> corrente máxima de cada condensadora (compressor + ventilador) e corrente do motor da evaporadora pelos catálogos; onde falta 440 V, estima-se pela de 380 V × 380/440 (marcado como estimado). Motor: cabo para 1,25 × In. Cabos, terra e disjuntor pelo mesmo cálculo da aba <b>Dimensionar cabos</b> (planilha NBR 5410).</li>
+      <li><b>Self:</b> 40BZ — linhas de líquido e descarga por circuito (5 ou 7,5 TR), até 15 m e de 15 a 30 m, ascendente ou não, e carga das linhas + condensador 9CK; 40BR — V.A.C = C.T.R × 0,182 ÷ 1000 e tubo de água por velocidade ≤ 1,8 m/s; corrente máxima do catálogo (380 V = 220 V ÷ 1,73; 440 V = ÷ 2).</li>
       <li><b>Dreno:</b> PVC 32 mm até 20 TR e 40 mm acima, com sifão e caimento mínimo de 1%.</li>
     </ul>
   </details>
@@ -145,6 +154,22 @@ smain = smain.replace('<section id="calcSec"', MATHTML + '\n<section id="calcSec
 
 tools = between(S, '<div class="tools">', '</div>')
 tools = re.sub(r'\s*<button class="btn" id="btnTheme"[^>]*>.*?</button>', '', tools)
+CABHTML = '''<section id="v-cabos" hidden>
+<div class="card"><div class="calc-h"><h2 style="margin:0;font-size:21px">Padrões do projeto</h2></div><p class="lead">Valores usados em circuitos novos e na lista de material da seleção. Lógica da planilha “Dimensionamento de cabos padrão” (NBR 5410): capacidade de condução corrigida pela temperatura (FCT) e pelo agrupamento (FCA), queda de tensão e seção mínima — vale a maior. O app também confere a proteção: corrente ≤ disjuntor ≤ Iz.</p><div class="fields" id="cabPad"></div></div>
+<div class="seltools" style="margin-top:16px"><button type="button" class="btn primary" id="cabAdd">+ Circuito</button><button type="button" class="btn" id="cabImport">Importar circuitos da seleção</button><button type="button" class="btn" id="cabSample">Exemplo da planilha</button><button type="button" class="btn" id="cabClear">Limpar</button></div>
+<div id="cabList"></div>
+<div class="card" style="margin-top:16px"><div class="calc-h"><h2 style="margin:0;font-size:21px">Resumo dos circuitos</h2></div><div class="tw"><table id="cabSum"></table></div><div class="zone" id="cabTot" style="margin-top:10px"></div><div style="margin-top:12px"><button type="button" class="btn" id="cabCopy">Copiar tabela p/ Excel</button></div>
+<details><summary>Como o cálculo é feito</summary><ul style="margin:8px 0 0;padding-left:18px;font-size:13.5px;color:var(--muted)">
+<li><b>Corrente:</b> trifásico I = kVA ÷ (V × √3) × 1000; 2 condutores I = kVA ÷ V × 1000; CC I = kW × 1000 ÷ V. Ou informe a corrente direto.</li>
+<li><b>FCT:</b> tabela de temperatura por isolação (XLPE usa a de EPR), coluna de solo no método D; temperatura intermediária usa a linha acima (a favor da segurança).</li>
+<li><b>FCA:</b> nº de circuitos = condutores agrupados ÷ condutores carregados (arredondado), na forma de agrupamento escolhida.</li>
+<li><b>Seção:</b> a maior entre capacidade (I ÷ (FCT × FCA) por condutor), queda de tensão (Z = I × L × √3 ÷ (56 × T × V × ΔV%) no trifásico; 2 × I × L ÷ (…) com 2 condutores ou em CC; alumínio usa 34) e a mínima de 2,5 mm² (16 mm² em alumínio), como na planilha.</li>
+<li><b>Proteção:</b> disjuntor = o informado ou o menor padrão ≥ corrente; se passar da Iz corrigida, a seção sobe até ficar protegida.</li>
+<li><b>Neutro</b> igual à fase (como na planilha); <b>terra</b> pela tabela de seção mínima do condutor de proteção.</li>
+<li>Na aba CC da planilha a seção final não considerava a capacidade de condução; aqui ela entra também.</li>
+</ul></details></div>
+</section>
+'''
 SEL = '<section id="v-sel">\n<div class="seltools">' + tools.strip() + '</div>\n' + smain + '\n</section>\n'
 
 dbody = D[D.index('<body>') + 6: D.index('<script>')]
@@ -157,13 +182,14 @@ IC = {
  'dim':'<path d="M3 21 21 3M7 21l-4-4M21 7l-4-4M10 10l4 4"/>',
  'tools':'<path d="M14 7a4 4 0 0 0-5 5l-6 6 3 3 6-6a4 4 0 0 0 5-5l-3 3-3-3z"/>',
  'rel':'<path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
- 'ref':'<path d="M4 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H4zM20 4h-6"/><path d="M20 4v15h-6"/>'}
-TT = {'sel':'Seleção da máquina','ler':'Ler projeto','projeto':'Projeto (trechos)','quant':'Quantitativos','dim':'Dimensionar duto','tools':'Ferramentas','rel':'Relatório','ref':'Referência'}
+ 'ref':'<path d="M4 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H4zM20 4h-6"/><path d="M20 4v15h-6"/>',
+ 'cabos':'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'}
+TT = {'sel':'Seleção da máquina','ler':'Ler projeto','projeto':'Projeto (trechos)','quant':'Quantitativos','dim':'Dimensionar duto','tools':'Ferramentas','rel':'Relatório','ref':'Referência','cabos':'Dimensionar cabos'}
 nav_m = re.search(r'<nav class="tabs" id="tabs">.*?</nav>', dbody, flags=re.S)
 dbody = dbody[:nav_m.start()] + dbody[nav_m.end():]
 def nb(k): return f'<button data-t="{k}" data-title="{TT[k]}"><svg viewBox="0 0 24 24" aria-hidden="true">{IC[k]}</svg><span>{TT[k]}</span></button>'
 NAV = ('<nav class="tabs" id="tabs" aria-label="Menu">\n<div class="grp">Splitão</div>' + nb('sel') +
-       '<div class="grp">Dutos</div>' + ''.join(nb(k) for k in ['ler','projeto','quant','dim','tools','rel','ref']) + '</nav>')
+       '<div class="grp">Dutos</div>' + ''.join(nb(k) for k in ['ler','projeto','quant','dim','tools','rel','ref']) + '<div class="grp">Elétrica</div>' + nb('cabos') + '</nav>')
 SIDEBAR = ('<aside class="side" id="side">\n<div class="sbrand"><div class="co">Clemar Engenharia</div><b>Splitão e dutos</b></div>\n' + NAV +
            '\n<div class="sfoot"><button id="btnTheme" type="button" aria-label="Alternar tema claro/escuro">◐ Tema claro/escuro</button></div>\n</aside>\n<div class="scrim" id="scrim"></div>\n')
 TOP = '<header class="top"><button id="menuBtn" type="button" aria-label="Abrir menu" aria-controls="side">☰</button><div><div class="crumb" id="pageCrumb">Splitão</div><h1 id="pageTitle">Seleção da máquina</h1></div></header>\n'
@@ -172,7 +198,7 @@ wi = dbody.index('<div class="wrap">'); we = dbody.index('</footer>') + len('</f
 we = dbody.index('</div>', we) + len('</div>')
 inner = dbody[wi:we].replace('<div class="wrap">', '<div class="wrap">\n' + TOP, 1)
 dbody = dbody[:wi] + '<div class="shell">\n' + SIDEBAR + '<div class="main">\n' + inner + '\n</div>\n</div>\n' + dbody[we:]
-dbody = dbody.replace('<!-- LER PROJETO -->', SEL + '\n<!-- LER PROJETO -->', 1)
+dbody = dbody.replace('<!-- LER PROJETO -->', SEL + CABHTML + '\n<!-- LER PROJETO -->', 1)
 dbody = dbody.replace('<footer>', '<footer>Seleção de splitão: método da planilha “Interpolação – Correção de Calor”, tabelas do catálogo Carrier Ecosplit. Dutos: ', 1)
 HEADER = ''
 
@@ -184,15 +210,16 @@ assert "$('impDrop')" in sjs
 sjs = sjs.replace('  renderCalc(sel,inp);\n}', '  renderCalc(sel,inp);\n  renderMat(sel,inp);\n}', 1)
 assert 'renderMat(sel,inp)' in sjs
 sjs = sjs.replace("$('resultsSec').classList.add('hide');", "$('resultsSec').classList.add('hide');if($('matSec'))$('matSec').classList.add('hide');", 1)
-sjs = sjs.replace('/* ======== Eventos ======== */', MAT + '\n/* ======== Eventos ======== */\nmatInit();', 1)
+sjs = sjs.replace('/* ======== Eventos ======== */', SELFJS + MAT + '\n/* ======== Eventos ======== */\nselfInit();matInit();', 1)
 sjs = sjs.replace("localStorage.getItem('selecaoSplitao.theme')", "localStorage.getItem('selecaoSplitao.theme')", 1)
 sjs = '(()=>{' + sjs.strip()[1:-1] + '})();'   # bloco { } -> IIFE
 
 djs = between(D, '<script>', '</script>')
-djs = djs.replace("const TABS=['ler',", "const TABS=['sel','ler',", 1)
+djs = djs.replace("const TABS=['ler','projeto','quant','dim','tools','rel','ref'];", "const TABS=['sel','ler','projeto','quant','dim','tools','rel','ref','cabos'];", 1)
+assert "'cabos']" in djs
 djs = djs.replace("if(!TABS.includes(t))t='ler';", "if(!TABS.includes(t))t='sel';", 1)
 djs = djs.replace("#ff2e7e", "#1f5fbf").replace("'#c2255c'", "'#5c677d'")
-djs = djs.replace('document.querySelectorAll(\'input[type=number]\')', 'document.querySelectorAll(\'input[type=number]:not(#v-sel input)\')')
+djs = djs.replace('document.querySelectorAll(\'input[type=number]\')', 'document.querySelectorAll(\'input[type=number]:not(#v-sel input):not(#v-cabos input)\')')
 BRIDGE = '''
 window.CLEMAR=Object.assign(window.CLEMAR||{},{
   go:t=>go(t),
@@ -210,7 +237,7 @@ head = '''<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Clemar – Splitão e dutos</title>
-<meta name="claude:search" content="Clemar splitão dutos seleção ecosplit 40MX 40DX 40RT 38EX 38EV interpolação capacidade HAP E20 material instalação tubulação cobre cabo disjuntor dreno perda de carga dutos ASHRAE quantitativos">
+<meta name="claude:search" content="Clemar splitão dutos seleção ecosplit 40MX 40DX 40RT 38EX 38EV interpolação capacidade HAP E20 material instalação tubulação cobre cabo disjuntor self contained 40BZ 40BX 40BR wall mounted 50BW dimensionamento de cabos NBR 5410 dreno perda de carga dutos ASHRAE quantitativos">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -219,12 +246,12 @@ head = '''<!DOCTYPE html>
    LAYOUT: faixa azul-marinho com a marca; abas Seleção da máquina → Dutos (ler, projeto, quantitativos, dimensionar, ferramentas, relatório, referência) */
 '''
 NAVJS = '''(()=>{const $=i=>document.getElementById(i),tabs=$('tabs');
-const upd=()=>{const on=tabs.querySelector('button.on');if(!on)return;$('pageTitle').textContent=on.dataset.title;$('pageCrumb').textContent=on.dataset.t==='sel'?'Splitão':'Dutos';document.title=on.dataset.title+' – Clemar';};
+const upd=()=>{const on=tabs.querySelector('button.on');if(!on)return;$('pageTitle').textContent=on.dataset.title;$('pageCrumb').textContent=on.dataset.t==='sel'?'Splitão':on.dataset.t==='cabos'?'Elétrica':'Dutos';document.title=on.dataset.title+' – Clemar';};
 new MutationObserver(upd).observe(tabs,{subtree:true,attributes:true,attributeFilter:['class']});upd();
 const close=()=>{document.body.classList.remove('nav-open');$('menuBtn').setAttribute('aria-expanded','false')};
 $('menuBtn').addEventListener('click',()=>{const o=document.body.classList.toggle('nav-open');$('menuBtn').setAttribute('aria-expanded',String(o))});
 $('scrim').addEventListener('click',close);addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 tabs.addEventListener('click',e=>{if(e.target.closest('button')){close();scrollTo({top:0})}});})();'''
-html = head + CSS + '\n</style>\n</head>\n<body>\n' + HEADER + dbody + '<script>\n' + sjs + '\n</script>\n<script>\n' + djs + '\n</script>\n<script>\n' + NAVJS + '\n</script>\n</body>\n</html>\n'
+html = head + CSS + '\n</style>\n</head>\n<body>\n' + HEADER + dbody + '<script>\n' + CABJS + '\n</script>\n<script>\n' + sjs + '\n</script>\n<script>\n' + djs + '\n</script>\n<script>\n' + NAVJS + '\n</script>\n</body>\n</html>\n'
 open(OUT, 'w', encoding='utf-8').write(html)
 print(len(html))
