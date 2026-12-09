@@ -380,6 +380,16 @@ drep("  syncGlobals();render();go('projeto');toast(`${secs.length} trechos ${rep
 drep("save();go('mat');toast('Itens lidos enviados para Material e quantitativos');",
      "save();const ms=window.CLEMAR&&CLEMAR.projToSel?CLEMAR.projToSel(r.equipamentos,true):'';go('mat');toast('Itens lidos enviados para Material e quantitativos'+(ms?' · '+ms:''));")
 
+
+# ---- JSON do Claude tolerante (aspas de polegada, resposta cortada) + nova tentativa ----
+FIXJS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixjson.js'), encoding='utf-8').read()
+drep("const parseJSON=t=>{let s=String(t||'').replace(/```json|```/g,'');const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a<0||b<a)throw new Error('O Claude não devolveu um JSON');return JSON.parse(s.slice(a,b+1))};",
+     FIXJS + "\nlet JSONFIX=false;\nconst parseJSON=t=>{JSONFIX=false;let s=String(t||'').replace(/```json|```/g,'');const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a<0)throw new Error('O Claude não devolveu um JSON');try{if(b>a)return JSON.parse(s.slice(a,b+1))}catch(e){}JSONFIX=true;return fixJSON(s.slice(a))};")
+drep("    const r=await SAMPLE(LASTMSGS.length===1?LASTMSGS[0].content:LASTMSGS,opts);\n    LASTMSGS.push({role:'assistant',content:r.text});",
+     "    let r=await SAMPLE(LASTMSGS.length===1?LASTMSGS[0].content:LASTMSGS,opts);\n    LASTMSGS.push({role:'assistant',content:r.text});\n    try{parseJSON(r.text)}catch(e){prog('A resposta veio com o JSON quebrado; pedindo ao Claude para corrigir…');LASTMSGS.push({role:'user',content:'O JSON que você devolveu está inválido ('+e.message+'). Devolva o JSON completo e válido, no mesmo formato, sem texto fora do JSON. Escape aspas dentro de textos (ex.: \"1 5/8\\\\\"\") e seja conciso nas observações.'});r=await SAMPLE(LASTMSGS,opts);LASTMSGS.push({role:'assistant',content:r.text});}")
+drep("if(r.truncated)IMP.pendencias.unshift('A resposta do Claude veio cortada; alguns trechos podem faltar.');",
+     "if(r.truncated||JSONFIX)IMP.pendencias.unshift(r.truncated?'A resposta do Claude veio cortada; os últimos itens podem faltar. Se o projeto for grande, leia por partes (pavimento a pavimento) e use “Adicionar ao projeto”.':'A resposta do Claude veio com o JSON malformado e foi consertada automaticamente: confira os últimos itens de cada tabela.');")
+
 djs = '(()=>{' + djs.strip()[1:-1] + '})();'
 
 head = '''<!DOCTYPE html>

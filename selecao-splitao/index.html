@@ -2970,7 +2970,30 @@ Responda SOMENTE com um JSON válido, sem texto antes ou depois, neste formato:
 Conteúdo extraído dos arquivos (textos de PDF vêm com a posição x,y em pontos na página; as imagens das páginas vão anexas na mesma ordem):
 ${parts}`;
 }
-const parseJSON=t=>{let s=String(t||'').replace(/```json|```/g,'');const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a<0||b<a)throw new Error('O Claude não devolveu um JSON');return JSON.parse(s.slice(a,b+1))};
+function fixJSON(src){ // conserta aspas de polegada sem escape, quebras de linha, vírgulas sobrando e resposta cortada
+  const s=src;let o='',inS=false,st=[],cuts=[];
+  for(let i=0;i<s.length;i++){const c=s[i];
+    if(inS){
+      if(c==='\\'){o+=c+(s[i+1]||'');i++;continue}
+      if(c==='"'){let j=i+1;while(j<s.length&&/\s/.test(s[j]))j++;const n=s[j];
+        if(n===undefined||n===','||n==='}'||n===']'||n===':'){inS=false;o+=c}else o+='\\"';continue}
+      if(c==='\n'){o+='\\n';continue}if(c==='\r'||c==='\t'){o+=' ';continue}
+      o+=c;continue}
+    if(c==='"'){inS=true;o+=c;continue}
+    if(c==='{'||c==='['){st.push(c==='{'?'}':']');o+=c;continue}
+    if(c==='}'||c===']'){o=o.replace(/,\s*$/,'');st.pop();o+=c;continue}
+    if(c===','){cuts.push([o.length,st.slice()]);}
+    o+=c;}
+  try{return JSON.parse(o)}catch(e){}
+  if(inS)o+='"';
+  const close=a=>a.slice().reverse().join('');
+  try{return JSON.parse(o.replace(/,\s*$/,'')+close(st))}catch(e){}
+  for(let k=cuts.length-1;k>=0&&k>=cuts.length-60;k--){try{return JSON.parse(o.slice(0,cuts[k][0])+close(cuts[k][1]))}catch(e){}}
+  throw new Error('JSON inválido');
+}
+
+let JSONFIX=false;
+const parseJSON=t=>{JSONFIX=false;let s=String(t||'').replace(/```json|```/g,'');const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a<0)throw new Error('O Claude não devolveu um JSON');try{if(b>a)return JSON.parse(s.slice(a,b+1))}catch(e){}JSONFIX=true;return fixJSON(s.slice(a))};
 const nn=v=>v===null||v===undefined||v===''?null:(num(v)||null);
 function normRes(r){r=r||{};r.trechos=(Array.isArray(r.trechos)?r.trechos:[]).map((t,i)=>{t=t||{};const d=nn(t.diametro_mm),w=nn(t.largura_mm);
   return{nome:String(t.nome||String.fromCharCode(65+i%26)),vazao_m3h:nn(t.vazao_m3h),formato:['rect','round','oval'].includes(t.formato)?t.formato:(d&&!w?'round':'rect'),largura_mm:w,altura_mm:nn(t.altura_mm),diametro_mm:d,comprimento_m:nn(t.comprimento_m),flexivel:!!t.flexivel,isolado:!!t.isolado,caminho_critico:t.caminho_critico!==false,origem:t.origem==='estimado'?'estimado':(t.origem==='dimensionado'?'dimensionado':'lido'),conexoes:Array.isArray(t.conexoes)?t.conexoes.filter(Boolean):[],terminais:Array.isArray(t.terminais)?t.terminais.filter(Boolean):[],obs:t.obs?String(t.obs):''}});
@@ -3001,11 +3024,12 @@ async function runRead(fix){
     prog('O Claude está lendo o projeto… isso pode levar um ou dois minutos.');
     const opts={modelTier:'complex',onText:({text})=>prog(`O Claude está lendo o projeto… ${text&&text!=='Thinking...'?fmt(text.length,0)+' caracteres recebidos':'analisando as pranchas'}`)};
     if(LASTIMGS.length&&SIMG)opts.images=LASTIMGS;
-    const r=await SAMPLE(LASTMSGS.length===1?LASTMSGS[0].content:LASTMSGS,opts);
+    let r=await SAMPLE(LASTMSGS.length===1?LASTMSGS[0].content:LASTMSGS,opts);
     LASTMSGS.push({role:'assistant',content:r.text});
+    try{parseJSON(r.text)}catch(e){prog('A resposta veio com o JSON quebrado; pedindo ao Claude para corrigir…');LASTMSGS.push({role:'user',content:'O JSON que você devolveu está inválido ('+e.message+'). Devolva o JSON completo e válido, no mesmo formato, sem texto fora do JSON. Escape aspas dentro de textos (ex.: "1 5/8\\"") e seja conciso nas observações.'});r=await SAMPLE(LASTMSGS,opts);LASTMSGS.push({role:'assistant',content:r.text});}
     const ex=LASTMSGS.extras||[];
     IMP=normRes(parseJSON(r.text));if(LASTIFC)mergeImp(IMP,normRes(JSON.parse(JSON.stringify(LASTIFC))));IMP.arquivos=FILES.map(f=>f.name);IMP.pendencias=[...ex,...IMP.pendencias];
-    if(r.truncated)IMP.pendencias.unshift('A resposta do Claude veio cortada; alguns trechos podem faltar.');
+    if(r.truncated||JSONFIX)IMP.pendencias.unshift(r.truncated?'A resposta do Claude veio cortada; os últimos itens podem faltar. Se o projeto for grande, leia por partes (pavimento a pavimento) e use “Adicionar ao projeto”.':'A resposta do Claude veio com o JSON malformado e foi consertada automaticamente: confira os últimos itens de cada tabela.');
     prog('');renderReview();$('#rv').scrollIntoView({behavior:'smooth',block:'start'});
   }catch(e){
     const m=e&&e.code==='not_granted'?'Permissão para usar o Claude não concedida.':e&&e.code==='rate_limited'?'Limite de uso atingido. Tente de novo em alguns minutos.':(e&&e.message)||'Falha na leitura';
