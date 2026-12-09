@@ -346,6 +346,14 @@ bod('PDF, imagem (PNG/JPG), DXF, planilha (.xlsx/.csv) ou projeto salvo (.json).
 bod('<li><b>DWG</b> não abre no navegador: exporte a prancha como PDF ou DXF.</li>', '<li><b>IFC (BIM)</b> é lido direto no navegador, <b>sem o Claude</b>: dutos (medida, vazão, comprimento), tubos de cobre e dreno, cabos, eletrodutos/eletrocalhas, equipamentos, terminais, conexões e acessórios. O resultado depende do que o modelo exportou (disciplinas MEP e propriedades). O IFC não indica o caminho crítico: desmarque na tabela os trechos que não fazem parte dele.</li>\n        <li><b>DWG</b> não abre no navegador: exporte a prancha como PDF, DXF ou, do Revit, como IFC.</li>')
 bod('só planilha (.xlsx/.csv) e projeto (.json) são importados.', 'só IFC, planilha (.xlsx/.csv) e projeto (.json) são importados.')
 
+
+# ---- próximos passos: depois de dimensionar dutos e cabos -> Material e quantitativos ----
+def nxt(t, txt): return f'<div class="card nextc" style="margin-top:18px"><h2 style="margin:0 0 4px">Próximo passo</h2><p class="hint" style="margin:0 0 10px">{txt}</p><div class="toolbar"><button type="button" class="pri" data-go="mat">Material e quantitativos →</button>{t}</div></div>\n'
+bod('<p class="hint">Tudo é salvo automaticamente neste navegador.</p>\n</section>', '<p class="hint">Tudo é salvo automaticamente neste navegador.</p>\n' + nxt('<button type="button" data-go="cabos">Dimensionar cabos →</button><button type="button" data-go="rel">Relatório completo →</button>', 'Com os trechos calculados, os quantitativos de dutos (chapa, isolamento, conexões, terminais) já estão em Material e quantitativos.') + '</section>')
+bod('</ul></details></div>\n</section>', '</ul></details></div>\n' + nxt('<button type="button" data-go="rel">Relatório completo →</button>', 'Os cabos e disjuntores dimensionados entram automaticamente em Material e quantitativos (parte Elétrica).') + '</section>')
+_vd=dbody.index('<section id="v-dim" hidden>');_ve=dbody.index('</section>',_vd)
+dbody=dbody[:_ve]+nxt('<button type="button" data-go="projeto">Projeto (trechos) →</button><button type="button" data-go="cabos">Dimensionar cabos →</button>','Depois de definir as medidas, lance os trechos no Projeto para calcular a perda de carga; os quantitativos vão para Material e quantitativos.')+dbody[_ve:]
+
 djs = '(()=>{' + djs.strip()[1:-1] + '})();'
 
 head = '''<!DOCTYPE html>
