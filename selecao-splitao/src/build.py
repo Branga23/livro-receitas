@@ -42,7 +42,7 @@ def prefix_css(css, pre):
     return '\n'.join(out)
 
 scss = strip_comments(between(S, '<style>', '</style>'))
-scss = prefix_css(scss, ':is(#v-sel,#v-cabos)')
+scss = prefix_css(scss, ':is(#v-sel,#v-cabos,#v-mat)')
 
 dcss = between(D, '<style>', '</style>')
 dcss = re.sub(r'/\*.*?\*/', '', dcss, count=1, flags=re.S)
@@ -109,8 +109,8 @@ EXTRA = '''
 #v-sel .seltools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
 #v-sel .btn.primary{color:#fff}
 '''
-EXTRA = EXTRA.replace('#v-sel', ':is(#v-sel,#v-cabos)')
-EXTRA += '#v-cabos .cab .fields{grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))!important}#v-cabos .cab{margin-top:14px}#v-cabos tr.bad td{background:var(--warnbg)}#v-sel .hide,#v-cabos .hide{display:none!important}'
+EXTRA = EXTRA.replace('#v-sel', ':is(#v-sel,#v-cabos,#v-mat)')
+EXTRA += '#v-cabos .cab .fields{grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))!important}#v-cabos .cab{margin-top:14px}#v-cabos tr.bad td{background:var(--warnbg)}#matEmpty{display:none}#matSec.hide+#matEmpty{display:block}#matSec{margin-top:0!important}#v-mat .report{margin-top:8px}#v-sel .nextc .seltools{margin:10px 0 0}#v-sel .hide,#v-cabos .hide,#v-mat .hide{display:none!important}'
 CSS = dcss + EXTRA + '\n/* ---- seleção de splitão (escopo #v-sel) ---- */\n' + scss
 
 # ---------------- HTML ----------------
@@ -136,7 +136,7 @@ MATHTML = '''
   </div>
   <div class="zone" id="matSum"></div>
   <div class="tw" style="margin-top:12px"><table id="matTab"></table></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="matCopy">Copiar tabela p/ Excel</button><button type="button" class="btn" id="matCabos">Abrir Dimensionar cabos →</button><button type="button" class="btn primary" id="matDuct">Dimensionar os dutos com a vazão desta máquina →</button></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="matCopy">Copiar tabela p/ Excel</button><button type="button" class="btn" id="matCabos">Dimensionar cabos →</button><button type="button" class="btn primary" id="matDuct">Dimensionar os dutos com a vazão desta máquina →</button></div>
   <details><summary>De onde vêm os números</summary>
     <ul style="margin:8px 0 0;padding-left:18px;font-size:13.5px;color:var(--muted)">
       <li><b>Diâmetros (splitão):</b> tabela do manual 38EX/38EV (catálogo 40DX) e 38EXD, pelo comprimento equivalente CME = CML + nº de conexões × 0,3 m, em 5 faixas (até 84 m). 10 TR usa a coluna de 10 TR; 15 a 30 TR a de 15/20 TR. Condensadora abaixo da evaporadora: líquido 5/8" em todas as faixas. O app avisa se o desnível passa do máximo do manual.</li>
@@ -150,7 +150,11 @@ MATHTML = '''
   </details>
 </section>
 '''
-smain = smain.replace('<section id="calcSec"', MATHTML + '\n<section id="calcSec"', 1)
+NEXT = '<section class="card nextc" id="nextCard" style="margin-top:20px"><div class="calc-h"><h2 style="margin:0;font-size:21px">Próximos passos com esta máquina</h2></div><p class="lead" style="margin:0">A máquina usada é a do 3D e do cálculo (troque em “ver 3D e cálculo”).</p><div class="seltools"><button type="button" class="btn primary" data-go="mat">Material e quantitativos →</button><button type="button" class="btn" id="nextCabos">Dimensionar cabos →</button><button type="button" class="btn" data-go="rel">Relatório completo →</button></div></section>'
+smain = smain.replace('<section id="calcSec"', NEXT + '\n<section id="calcSec"', 1)
+MATSEC = ('<section id="v-mat" hidden>\n' + MATHTML.replace('style="margin-top:20px"','',1) +
+  '<div class="card" id="matEmpty"><h2 style="margin:0 0 6px;font-size:21px">Material para a instalação</h2><p class="lead" style="margin:0">Nenhuma máquina selecionada ainda. Preencha a carga e as condições na aba <b>Seleção da máquina</b> — a lista de material aparece aqui.</p><div class="seltools" style="margin-top:10px"><button type="button" class="btn primary" data-go="sel">Ir para a seleção →</button></div></div>\n'
+  '<section class="card" style="margin-top:20px"><div class="calc-h"><h2 style="margin:0;font-size:21px">Quantitativos de dutos</h2></div><p class="lead">Da rede montada nas abas <b>Projeto (trechos)</b> e <b>Quantitativos</b>.</p><div id="matDuctQ"></div></section>\n</section>\n')
 
 tools = between(S, '<div class="tools">', '</div>')
 tools = re.sub(r'\s*<button class="btn" id="btnTheme"[^>]*>.*?</button>', '', tools)
@@ -183,13 +187,15 @@ IC = {
  'tools':'<path d="M14 7a4 4 0 0 0-5 5l-6 6 3 3 6-6a4 4 0 0 0 5-5l-3 3-3-3z"/>',
  'rel':'<path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
  'ref':'<path d="M4 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H4zM20 4h-6"/><path d="M20 4v15h-6"/>',
- 'cabos':'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'}
-TT = {'sel':'Seleção da máquina','ler':'Ler projeto','projeto':'Projeto (trechos)','quant':'Quantitativos','dim':'Dimensionar duto','tools':'Ferramentas','rel':'Relatório','ref':'Referência','cabos':'Dimensionar cabos'}
+ 'cabos':'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+ 'mat':'<path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10"/>'}
+TT = {'sel':'Seleção da máquina','ler':'Ler projeto','projeto':'Projeto (trechos)','quant':'Quantitativos','dim':'Dimensionar duto','tools':'Ferramentas','rel':'Relatório','ref':'Referência','cabos':'Dimensionar cabos','mat':'Material e quantitativos'}
 nav_m = re.search(r'<nav class="tabs" id="tabs">.*?</nav>', dbody, flags=re.S)
 dbody = dbody[:nav_m.start()] + dbody[nav_m.end():]
-def nb(k): return f'<button data-t="{k}" data-title="{TT[k]}"><svg viewBox="0 0 24 24" aria-hidden="true">{IC[k]}</svg><span>{TT[k]}</span></button>'
-NAV = ('<nav class="tabs" id="tabs" aria-label="Menu">\n<div class="grp">Ar-condicionado</div>' + nb('sel') +
-       '<div class="grp">Dutos</div>' + ''.join(nb(k) for k in ['ler','projeto','quant','dim','tools','rel','ref']) + '<div class="grp">Elétrica</div>' + nb('cabos') + '</nav>')
+def nb(k, g=''): return f'<button data-t="{k}" data-g="{g}" data-title="{TT[k]}"><svg viewBox="0 0 24 24" aria-hidden="true">{IC[k]}</svg><span>{TT[k]}</span></button>'
+NAV = ('<nav class="tabs" id="tabs" aria-label="Menu">\n<div class="grp">Ar-condicionado</div>' + nb('sel','Ar-condicionado') +
+       '<div class="grp">Dutos</div>' + ''.join(nb(k,'Dutos') for k in ['ler','projeto','quant','dim','tools','ref']) + '<div class="grp">Elétrica</div>' + nb('cabos','Elétrica') +
+       '<div class="grp">Obra</div>' + nb('mat','Obra') + nb('rel','Obra') + '</nav>')
 SIDEBAR = ('<aside class="side" id="side">\n<div class="sbrand"><div class="co">Clemar Engenharia</div><b>Splitão e dutos</b></div>\n' + NAV +
            '\n<div class="sfoot"><button id="btnTheme" type="button" aria-label="Alternar tema claro/escuro">◐ Tema claro/escuro</button></div>\n</aside>\n<div class="scrim" id="scrim"></div>\n')
 TOP = '<header class="top"><button id="menuBtn" type="button" aria-label="Abrir menu" aria-controls="side">☰</button><div><div class="crumb" id="pageCrumb">Ar-condicionado</div><h1 id="pageTitle">Seleção da máquina</h1></div></header>\n'
@@ -198,7 +204,7 @@ wi = dbody.index('<div class="wrap">'); we = dbody.index('</footer>') + len('</f
 we = dbody.index('</div>', we) + len('</div>')
 inner = dbody[wi:we].replace('<div class="wrap">', '<div class="wrap">\n' + TOP, 1)
 dbody = dbody[:wi] + '<div class="shell">\n' + SIDEBAR + '<div class="main">\n' + inner + '\n</div>\n</div>\n' + dbody[we:]
-dbody = dbody.replace('<!-- LER PROJETO -->', SEL + CABHTML + '\n<!-- LER PROJETO -->', 1)
+dbody = dbody.replace('<!-- LER PROJETO -->', SEL + CABHTML + MATSEC + '\n<!-- LER PROJETO -->', 1)
 dbody = dbody.replace('<footer>', '<footer>Seleção de splitão: método da planilha “Interpolação – Correção de Calor”, tabelas do catálogo Carrier Ecosplit. Dutos: ', 1)
 HEADER = ''
 
@@ -215,11 +221,11 @@ sjs = sjs.replace("localStorage.getItem('selecaoSplitao.theme')", "localStorage.
 sjs = '(()=>{' + sjs.strip()[1:-1] + '})();'   # bloco { } -> IIFE
 
 djs = between(D, '<script>', '</script>')
-djs = djs.replace("const TABS=['ler','projeto','quant','dim','tools','rel','ref'];", "const TABS=['sel','ler','projeto','quant','dim','tools','rel','ref','cabos'];", 1)
-assert "'cabos']" in djs
+djs = djs.replace("const TABS=['ler','projeto','quant','dim','tools','rel','ref'];", "const TABS=['sel','ler','projeto','quant','dim','tools','rel','ref','cabos','mat'];", 1)
+assert "'cabos','mat']" in djs
 djs = djs.replace("if(!TABS.includes(t))t='ler';", "if(!TABS.includes(t))t='sel';", 1)
 djs = djs.replace("#ff2e7e", "#1f5fbf").replace("'#c2255c'", "'#5c677d'")
-djs = djs.replace('document.querySelectorAll(\'input[type=number]\')', 'document.querySelectorAll(\'input[type=number]:not(#v-sel input):not(#v-cabos input)\')')
+djs = djs.replace('document.querySelectorAll(\'input[type=number]\')', 'document.querySelectorAll(\'input[type=number]:not(#v-sel input):not(#v-cabos input):not(#v-mat input)\')')
 BRIDGE = '''
 window.CLEMAR=Object.assign(window.CLEMAR||{},{
   go:t=>go(t),
@@ -229,6 +235,42 @@ window.CLEMAR=Object.assign(window.CLEMAR||{},{
 '''
 djs = djs.replace('syncGlobals();render();showTab(location.hash.slice(1));capInit();', BRIDGE + 'syncGlobals();render();showTab(location.hash.slice(1));capInit();', 1)
 assert 'CLEMAR' in djs
+# ---- relatório geral (aba própria, fora de Dutos) ----
+def drep(a, b):
+    global djs
+    assert djs.count(a) == 1, a
+    djs = djs.replace(a, b)
+drep('function reportBody(){', 'function reportDuct(){')
+drep("if(t==='rel')report();", "if(t==='rel')report();if(t==='mat')matDuctQ();")
+drep("+'_perda_de_carga.'+ext", "+'_relatorio.'+ext")
+drep("<title>${esc(P.name)} – Perda de carga</title>", "<title>${esc(P.name)} – Relatório</title>")
+drep(".report td:nth-child(2),.report th:nth-child(2){text-align:left}`;",
+     ".report td:nth-child(2),.report th:nth-child(2){text-align:left}.report h2.part{font-size:18px;background:#0b2545;color:#fff;padding:7px 12px;border:0;border-radius:6px;margin:30px 0 10px}.report h3{font-size:14px;margin:16px 0 6px;color:#0b2545}.report .sub{color:#4a6773;font-size:12px}.report ul{margin:6px 0;padding-left:18px}`;")
+GEN = r'''
+function splitDuct(){const h=reportDuct(),k='<h2>Quantitativos</h2>',i=h.indexOf(k);if(i<0)return{main:h,q:''};const j=h.indexOf('</table></div>',i)+14;return{main:h.slice(0,i)+h.slice(j),q:h.slice(i+k.length,j)};}
+function reportBody(){
+  const rp=P.rep||{},d=new Date().toLocaleDateString('pt-BR'),C=window.CLEMAR||{};
+  const D=splitDuct(),S=C.reportSel?C.reportSel():{sel:'',mat:'',cab:'',who:''};
+  const hasDuct=P.secs&&P.secs.length;
+  return `<h1>Relatório do projeto</h1>
+  <div class="meta">${rp.obra?`<span>Cliente/obra: <b>${esc(rp.obra)}</b></span>`:''}${rp.sis?`<span>Sistema: <b>${esc(rp.sis)}</b></span>`:''}${rp.resp?`<span>Responsável: <b>${esc(rp.resp)}</b></span>`:''}<span>Data: <b>${d}</b></span>${S.who?`<span>Máquina: <b>${esc(S.who)}</b></span>`:''}<span>Rede de dutos: <b>${esc(P.name||'—')}</b></span></div>
+  <h2 class="part">1. Seleção da máquina</h2>${S.sel}
+  <h2 class="part">2. Dutos – perda de carga</h2>${hasDuct?D.main.replace(/^\s*<h1>[^<]*<\/h1>/,''):'<p class="note">Nenhuma rede de dutos montada (abas Ler projeto / Projeto).</p>'}
+  <h2 class="part">3. Dimensionamento de cabos</h2>${S.cab}
+  <h2 class="part">4. Quantitativos</h2><h3>Material para a instalação da máquina</h3>${S.mat}<h3>Dutos</h3>${hasDuct&&D.q?D.q:'<p class="note">Sem rede de dutos.</p>'}`;
+}
+function matDuctQ(){const el=document.getElementById('matDuctQ');if(!el)return;const D=splitDuct();el.innerHTML=P.secs&&P.secs.length&&D.q?`<div class="report" style="padding:16px;margin:0">${D.q}</div>`:'<p class="lead">Nenhuma rede de dutos montada ainda.</p>';}
+'''
+drep('function report(){', GEN + 'function report(){')
+drep("window.CLEMAR=Object.assign(window.CLEMAR||{},{", "window.CLEMAR=Object.assign(window.CLEMAR||{},{\n  ductQuant:()=>matDuctQ(),")
+def bod(a, b):
+    global dbody
+    assert dbody.count(a) == 1, a
+    dbody = dbody.replace(a, b)
+bod('<h2>Baixar relatório</h2>', '<h2>Relatório completo</h2><p class="hint" style="margin-top:-4px">Reúne a seleção da máquina, a perda de carga dos dutos, o dimensionamento de cabos e os quantitativos (material da instalação + dutos). Os dados vêm das outras abas.</p>')
+bod('<button id="dl-csv">Baixar planilha (.csv)</button>', '<button id="dl-csv">Baixar planilha de dutos (.csv)</button>')
+bod('<button id="dl-json">Baixar projeto (.json)</button>', '<button id="dl-json">Baixar projeto de dutos (.json)</button>')
+
 djs = '(()=>{' + djs.strip()[1:-1] + '})();'
 
 head = '''<!DOCTYPE html>
@@ -246,12 +288,13 @@ head = '''<!DOCTYPE html>
    LAYOUT: faixa azul-marinho com a marca; abas Seleção da máquina → Dutos (ler, projeto, quantitativos, dimensionar, ferramentas, relatório, referência) */
 '''
 NAVJS = '''(()=>{const $=i=>document.getElementById(i),tabs=$('tabs');
-const upd=()=>{const on=tabs.querySelector('button.on');if(!on)return;$('pageTitle').textContent=on.dataset.title;$('pageCrumb').textContent=on.dataset.t==='sel'?'Ar-condicionado':on.dataset.t==='cabos'?'Elétrica':'Dutos';document.title=on.dataset.title+' – Clemar';};
+const upd=()=>{const on=tabs.querySelector('button.on');if(!on)return;$('pageTitle').textContent=on.dataset.title;$('pageCrumb').textContent=on.dataset.g||'';document.title=on.dataset.title+' – Clemar';};
 new MutationObserver(upd).observe(tabs,{subtree:true,attributes:true,attributeFilter:['class']});upd();
 const close=()=>{document.body.classList.remove('nav-open');$('menuBtn').setAttribute('aria-expanded','false')};
 $('menuBtn').addEventListener('click',()=>{const o=document.body.classList.toggle('nav-open');$('menuBtn').setAttribute('aria-expanded',String(o))});
 $('scrim').addEventListener('click',close);addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-tabs.addEventListener('click',e=>{if(e.target.closest('button')){close();scrollTo({top:0})}});})();'''
+tabs.addEventListener('click',e=>{if(e.target.closest('button')){close();scrollTo({top:0})}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b&&window.CLEMAR&&CLEMAR.go){CLEMAR.go(b.dataset.go);scrollTo({top:0})}});})();'''
 html = head + CSS + '\n</style>\n</head>\n<body>\n' + HEADER + dbody + '<script>\n' + CABJS + '\n</script>\n<script>\n' + sjs + '\n</script>\n<script>\n' + djs + '\n</script>\n<script>\n' + NAVJS + '\n</script>\n</body>\n</html>\n'
 open(OUT, 'w', encoding='utf-8').write(html)
 print(len(html))

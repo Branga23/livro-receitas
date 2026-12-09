@@ -157,127 +157,127 @@ footer{color:var(--mut);font-size:13px;padding:30px 0}
   .top h1{font-size:21px}
 }
 /* telas: quebras pela largura útil do conteúdo (não da janela) */
-@container main (max-width:760px){:is(#v-sel,#v-cabos) .grid{grid-template-columns:minmax(0,1fr)!important}:is(#v-sel,#v-cabos) aside .sticky{position:static}}
-:is(#v-sel,#v-cabos) .fields{align-items:start}
-:is(#v-sel,#v-cabos) .f label{min-height:2.7em;display:flex!important;align-items:flex-end;line-height:1.3}
-:is(#v-sel,#v-cabos) .pick .big{overflow-wrap:anywhere}
-:is(#v-sel,#v-cabos) .sumbox{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))!important}
+@container main (max-width:760px){:is(#v-sel,#v-cabos,#v-mat) .grid{grid-template-columns:minmax(0,1fr)!important}:is(#v-sel,#v-cabos,#v-mat) aside .sticky{position:static}}
+:is(#v-sel,#v-cabos,#v-mat) .fields{align-items:start}
+:is(#v-sel,#v-cabos,#v-mat) .f label{min-height:2.7em;display:flex!important;align-items:flex-end;line-height:1.3}
+:is(#v-sel,#v-cabos,#v-mat) .pick .big{overflow-wrap:anywhere}
+:is(#v-sel,#v-cabos,#v-mat) .sumbox{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))!important}
 @container main (max-width:760px){.hero,.ler{grid-template-columns:minmax(0,1fr)}.drop{min-height:220px}}
-@container main (max-width:560px){:is(#v-sel,#v-cabos) .sumbox{grid-template-columns:minmax(0,1fr)!important}:is(#v-sel,#v-cabos) .fields{grid-template-columns:minmax(0,1fr)!important}:is(#v-sel,#v-cabos) .f label{min-height:0}:is(#v-sel,#v-cabos) .card,.card{padding:14px}.qhero,.two{grid-template-columns:minmax(0,1fr)}}
+@container main (max-width:560px){:is(#v-sel,#v-cabos,#v-mat) .sumbox{grid-template-columns:minmax(0,1fr)!important}:is(#v-sel,#v-cabos,#v-mat) .fields{grid-template-columns:minmax(0,1fr)!important}:is(#v-sel,#v-cabos,#v-mat) .f label{min-height:0}:is(#v-sel,#v-cabos,#v-mat) .card,.card{padding:14px}.qhero,.two{grid-template-columns:minmax(0,1fr)}}
 @media print{.side,.scrim,.top{display:none!important}.shell{display:block}}
-:is(#v-sel,#v-cabos){--cobalt:light-dark(#0b2545,#2f6fd6);--accent:var(--acc);--zone:var(--soft);--muted:var(--mut);
+:is(#v-sel,#v-cabos,#v-mat){--cobalt:light-dark(#0b2545,#2f6fd6);--accent:var(--acc);--zone:var(--soft);--muted:var(--mut);
   --okbg:light-dark(#e7f6ec,#0f2a1b);--bad:light-dark(#b42318,#f87171);--badbg:light-dark(#fdecea,#2c1414);--warnbg:light-dark(#fff6df,#2b2210);
   --inv:light-dark(#5b3fa8,#b9a2ff);--invbg:light-dark(#f1edfb,#1f1938);font-size:15px;padding-top:6px}
-:is(#v-sel,#v-cabos) button{min-height:0}
-:is(#v-sel,#v-cabos) .drop{min-height:0;display:flex;place-items:normal;text-align:left;cursor:default}
-:is(#v-sel,#v-cabos) .in input,:is(#v-sel,#v-cabos) .in select{min-height:0;border:0;border-radius:0;background:transparent}
-:is(#v-sel,#v-cabos) label{color:var(--ink)}
-:is(#v-sel,#v-cabos) .seltools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
-:is(#v-sel,#v-cabos) .btn.primary{color:#fff}
-#v-cabos .cab .fields{grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))!important}#v-cabos .cab{margin-top:14px}#v-cabos tr.bad td{background:var(--warnbg)}#v-sel .hide,#v-cabos .hide{display:none!important}
+:is(#v-sel,#v-cabos,#v-mat) button{min-height:0}
+:is(#v-sel,#v-cabos,#v-mat) .drop{min-height:0;display:flex;place-items:normal;text-align:left;cursor:default}
+:is(#v-sel,#v-cabos,#v-mat) .in input,:is(#v-sel,#v-cabos,#v-mat) .in select{min-height:0;border:0;border-radius:0;background:transparent}
+:is(#v-sel,#v-cabos,#v-mat) label{color:var(--ink)}
+:is(#v-sel,#v-cabos,#v-mat) .seltools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+:is(#v-sel,#v-cabos,#v-mat) .btn.primary{color:#fff}
+#v-cabos .cab .fields{grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))!important}#v-cabos .cab{margin-top:14px}#v-cabos tr.bad td{background:var(--warnbg)}#matEmpty{display:none}#matSec.hide+#matEmpty{display:block}#matSec{margin-top:0!important}#v-mat .report{margin-top:8px}#v-sel .nextc .seltools{margin:10px 0 0}#v-sel .hide,#v-cabos .hide,#v-mat .hide{display:none!important}
 /* ---- seleção de splitão (escopo #v-sel) ---- */
-:is(#v-sel,#v-cabos) h1,:is(#v-sel,#v-cabos) h2,:is(#v-sel,#v-cabos) h3,:is(#v-sel,#v-cabos) .num,:is(#v-sel,#v-cabos) .big{font-family:"Space Grotesk",Inter,sans-serif}
-:is(#v-sel,#v-cabos) a{color:var(--accent)}
-:is(#v-sel,#v-cabos) .strip{background:var(--cobalt);color:#fff;padding:22px 24px 20px}
-:is(#v-sel,#v-cabos) .strip .wrap{display:flex;gap:16px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
-:is(#v-sel,#v-cabos) .strip h1{margin:0;font-size:clamp(22px,3.2vw,32px);font-weight:700;letter-spacing:-.01em}
-:is(#v-sel,#v-cabos) .strip p{margin:4px 0 0;opacity:.88;max-width:760px}
-:is(#v-sel,#v-cabos) .strip .tools{display:flex;gap:8px;flex-wrap:wrap}
-:is(#v-sel,#v-cabos) .btn{font:inherit;font-weight:600;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px;cursor:pointer}
-:is(#v-sel,#v-cabos) .btn:hover{border-color:var(--accent)}
-:is(#v-sel,#v-cabos) .btn.primary{background:var(--cobalt);color:#fff;border-color:var(--cobalt)}
-:is(#v-sel,#v-cabos) .strip .btn{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.35)}
-:is(#v-sel,#v-cabos) .strip .btn:hover{background:rgba(255,255,255,.22)}
-:is(#v-sel,#v-cabos) .wrap{max-width:1280px;margin:0 auto}
-:is(#v-sel,#v-cabos) main.wrap{padding:20px 16px 60px}
-:is(#v-sel,#v-cabos) .grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
-@media (max-width:960px){:is(#v-sel,#v-cabos) .grid{grid-template-columns:1fr}}
-:is(#v-sel,#v-cabos) .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;margin-bottom:16px}
-:is(#v-sel,#v-cabos) .step-h{display:flex;gap:12px;align-items:center;margin:0 0 4px}
-:is(#v-sel,#v-cabos) .step-h .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--cobalt);color:#fff;display:grid;place-items:center;font-family:"Space Grotesk";font-weight:700}
-:is(#v-sel,#v-cabos) .step-h h2{margin:0;font-size:19px}
-:is(#v-sel,#v-cabos) .lead{color:var(--muted);margin:0 0 14px;font-size:14px}
-:is(#v-sel,#v-cabos) .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 14px}
-:is(#v-sel,#v-cabos) .f label{display:block;font-weight:600;font-size:13.5px;margin-bottom:4px}
-:is(#v-sel,#v-cabos) .f .hint{display:block;color:var(--muted);font-size:12.5px;margin-top:3px}
-:is(#v-sel,#v-cabos) .f .err{display:block;color:var(--bad);font-size:12.5px;margin-top:3px}
-:is(#v-sel,#v-cabos) .f .err:empty{display:none}
-:is(#v-sel,#v-cabos) .in{display:flex;border:1px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden}
-:is(#v-sel,#v-cabos) .in:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
-:is(#v-sel,#v-cabos) .in input,:is(#v-sel,#v-cabos) .in select{font:inherit;border:0;background:transparent;color:var(--ink);padding:9px 10px;width:100%;min-width:0;outline:none}
-:is(#v-sel,#v-cabos) .in .u{flex:none;padding:9px 10px;background:var(--zone);color:var(--muted);font-size:13px;border-left:1px solid var(--line);white-space:nowrap}
-:is(#v-sel,#v-cabos) .in select.unit{flex:none;width:auto;background:var(--zone);border-left:1px solid var(--line);font-size:13px;color:var(--ink)}
-:is(#v-sel,#v-cabos) .seg{display:flex;flex-wrap:wrap;gap:6px}
-:is(#v-sel,#v-cabos) .seg button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 13px;cursor:pointer}
-:is(#v-sel,#v-cabos) .seg button[aria-pressed="true"]{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
-:is(#v-sel,#v-cabos) .seg button:disabled{opacity:.45;cursor:not-allowed}
-:is(#v-sel,#v-cabos) .zone{background:var(--zone);border-radius:10px;padding:10px 12px;font-size:13.5px;margin-top:12px}
-:is(#v-sel,#v-cabos) .zone b{font-weight:600}
-:is(#v-sel,#v-cabos) .conv{font-size:12.5px;color:var(--muted);margin-top:3px}
-:is(#v-sel,#v-cabos) aside .sticky{position:sticky;top:12px}
-:is(#v-sel,#v-cabos) .sumbox{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-:is(#v-sel,#v-cabos) .pick{border-radius:12px;padding:14px;border:1px solid var(--line)}
-:is(#v-sel,#v-cabos) .pick.fix{background:var(--zone)}
-:is(#v-sel,#v-cabos) .pick.inv{background:var(--invbg)}
-:is(#v-sel,#v-cabos) .pick .tag{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
-:is(#v-sel,#v-cabos) .pick .big{font-size:26px;font-weight:700;margin:2px 0}
-:is(#v-sel,#v-cabos) .pick .sub{font-size:13px;color:var(--muted)}
-:is(#v-sel,#v-cabos) .pick.none .big{font-size:17px;color:var(--bad)}
-:is(#v-sel,#v-cabos) .req{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13.5px;margin:0 0 12px}
-:is(#v-sel,#v-cabos) .req span b{font-family:"Space Grotesk";font-weight:600}
-:is(#v-sel,#v-cabos) .alerts{margin-top:12px;display:grid;gap:8px}
-:is(#v-sel,#v-cabos) .al{border-radius:10px;padding:9px 12px;font-size:13.5px}
-:is(#v-sel,#v-cabos) .al.w{background:var(--warnbg);color:var(--warn)}
-:is(#v-sel,#v-cabos) .al.e{background:var(--badbg);color:var(--bad)}
-:is(#v-sel,#v-cabos) .al.i{background:var(--zone);color:var(--ink)}
-:is(#v-sel,#v-cabos) table{border-collapse:collapse;width:100%;font-size:13.5px}
-:is(#v-sel,#v-cabos) th,:is(#v-sel,#v-cabos) td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-:is(#v-sel,#v-cabos) th{font-weight:600;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em;background:var(--zone)}
-:is(#v-sel,#v-cabos) td:first-child,:is(#v-sel,#v-cabos) th:first-child{text-align:left}
-:is(#v-sel,#v-cabos) td.l,:is(#v-sel,#v-cabos) th.l{text-align:left}
-:is(#v-sel,#v-cabos) .tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
-:is(#v-sel,#v-cabos) tr.best td{background:var(--okbg)}
-:is(#v-sel,#v-cabos) .pill{display:inline-block;font-size:11.5px;font-weight:600;border-radius:999px;padding:2px 8px}
-:is(#v-sel,#v-cabos) .pill.ok{background:var(--okbg);color:var(--ok)}
-:is(#v-sel,#v-cabos) .pill.rec{background:var(--ok);color:#fff}
-:is(#v-sel,#v-cabos) .pill.w{background:var(--warnbg);color:var(--warn)}
-:is(#v-sel,#v-cabos) .pill.bad{background:var(--badbg);color:var(--bad)}
-:is(#v-sel,#v-cabos) .pill.fx{background:var(--zone);color:var(--accent)}
-:is(#v-sel,#v-cabos) .pill.iv{background:var(--invbg);color:var(--inv)}
-:is(#v-sel,#v-cabos) .mono{font-variant-numeric:tabular-nums}
-:is(#v-sel,#v-cabos) .pos{color:var(--ok);font-weight:600}
-:is(#v-sel,#v-cabos) .neg{color:var(--bad);font-weight:600}
-:is(#v-sel,#v-cabos) .linkbtn{font:inherit;font-size:12.5px;background:none;border:0;color:var(--accent);cursor:pointer;text-decoration:underline;padding:0}
-:is(#v-sel,#v-cabos) details{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;background:var(--card)}
-:is(#v-sel,#v-cabos) details summary{cursor:pointer;font-weight:600}
-:is(#v-sel,#v-cabos) .formula{font-family:"Space Grotesk",monospace;background:var(--zone);border-radius:10px;padding:12px 14px;font-size:15px;margin:10px 0;overflow-x:auto}
-:is(#v-sel,#v-cabos) .calc-h{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
-:is(#v-sel,#v-cabos) .calc-step{margin-top:16px}
-:is(#v-sel,#v-cabos) .calc-step h3{font-size:16px;margin:0 0 4px}
-:is(#v-sel,#v-cabos) .calc-step p{margin:0 0 8px;color:var(--muted);font-size:13.5px}
-:is(#v-sel,#v-cabos) .ex{font-size:13px;background:var(--zone);border-radius:8px;padding:8px 10px;margin:6px 0 10px;overflow-x:auto;white-space:nowrap}
-:is(#v-sel,#v-cabos) .gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
-:is(#v-sel,#v-cabos) .gloss div{background:var(--zone);border-radius:10px;padding:10px 12px;font-size:13.5px}
-:is(#v-sel,#v-cabos) .gloss b{display:block;font-family:"Space Grotesk";margin-bottom:2px}
-:is(#v-sel,#v-cabos) .foot{color:var(--muted);font-size:12.5px;margin-top:22px}
-:is(#v-sel,#v-cabos) .tabs{display:flex;gap:6px;flex-wrap:wrap}
-:is(#v-sel,#v-cabos) h2.sec{font-size:21px;margin:26px 0 10px}
-:is(#v-sel,#v-cabos) .hide{display:none}
-:is(#v-sel,#v-cabos) .drop{border:2px dashed var(--line);border-radius:12px;padding:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--zone)}
-:is(#v-sel,#v-cabos) .drop.over{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--zone))}
-:is(#v-sel,#v-cabos) #impText{width:100%;margin-top:8px;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--card);color:var(--ink)}
-:is(#v-sel,#v-cabos) .imp .tw td{white-space:normal}
-:is(#v-sel,#v-cabos) .chk{display:flex!important;gap:8px;align-items:flex-start;font-weight:600;cursor:pointer}
-:is(#v-sel,#v-cabos) .chk input{margin-top:3px;width:16px;height:16px;accent-color:var(--cobalt)}
-:is(#v-sel,#v-cabos) .blk{margin:10px 0}
-:is(#v-sel,#v-cabos) .blk td.lab{font-weight:600;color:var(--muted)}
-:is(#v-sel,#v-cabos) .blk tr.des td{background:var(--okbg);font-weight:600}
-:is(#v-sel,#v-cabos) .v3d{position:relative;height:clamp(320px,52vw,480px);border-radius:12px;background:radial-gradient(ellipse at 50% 35%,var(--card),var(--zone));border:1px solid var(--line);overflow:hidden}
-:is(#v-sel,#v-cabos) .v3d canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}
-:is(#v-sel,#v-cabos) .v3d canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--accent)}
-:is(#v-sel,#v-cabos) .v3d-tools{position:absolute;top:10px;right:10px;display:flex;gap:6px}
-:is(#v-sel,#v-cabos) .v3d-tools .btn{padding:6px 10px;font-size:13px}
-:is(#v-sel,#v-cabos) .v3d-scale{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--muted)}
+:is(#v-sel,#v-cabos,#v-mat) h1,:is(#v-sel,#v-cabos,#v-mat) h2,:is(#v-sel,#v-cabos,#v-mat) h3,:is(#v-sel,#v-cabos,#v-mat) .num,:is(#v-sel,#v-cabos,#v-mat) .big{font-family:"Space Grotesk",Inter,sans-serif}
+:is(#v-sel,#v-cabos,#v-mat) a{color:var(--accent)}
+:is(#v-sel,#v-cabos,#v-mat) .strip{background:var(--cobalt);color:#fff;padding:22px 24px 20px}
+:is(#v-sel,#v-cabos,#v-mat) .strip .wrap{display:flex;gap:16px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+:is(#v-sel,#v-cabos,#v-mat) .strip h1{margin:0;font-size:clamp(22px,3.2vw,32px);font-weight:700;letter-spacing:-.01em}
+:is(#v-sel,#v-cabos,#v-mat) .strip p{margin:4px 0 0;opacity:.88;max-width:760px}
+:is(#v-sel,#v-cabos,#v-mat) .strip .tools{display:flex;gap:8px;flex-wrap:wrap}
+:is(#v-sel,#v-cabos,#v-mat) .btn{font:inherit;font-weight:600;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px;cursor:pointer}
+:is(#v-sel,#v-cabos,#v-mat) .btn:hover{border-color:var(--accent)}
+:is(#v-sel,#v-cabos,#v-mat) .btn.primary{background:var(--cobalt);color:#fff;border-color:var(--cobalt)}
+:is(#v-sel,#v-cabos,#v-mat) .strip .btn{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.35)}
+:is(#v-sel,#v-cabos,#v-mat) .strip .btn:hover{background:rgba(255,255,255,.22)}
+:is(#v-sel,#v-cabos,#v-mat) .wrap{max-width:1280px;margin:0 auto}
+:is(#v-sel,#v-cabos,#v-mat) main.wrap{padding:20px 16px 60px}
+:is(#v-sel,#v-cabos,#v-mat) .grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:960px){:is(#v-sel,#v-cabos,#v-mat) .grid{grid-template-columns:1fr}}
+:is(#v-sel,#v-cabos,#v-mat) .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;margin-bottom:16px}
+:is(#v-sel,#v-cabos,#v-mat) .step-h{display:flex;gap:12px;align-items:center;margin:0 0 4px}
+:is(#v-sel,#v-cabos,#v-mat) .step-h .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--cobalt);color:#fff;display:grid;place-items:center;font-family:"Space Grotesk";font-weight:700}
+:is(#v-sel,#v-cabos,#v-mat) .step-h h2{margin:0;font-size:19px}
+:is(#v-sel,#v-cabos,#v-mat) .lead{color:var(--muted);margin:0 0 14px;font-size:14px}
+:is(#v-sel,#v-cabos,#v-mat) .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 14px}
+:is(#v-sel,#v-cabos,#v-mat) .f label{display:block;font-weight:600;font-size:13.5px;margin-bottom:4px}
+:is(#v-sel,#v-cabos,#v-mat) .f .hint{display:block;color:var(--muted);font-size:12.5px;margin-top:3px}
+:is(#v-sel,#v-cabos,#v-mat) .f .err{display:block;color:var(--bad);font-size:12.5px;margin-top:3px}
+:is(#v-sel,#v-cabos,#v-mat) .f .err:empty{display:none}
+:is(#v-sel,#v-cabos,#v-mat) .in{display:flex;border:1px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden}
+:is(#v-sel,#v-cabos,#v-mat) .in:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+:is(#v-sel,#v-cabos,#v-mat) .in input,:is(#v-sel,#v-cabos,#v-mat) .in select{font:inherit;border:0;background:transparent;color:var(--ink);padding:9px 10px;width:100%;min-width:0;outline:none}
+:is(#v-sel,#v-cabos,#v-mat) .in .u{flex:none;padding:9px 10px;background:var(--zone);color:var(--muted);font-size:13px;border-left:1px solid var(--line);white-space:nowrap}
+:is(#v-sel,#v-cabos,#v-mat) .in select.unit{flex:none;width:auto;background:var(--zone);border-left:1px solid var(--line);font-size:13px;color:var(--ink)}
+:is(#v-sel,#v-cabos,#v-mat) .seg{display:flex;flex-wrap:wrap;gap:6px}
+:is(#v-sel,#v-cabos,#v-mat) .seg button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 13px;cursor:pointer}
+:is(#v-sel,#v-cabos,#v-mat) .seg button[aria-pressed="true"]{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+:is(#v-sel,#v-cabos,#v-mat) .seg button:disabled{opacity:.45;cursor:not-allowed}
+:is(#v-sel,#v-cabos,#v-mat) .zone{background:var(--zone);border-radius:10px;padding:10px 12px;font-size:13.5px;margin-top:12px}
+:is(#v-sel,#v-cabos,#v-mat) .zone b{font-weight:600}
+:is(#v-sel,#v-cabos,#v-mat) .conv{font-size:12.5px;color:var(--muted);margin-top:3px}
+:is(#v-sel,#v-cabos,#v-mat) aside .sticky{position:sticky;top:12px}
+:is(#v-sel,#v-cabos,#v-mat) .sumbox{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+:is(#v-sel,#v-cabos,#v-mat) .pick{border-radius:12px;padding:14px;border:1px solid var(--line)}
+:is(#v-sel,#v-cabos,#v-mat) .pick.fix{background:var(--zone)}
+:is(#v-sel,#v-cabos,#v-mat) .pick.inv{background:var(--invbg)}
+:is(#v-sel,#v-cabos,#v-mat) .pick .tag{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+:is(#v-sel,#v-cabos,#v-mat) .pick .big{font-size:26px;font-weight:700;margin:2px 0}
+:is(#v-sel,#v-cabos,#v-mat) .pick .sub{font-size:13px;color:var(--muted)}
+:is(#v-sel,#v-cabos,#v-mat) .pick.none .big{font-size:17px;color:var(--bad)}
+:is(#v-sel,#v-cabos,#v-mat) .req{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13.5px;margin:0 0 12px}
+:is(#v-sel,#v-cabos,#v-mat) .req span b{font-family:"Space Grotesk";font-weight:600}
+:is(#v-sel,#v-cabos,#v-mat) .alerts{margin-top:12px;display:grid;gap:8px}
+:is(#v-sel,#v-cabos,#v-mat) .al{border-radius:10px;padding:9px 12px;font-size:13.5px}
+:is(#v-sel,#v-cabos,#v-mat) .al.w{background:var(--warnbg);color:var(--warn)}
+:is(#v-sel,#v-cabos,#v-mat) .al.e{background:var(--badbg);color:var(--bad)}
+:is(#v-sel,#v-cabos,#v-mat) .al.i{background:var(--zone);color:var(--ink)}
+:is(#v-sel,#v-cabos,#v-mat) table{border-collapse:collapse;width:100%;font-size:13.5px}
+:is(#v-sel,#v-cabos,#v-mat) th,:is(#v-sel,#v-cabos,#v-mat) td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+:is(#v-sel,#v-cabos,#v-mat) th{font-weight:600;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em;background:var(--zone)}
+:is(#v-sel,#v-cabos,#v-mat) td:first-child,:is(#v-sel,#v-cabos,#v-mat) th:first-child{text-align:left}
+:is(#v-sel,#v-cabos,#v-mat) td.l,:is(#v-sel,#v-cabos,#v-mat) th.l{text-align:left}
+:is(#v-sel,#v-cabos,#v-mat) .tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+:is(#v-sel,#v-cabos,#v-mat) tr.best td{background:var(--okbg)}
+:is(#v-sel,#v-cabos,#v-mat) .pill{display:inline-block;font-size:11.5px;font-weight:600;border-radius:999px;padding:2px 8px}
+:is(#v-sel,#v-cabos,#v-mat) .pill.ok{background:var(--okbg);color:var(--ok)}
+:is(#v-sel,#v-cabos,#v-mat) .pill.rec{background:var(--ok);color:#fff}
+:is(#v-sel,#v-cabos,#v-mat) .pill.w{background:var(--warnbg);color:var(--warn)}
+:is(#v-sel,#v-cabos,#v-mat) .pill.bad{background:var(--badbg);color:var(--bad)}
+:is(#v-sel,#v-cabos,#v-mat) .pill.fx{background:var(--zone);color:var(--accent)}
+:is(#v-sel,#v-cabos,#v-mat) .pill.iv{background:var(--invbg);color:var(--inv)}
+:is(#v-sel,#v-cabos,#v-mat) .mono{font-variant-numeric:tabular-nums}
+:is(#v-sel,#v-cabos,#v-mat) .pos{color:var(--ok);font-weight:600}
+:is(#v-sel,#v-cabos,#v-mat) .neg{color:var(--bad);font-weight:600}
+:is(#v-sel,#v-cabos,#v-mat) .linkbtn{font:inherit;font-size:12.5px;background:none;border:0;color:var(--accent);cursor:pointer;text-decoration:underline;padding:0}
+:is(#v-sel,#v-cabos,#v-mat) details{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;background:var(--card)}
+:is(#v-sel,#v-cabos,#v-mat) details summary{cursor:pointer;font-weight:600}
+:is(#v-sel,#v-cabos,#v-mat) .formula{font-family:"Space Grotesk",monospace;background:var(--zone);border-radius:10px;padding:12px 14px;font-size:15px;margin:10px 0;overflow-x:auto}
+:is(#v-sel,#v-cabos,#v-mat) .calc-h{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+:is(#v-sel,#v-cabos,#v-mat) .calc-step{margin-top:16px}
+:is(#v-sel,#v-cabos,#v-mat) .calc-step h3{font-size:16px;margin:0 0 4px}
+:is(#v-sel,#v-cabos,#v-mat) .calc-step p{margin:0 0 8px;color:var(--muted);font-size:13.5px}
+:is(#v-sel,#v-cabos,#v-mat) .ex{font-size:13px;background:var(--zone);border-radius:8px;padding:8px 10px;margin:6px 0 10px;overflow-x:auto;white-space:nowrap}
+:is(#v-sel,#v-cabos,#v-mat) .gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+:is(#v-sel,#v-cabos,#v-mat) .gloss div{background:var(--zone);border-radius:10px;padding:10px 12px;font-size:13.5px}
+:is(#v-sel,#v-cabos,#v-mat) .gloss b{display:block;font-family:"Space Grotesk";margin-bottom:2px}
+:is(#v-sel,#v-cabos,#v-mat) .foot{color:var(--muted);font-size:12.5px;margin-top:22px}
+:is(#v-sel,#v-cabos,#v-mat) .tabs{display:flex;gap:6px;flex-wrap:wrap}
+:is(#v-sel,#v-cabos,#v-mat) h2.sec{font-size:21px;margin:26px 0 10px}
+:is(#v-sel,#v-cabos,#v-mat) .hide{display:none}
+:is(#v-sel,#v-cabos,#v-mat) .drop{border:2px dashed var(--line);border-radius:12px;padding:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--zone)}
+:is(#v-sel,#v-cabos,#v-mat) .drop.over{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--zone))}
+:is(#v-sel,#v-cabos,#v-mat) #impText{width:100%;margin-top:8px;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--card);color:var(--ink)}
+:is(#v-sel,#v-cabos,#v-mat) .imp .tw td{white-space:normal}
+:is(#v-sel,#v-cabos,#v-mat) .chk{display:flex!important;gap:8px;align-items:flex-start;font-weight:600;cursor:pointer}
+:is(#v-sel,#v-cabos,#v-mat) .chk input{margin-top:3px;width:16px;height:16px;accent-color:var(--cobalt)}
+:is(#v-sel,#v-cabos,#v-mat) .blk{margin:10px 0}
+:is(#v-sel,#v-cabos,#v-mat) .blk td.lab{font-weight:600;color:var(--muted)}
+:is(#v-sel,#v-cabos,#v-mat) .blk tr.des td{background:var(--okbg);font-weight:600}
+:is(#v-sel,#v-cabos,#v-mat) .v3d{position:relative;height:clamp(320px,52vw,480px);border-radius:12px;background:radial-gradient(ellipse at 50% 35%,var(--card),var(--zone));border:1px solid var(--line);overflow:hidden}
+:is(#v-sel,#v-cabos,#v-mat) .v3d canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}
+:is(#v-sel,#v-cabos,#v-mat) .v3d canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--accent)}
+:is(#v-sel,#v-cabos,#v-mat) .v3d-tools{position:absolute;top:10px;right:10px;display:flex;gap:6px}
+:is(#v-sel,#v-cabos,#v-mat) .v3d-tools .btn{padding:6px 10px;font-size:13px}
+:is(#v-sel,#v-cabos,#v-mat) .v3d-scale{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -286,7 +286,7 @@ footer{color:var(--mut);font-size:13px;padding:30px 0}
 <aside class="side" id="side">
 <div class="sbrand"><div class="co">Clemar Engenharia</div><b>Splitão e dutos</b></div>
 <nav class="tabs" id="tabs" aria-label="Menu">
-<div class="grp">Ar-condicionado</div><button data-t="sel" data-title="Seleção da máquina"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v10H3z"/><path d="M7 11h4M15 10v4M13 12h4"/></svg><span>Seleção da máquina</span></button><div class="grp">Dutos</div><button data-t="ler" data-title="Ler projeto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h4"/></svg><span>Ler projeto</span></button><button data-t="projeto" data-title="Projeto (trechos)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h7v6h11M10 12V6h8"/></svg><span>Projeto (trechos)</span></button><button data-t="quant" data-title="Quantitativos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Quantitativos</span></button><button data-t="dim" data-title="Dimensionar duto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21 21 3M7 21l-4-4M21 7l-4-4M10 10l4 4"/></svg><span>Dimensionar duto</span></button><button data-t="tools" data-title="Ferramentas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 7a4 4 0 0 0-5 5l-6 6 3 3 6-6a4 4 0 0 0 5-5l-3 3-3-3z"/></svg><span>Ferramentas</span></button><button data-t="rel" data-title="Relatório"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span>Relatório</span></button><button data-t="ref" data-title="Referência"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H4zM20 4h-6"/><path d="M20 4v15h-6"/></svg><span>Referência</span></button><div class="grp">Elétrica</div><button data-t="cabos" data-title="Dimensionar cabos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>Dimensionar cabos</span></button></nav>
+<div class="grp">Ar-condicionado</div><button data-t="sel" data-g="Ar-condicionado" data-title="Seleção da máquina"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v10H3z"/><path d="M7 11h4M15 10v4M13 12h4"/></svg><span>Seleção da máquina</span></button><div class="grp">Dutos</div><button data-t="ler" data-g="Dutos" data-title="Ler projeto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h4"/></svg><span>Ler projeto</span></button><button data-t="projeto" data-g="Dutos" data-title="Projeto (trechos)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h7v6h11M10 12V6h8"/></svg><span>Projeto (trechos)</span></button><button data-t="quant" data-g="Dutos" data-title="Quantitativos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Quantitativos</span></button><button data-t="dim" data-g="Dutos" data-title="Dimensionar duto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21 21 3M7 21l-4-4M21 7l-4-4M10 10l4 4"/></svg><span>Dimensionar duto</span></button><button data-t="tools" data-g="Dutos" data-title="Ferramentas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 7a4 4 0 0 0-5 5l-6 6 3 3 6-6a4 4 0 0 0 5-5l-3 3-3-3z"/></svg><span>Ferramentas</span></button><button data-t="ref" data-g="Dutos" data-title="Referência"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H4zM20 4h-6"/><path d="M20 4v15h-6"/></svg><span>Referência</span></button><div class="grp">Elétrica</div><button data-t="cabos" data-g="Elétrica" data-title="Dimensionar cabos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>Dimensionar cabos</span></button><div class="grp">Obra</div><button data-t="mat" data-g="Obra" data-title="Material e quantitativos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10"/></svg><span>Material e quantitativos</span></button><button data-t="rel" data-g="Obra" data-title="Relatório"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span>Relatório</span></button></nav>
 <div class="sfoot"><button id="btnTheme" type="button" aria-label="Alternar tema claro/escuro">◐ Tema claro/escuro</button></div>
 </aside>
 <div class="scrim" id="scrim"></div>
@@ -484,38 +484,7 @@ footer{color:var(--mut);font-size:13px;padding:30px 0}
   <p class="foot" id="v3dDims" style="margin-top:10px"></p>
 </section>
 
-
-<section id="matSec" class="card hide" style="margin-top:20px">
-  <div class="calc-h"><h2 style="margin:0;font-size:21px">Material para a instalação</h2><span id="matWho" class="pill fx"></span></div>
-  <p class="lead" id="matLead"></p>
-  <div class="fields" id="matForm">
-    <div class="f"><label for="m_dist">Distância evaporadora → condensadora</label><div class="in"><input id="m_dist" inputmode="decimal"><span class="u">m</span></div><span class="hint">Trajeto horizontal da tubulação</span></div>
-    <div class="f"><label for="m_desn">Desnível</label><div class="in"><input id="m_desn" inputmode="decimal"><span class="u">m</span></div><span class="hint">+ condensadora acima · − abaixo da evaporadora</span></div>
-    <div class="f"><label for="m_volt">Tensão de alimentação</label><div class="in"><select id="m_volt"><option value="220">220 V trifásico</option><option value="380">380 V trifásico</option><option value="440">440 V trifásico</option></select></div></div>
-    <div class="f"><label for="m_quadro">Distância até o quadro elétrico</label><div class="in"><input id="m_quadro" inputmode="decimal"><span class="u">m</span></div><span class="hint">Instalação, temperatura e isolação: padrões da aba Dimensionar cabos</span></div>
-    <div class="f"><label for="m_dreno">Comprimento do dreno</label><div class="in"><input id="m_dreno" inputmode="decimal"><span class="u">m</span></div></div>
-    <div class="f"><label for="m_perda">Perdas e sobras</label><div class="in"><input id="m_perda" inputmode="decimal"><span class="u">%</span></div></div>
-    <div class="f"><label for="m_dia">Diâmetros da linha</label><div class="in"><select id="m_dia"><option value="rec">Recomendados (manual)</option><option value="min">Mínimos (manual)</option></select></div><span class="hint">Tabela do manual por faixa de CME</span></div>
-    <div class="f"><label for="m_tem">Têmpera do cobre</label><div class="in"><select id="m_tem"><option value="dura">Dura / meio-dura (barras)</option><option value="mole">Mole (rolos)</option></select></div><span class="hint">Define a parede pela tabela do manual</span></div>
-    <div class="f"><label for="m_ps">Parede do tubo – sucção</label><div class="in"><select id="m_ps"><option value="auto">Pela tabela do manual</option><option value="0.70">0,70 mm</option><option value="0.79">0,79 mm (1/32")</option><option value="1.00">1,00 mm</option><option value="1.14">1,14 mm</option><option value="1.27">1,27 mm (0,050")</option><option value="1.40">1,40 mm</option><option value="1.59">1,59 mm (1/16")</option><option value="1.77">1,77 mm</option></select></div></div>
-    <div class="f"><label for="m_pl">Parede do tubo – líquido</label><div class="in"><select id="m_pl"><option value="auto">Pela tabela do manual</option><option value="0.70">0,70 mm</option><option value="0.79">0,79 mm (1/32")</option><option value="1.00">1,00 mm</option><option value="1.14">1,14 mm</option><option value="1.27">1,27 mm (0,050")</option></select></div></div>
-  </div>
-  <div class="zone" id="matSum"></div>
-  <div class="tw" style="margin-top:12px"><table id="matTab"></table></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="matCopy">Copiar tabela p/ Excel</button><button type="button" class="btn" id="matCabos">Abrir Dimensionar cabos →</button><button type="button" class="btn primary" id="matDuct">Dimensionar os dutos com a vazão desta máquina →</button></div>
-  <details><summary>De onde vêm os números</summary>
-    <ul style="margin:8px 0 0;padding-left:18px;font-size:13.5px;color:var(--muted)">
-      <li><b>Diâmetros (splitão):</b> tabela do manual 38EX/38EV (catálogo 40DX) e 38EXD, pelo comprimento equivalente CME = CML + nº de conexões × 0,3 m, em 5 faixas (até 84 m). 10 TR usa a coluna de 10 TR; 15 a 30 TR a de 15/20 TR. Condensadora abaixo da evaporadora: líquido 5/8" em todas as faixas. O app avisa se o desnível passa do máximo do manual.</li>
-      <li><b>Parede:</b> tabela do manual por têmpera (mole ou meio-dura/dura): 1/2" 0,70 · 5/8" 0,79 · 1 1/8" 1,14/1,00 · 1 3/8" 1,27/1,14 · 1 5/8" 1,59/1,27 · 1 7/8" 1,77/1,40 mm. Peso = π × (D − e) × e × 8,94 kg/dm³.</li>
-      <li><b>Refrigerante:</b> CF = (CI − CC) + CA, com CA = (CL − 7) × (kg/m do líquido + kg/m da sucção). 25 e 30 TR usam os dados do 38EXD (o manual não traz o 38EX25/30 nessa tabela).</li>
-      <li><b>Óleo:</b> acima de 30 m de linha, por circuito: 38EX10 22,5 · 38EX15 25 · 38EV10 45 · 38EV15 50 ml/m (PVE); 38EX20 e 38EXD 6 ml/m (POE).</li>
-      <li><b>Elétrica:</b> corrente máxima de cada condensadora (compressor + ventilador) e corrente do motor da evaporadora pelos catálogos; onde falta 440 V, estima-se pela de 380 V × 380/440 (marcado como estimado). Motor: cabo para 1,25 × In. Cabos, terra e disjuntor pelo mesmo cálculo da aba <b>Dimensionar cabos</b> (planilha NBR 5410).</li>
-      <li><b>Self:</b> 40BZ — linhas de líquido e descarga por circuito (5 ou 7,5 TR), até 15 m e de 15 a 30 m, ascendente ou não, e carga das linhas + condensador 9CK; 40BR — V.A.C = C.T.R × 0,182 ÷ 1000 e tubo de água por velocidade ≤ 1,8 m/s; corrente máxima do catálogo (380 V = 220 V ÷ 1,73; 440 V = ÷ 2).</li>
-      <li><b>Dreno:</b> PVC 32 mm até 20 TR e 40 mm acima, com sifão e caimento mínimo de 1%.</li>
-    </ul>
-  </details>
-</section>
-
+<section class="card nextc" id="nextCard" style="margin-top:20px"><div class="calc-h"><h2 style="margin:0;font-size:21px">Próximos passos com esta máquina</h2></div><p class="lead" style="margin:0">A máquina usada é a do 3D e do cálculo (troque em “ver 3D e cálculo”).</p><div class="seltools"><button type="button" class="btn primary" data-go="mat">Material e quantitativos →</button><button type="button" class="btn" id="nextCabos">Dimensionar cabos →</button><button type="button" class="btn" data-go="rel">Relatório completo →</button></div></section>
 <section id="calcSec" class="card" style="margin-top:20px">
   <div class="calc-h"><h2 style="margin:0;font-size:21px">Passo a passo da interpolação</h2><span id="calcWho" class="pill fx"></span></div>
   <p class="lead">A tabela do catálogo só dá valores em pontos fixos. Para condições intermediárias usamos <b>interpolação linear</b>, uma variável por vez:</p>
@@ -562,6 +531,41 @@ footer{color:var(--mut);font-size:13px;padding:30px 0}
 <li><b>Neutro</b> igual à fase (como na planilha); <b>terra</b> pela tabela de seção mínima do condutor de proteção.</li>
 <li>Na aba CC da planilha a seção final não considerava a capacidade de condução; aqui ela entra também.</li>
 </ul></details></div>
+</section>
+<section id="v-mat" hidden>
+
+<section id="matSec" class="card hide" >
+  <div class="calc-h"><h2 style="margin:0;font-size:21px">Material para a instalação</h2><span id="matWho" class="pill fx"></span></div>
+  <p class="lead" id="matLead"></p>
+  <div class="fields" id="matForm">
+    <div class="f"><label for="m_dist">Distância evaporadora → condensadora</label><div class="in"><input id="m_dist" inputmode="decimal"><span class="u">m</span></div><span class="hint">Trajeto horizontal da tubulação</span></div>
+    <div class="f"><label for="m_desn">Desnível</label><div class="in"><input id="m_desn" inputmode="decimal"><span class="u">m</span></div><span class="hint">+ condensadora acima · − abaixo da evaporadora</span></div>
+    <div class="f"><label for="m_volt">Tensão de alimentação</label><div class="in"><select id="m_volt"><option value="220">220 V trifásico</option><option value="380">380 V trifásico</option><option value="440">440 V trifásico</option></select></div></div>
+    <div class="f"><label for="m_quadro">Distância até o quadro elétrico</label><div class="in"><input id="m_quadro" inputmode="decimal"><span class="u">m</span></div><span class="hint">Instalação, temperatura e isolação: padrões da aba Dimensionar cabos</span></div>
+    <div class="f"><label for="m_dreno">Comprimento do dreno</label><div class="in"><input id="m_dreno" inputmode="decimal"><span class="u">m</span></div></div>
+    <div class="f"><label for="m_perda">Perdas e sobras</label><div class="in"><input id="m_perda" inputmode="decimal"><span class="u">%</span></div></div>
+    <div class="f"><label for="m_dia">Diâmetros da linha</label><div class="in"><select id="m_dia"><option value="rec">Recomendados (manual)</option><option value="min">Mínimos (manual)</option></select></div><span class="hint">Tabela do manual por faixa de CME</span></div>
+    <div class="f"><label for="m_tem">Têmpera do cobre</label><div class="in"><select id="m_tem"><option value="dura">Dura / meio-dura (barras)</option><option value="mole">Mole (rolos)</option></select></div><span class="hint">Define a parede pela tabela do manual</span></div>
+    <div class="f"><label for="m_ps">Parede do tubo – sucção</label><div class="in"><select id="m_ps"><option value="auto">Pela tabela do manual</option><option value="0.70">0,70 mm</option><option value="0.79">0,79 mm (1/32")</option><option value="1.00">1,00 mm</option><option value="1.14">1,14 mm</option><option value="1.27">1,27 mm (0,050")</option><option value="1.40">1,40 mm</option><option value="1.59">1,59 mm (1/16")</option><option value="1.77">1,77 mm</option></select></div></div>
+    <div class="f"><label for="m_pl">Parede do tubo – líquido</label><div class="in"><select id="m_pl"><option value="auto">Pela tabela do manual</option><option value="0.70">0,70 mm</option><option value="0.79">0,79 mm (1/32")</option><option value="1.00">1,00 mm</option><option value="1.14">1,14 mm</option><option value="1.27">1,27 mm (0,050")</option></select></div></div>
+  </div>
+  <div class="zone" id="matSum"></div>
+  <div class="tw" style="margin-top:12px"><table id="matTab"></table></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="matCopy">Copiar tabela p/ Excel</button><button type="button" class="btn" id="matCabos">Dimensionar cabos →</button><button type="button" class="btn primary" id="matDuct">Dimensionar os dutos com a vazão desta máquina →</button></div>
+  <details><summary>De onde vêm os números</summary>
+    <ul style="margin:8px 0 0;padding-left:18px;font-size:13.5px;color:var(--muted)">
+      <li><b>Diâmetros (splitão):</b> tabela do manual 38EX/38EV (catálogo 40DX) e 38EXD, pelo comprimento equivalente CME = CML + nº de conexões × 0,3 m, em 5 faixas (até 84 m). 10 TR usa a coluna de 10 TR; 15 a 30 TR a de 15/20 TR. Condensadora abaixo da evaporadora: líquido 5/8" em todas as faixas. O app avisa se o desnível passa do máximo do manual.</li>
+      <li><b>Parede:</b> tabela do manual por têmpera (mole ou meio-dura/dura): 1/2" 0,70 · 5/8" 0,79 · 1 1/8" 1,14/1,00 · 1 3/8" 1,27/1,14 · 1 5/8" 1,59/1,27 · 1 7/8" 1,77/1,40 mm. Peso = π × (D − e) × e × 8,94 kg/dm³.</li>
+      <li><b>Refrigerante:</b> CF = (CI − CC) + CA, com CA = (CL − 7) × (kg/m do líquido + kg/m da sucção). 25 e 30 TR usam os dados do 38EXD (o manual não traz o 38EX25/30 nessa tabela).</li>
+      <li><b>Óleo:</b> acima de 30 m de linha, por circuito: 38EX10 22,5 · 38EX15 25 · 38EV10 45 · 38EV15 50 ml/m (PVE); 38EX20 e 38EXD 6 ml/m (POE).</li>
+      <li><b>Elétrica:</b> corrente máxima de cada condensadora (compressor + ventilador) e corrente do motor da evaporadora pelos catálogos; onde falta 440 V, estima-se pela de 380 V × 380/440 (marcado como estimado). Motor: cabo para 1,25 × In. Cabos, terra e disjuntor pelo mesmo cálculo da aba <b>Dimensionar cabos</b> (planilha NBR 5410).</li>
+      <li><b>Self:</b> 40BZ — linhas de líquido e descarga por circuito (5 ou 7,5 TR), até 15 m e de 15 a 30 m, ascendente ou não, e carga das linhas + condensador 9CK; 40BR — V.A.C = C.T.R × 0,182 ÷ 1000 e tubo de água por velocidade ≤ 1,8 m/s; corrente máxima do catálogo (380 V = 220 V ÷ 1,73; 440 V = ÷ 2).</li>
+      <li><b>Dreno:</b> PVC 32 mm até 20 TR e 40 mm acima, com sifão e caimento mínimo de 1%.</li>
+    </ul>
+  </details>
+</section>
+<div class="card" id="matEmpty"><h2 style="margin:0 0 6px;font-size:21px">Material para a instalação</h2><p class="lead" style="margin:0">Nenhuma máquina selecionada ainda. Preencha a carga e as condições na aba <b>Seleção da máquina</b> — a lista de material aparece aqui.</p><div class="seltools" style="margin-top:10px"><button type="button" class="btn primary" data-go="sel">Ir para a seleção →</button></div></div>
+<section class="card" style="margin-top:20px"><div class="calc-h"><h2 style="margin:0;font-size:21px">Quantitativos de dutos</h2></div><p class="lead">Da rede montada nas abas <b>Projeto (trechos)</b> e <b>Quantitativos</b>.</p><div id="matDuctQ"></div></section>
 </section>
 
 <!-- LER PROJETO -->
@@ -780,7 +784,7 @@ footer{color:var(--mut);font-size:13px;padding:30px 0}
 <!-- RELATÓRIO -->
 <section id="v-rel" hidden>
   <div class="card noprint">
-    <h2>Baixar relatório</h2>
+    <h2>Relatório completo</h2><p class="hint" style="margin-top:-4px">Reúne a seleção da máquina, a perda de carga dos dutos, o dimensionamento de cabos e os quantitativos (material da instalação + dutos). Os dados vêm das outras abas.</p>
     <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">
       <label>Responsável técnico<input id="rp-resp" placeholder="Nome / CREA"></label>
       <label>Cliente / obra<input id="rp-obra" placeholder="Ex.: Edifício X – Pav. 3"></label>
@@ -789,8 +793,8 @@ footer{color:var(--mut);font-size:13px;padding:30px 0}
     <div class="toolbar">
       <button class="acc" id="dl-pdf">Imprimir / salvar PDF</button>
       <button class="pri" id="dl-html">Baixar relatório (.html)</button>
-      <button id="dl-csv">Baixar planilha (.csv)</button>
-      <button id="dl-json">Baixar projeto (.json)</button>
+      <button id="dl-csv">Baixar planilha de dutos (.csv)</button>
+      <button id="dl-json">Baixar projeto de dutos (.json)</button>
     </div>
     <p class="hint">O CSV abre direto no Excel (separador ";" e vírgula decimal). O .json reabre o projeto em "Salvar / abrir" ou soltando-o em Ler projeto.</p>
   </div>
@@ -999,10 +1003,12 @@ $('cabList').addEventListener('click',e=>{const b=e.target.closest('[data-act]')
 $('cabAdd').addEventListener('click',()=>{st.list.push(NEW());C.save();draw();const l=$('cabList').lastElementChild;if(l)l.scrollIntoView({behavior:'smooth',block:'start'});});
 $('cabSample').addEventListener('click',()=>{st.list.push({...SAMPLE});C.save();draw();});
 $('cabClear').addEventListener('click',()=>{if(!st.list.length||confirm('Remover todos os circuitos?')){st.list=[];C.save();draw();}});
+C.importSel=L=>{st.list=st.list.filter(c=>c.src!=='sel');L.forEach(x=>st.list.push({...NEW(),...x,src:'sel'}));C.save();draw();};
+C.results=()=>st.list.map(c=>({c,r:C.calc(c)}));
 $('cabImport').addEventListener('click',()=>{
   const L=window.CLEMAR&&CLEMAR.matCircuits&&CLEMAR.matCircuits();
   if(!L||!L.length){$('cabImport').textContent='Selecione uma máquina na aba Seleção primeiro';setTimeout(()=>$('cabImport').textContent='Importar circuitos da seleção',2400);return;}
-  L.forEach(x=>st.list.push({...NEW(),...x}));C.save();draw();
+  C.importSel(L);
 });
 $('cabCopy').addEventListener('click',async()=>{
   const nn=x=>String(+(+x).toFixed(2)).replace('.',',');
@@ -2170,9 +2176,10 @@ function matCalc(r,inp){
   const varas=Object.entries(bars).map(([d,m])=>roll?`${d}: ${Math.ceil(m/15)} rolos de 15 m`:`${d}: ${Math.ceil(m/5)} varas de 5 m`);
   return{items,mods,CML,q,carga,oleo,varas,V,kgCu,warn:[...new Set(warn)],info,lines,circ,self:!!r.self};
 }
-let LASTMAT=null;
+let LASTMAT=null,LASTSEL=null;
 function renderMat(r,inp){
   const sec=$('matSec');if(!sec)return;
+  LASTSEL=r&&r.ct!=null?{r,inp}:null;
   if(!r||r.ct==null){sec.classList.add('hide');return}
   sec.classList.remove('hide');
   $('matWho').className='pill '+(r.inv?'iv':'fx');
@@ -2220,10 +2227,12 @@ function matInit(){
     const v=lastEval&&lastEval.inp&&lastEval.inp.vae;if(!(v>0))return;
     if(window.CLEMAR&&CLEMAR.dimFlow)CLEMAR.dimFlow(v/Math.max(1,lastEval.inp.qty||1));
   });
-  $('matCabos').addEventListener('click',()=>{if(window.CLEMAR&&CLEMAR.go){CLEMAR.go('cabos');scrollTo({top:0})}});
+  const cabSel=()=>{const L=CLEMAR.matCircuits&&CLEMAR.matCircuits();if(L&&L.length&&window.CABOS&&CABOS.importSel)CABOS.importSel(L);if(CLEMAR.go){CLEMAR.go('cabos');scrollTo({top:0})}};
+  $('matCabos').addEventListener('click',cabSel);if($('nextCabos'))$('nextCabos').addEventListener('click',cabSel);
   window.CLEMAR=Object.assign(window.CLEMAR||{},{
     matCircuits:()=>{if(!LASTMAT)return null;const q=LASTMAT.q,out=[];for(let k=1;k<=q;k++)LASTMAT.circ.forEach(c=>out.push({...c,circ:c.circ+(q>1?' #'+k:'')}));return out;},
-    refreshSel:()=>{try{render()}catch(e){}}
+    refreshSel:()=>{try{render()}catch(e){}},
+    reportSel:()=>reportSel()
   });
   const pb=$('pedFromDuct');
   if(pb)pb.addEventListener('click',()=>{
@@ -2231,6 +2240,48 @@ function matInit(){
     if(!d||!(d.pa>0)){pb.textContent='Monte a rede na aba Projeto primeiro';setTimeout(()=>pb.textContent='usar a perda de carga calculada na aba Dutos',2200);return}
     const el=$('ped');el.value=String(Math.round(d.pa/9.80665*10)/10).replace('.',',');el.dispatchEvent(new Event('input',{bubbles:true}));
   });
+}
+/* ---------- partes do relatório geral vindas da seleção, do material e dos cabos ---------- */
+function reportSel(){
+  const kw=v=>v==null||!isFinite(v)?'—':`${f0(v)} kcal/h · ${f0(toW(v))} W · ${f2(toTR(v))} TR`;
+  const tb=(h,rows)=>`<div class="scroll"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const out={sel:'<p class="note">Nenhuma máquina selecionada (aba Seleção da máquina).</p>',mat:'<p class="note">Sem material: selecione uma máquina e informe as distâncias.</p>',cab:'',who:''};
+  if(LASTSEL&&lastEval){
+    const {r,inp}=LASTSEL,ev=lastEval.ev;
+    const line=r.self?(r.type==='BW'?'Wall Mounted 50BW':'Self Contained '+r.line):'Splitão '+r.line;
+    out.who=`${inp.qty>1?inp.qty+'× ':''}${r.model} (${line})`;
+    const cond=[['CT necessária',kw(inp.ctReq)+(inp.qty>1?` · ${inp.qty} máquinas (${f0(inp.ctU)} kcal/h cada)`:'')],['CS necessária',isFinite(inp.csReq)?kw(inp.csReq):'não informada'],
+      ['TBS / TBU de entrada',`${f1(inp.tbs)} °C / ${isFinite(inp.tbu)?f1(inp.tbu)+' °C':'—'}`],
+      [r.self&&(r.type==='BRS'||r.type==='BRP')?'Água de entrada no condensador':'TBS externo',`${f1(r.self&&(r.type==='BRS'||r.type==='BRP')?inp.water:inp.text)} °C`],
+      ['Vazão de ar',`${f0(inp.vae)} m³/h`]];
+    if(!r.self)cond.push(['PED / filtragem',`${f1(inp.ped)} mmca · ${esc(inp.filter)}`],['Método',inp.method==='pl'?`planilha da equipe (C.S.C, B.F. ${f2(inp.bf)})${inp.motorOn?'':' · sem desconto do motor'}`:'interpolação completa (4 variáveis)']);
+    else cond.push(['Método','catálogo Carrier (vazão → '+(r.type==='BW'?'TBS':'TBU')+' → temperatura de condensação'+(r.corr?' → C.S.C':'')+')']);
+    let h=`<h3>Condições de projeto</h3>`+tb(['Dado','Valor'],cond);
+    const res=r.self?[['Máquina',`<b>${esc(r.model)}</b> · ${f1(r.size)} TR · ${esc(r.cond)}`],['Circuitos',r.circ.map(x=>f1(x)+' TR').join(' + ')],['CT',kw(r.ct)+` (folga ${f1(r.mct*100)}%)`],
+        [r.corr?'C.S.C (CS corrigida)':'CS',kw(r.cs)+(r.mcs!=null?` (folga ${f1(r.mcs*100)}%)`:'')],...(r.bf!=null?[['B.F. da tabela',f2(r.bf)]]:[]),['T.B.S.S (saída da serpentina)',f1(r.tbss)+' °C'],
+        ...(r.vac!=null?[['Vazão de água (V.A.C)',`${f2(r.vac)} m³/h (C.T.R ${f0(r.ctr)} kcal/h)`]]:[]),...(r.dt!=null?[['Condensador remoto',`C.T.R ${f0(r.ctr)} kcal/h · T.S.C ${f1(r.tsc)} °C · D.T ${f1(r.dt)} °C`]]:[])]
+      :[['Máquina',`<b>${esc(r.model)}</b> · ${r.size} TR${r.tag?' · '+esc(r.tag):''} · ${r.inv?'Inverter':'Fixa'}`],['Condensadora(s)',esc(r.cond)],['CT / CS tabeladas',`${kw(r.ct)} / ${kw(r.cs)}`],
+        ['Motor do ventilador',`${f1(r.motor)} CV${r.heat!=null?` (${f0(r.heat)} kcal/h descontados)`:''}`],['CTF (final)',kw(r.ctf)+(r.mct!=null?` (folga ${f1(r.mct*100)}%)`:'')],['CSF (final)',kw(r.csf)+(r.mcs!=null?` (folga ${f1(r.mcs*100)}%)`:'')],
+        ['Consumo da condensadora',`${f1(r.pec/1000)} kW · EER/IEER ${fe(r.eer)} / ${fe(r.ieer)}`]];
+    h+=`<h3>Máquina selecionada</h3>`+tb(['Item','Valor'],res);
+    if(r.ext&&r.ext.length)h+=`<p class="note">Valores extrapolados fora da tabela: ${esc(r.ext.join(', '))}.</p>`;
+    const ok=ev.rows.filter(x=>x.ok);
+    if(ok.length)h+=`<h3>Máquinas que atendem</h3>`+tb(['Modelo','Tipo','CT final [kcal/h]','CS final [kcal/h]','Folga CT','Folga CS'],ok.map(x=>[`${esc(x.model)}${x.tag?' · '+esc(x.tag):''}${x===r?' ★':''}`,x.self?(x.type==='BW'?'Wall Mounted':'Self'):x.inv?'Inverter':'Fixa',f0(x.ctf),f0(x.csf),`${f1(x.mct*100)}%`,x.mcs!=null?`${f1(x.mcs*100)}%`:'—']));
+    out.sel=h;
+    if(LASTMAT){
+      const o=LASTMAT,qf=(x,un)=>un==='m'?f1(x):un==='kg'||un==='L'?f2(x):f0(Math.ceil(x-1e-9));
+      out.mat=`<p class="sub">Máquina: ${esc(out.who)} · distância ${esc(mat.dist)} m · desnível ${esc(mat.desn)} m · quadro a ${esc(mat.quadro)} m · ${o.V} V · perdas ${esc(mat.perda)}%</p>`+
+        (o.info.length||o.lines.length?`<ul>${[...o.info,...o.lines].map(x=>`<li>${x}</li>`).join('')}</ul>`:'')+
+        (o.warn.length?`<p class="note">Atenção: ${o.warn.map(esc).join(' · ')}</p>`:'')+
+        tb(['Grupo','Item','Especificação','Qtd.','Un.','Observação'],o.items.map(i=>[esc(i.g),esc(i.item),esc(i.spec),`<b>${qf(i.q,i.un)}</b>`,esc(i.un),esc(i.obs)]));
+    }
+  }
+  const R=window.CABOS&&CABOS.results?CABOS.results().filter(x=>!x.r.err):[];
+  out.cab=R.length?tb(['Circuito','De → Para','L [m]','I [A]','FCT / FCA','I corr. [A]','Fase [mm²]','Neutro','Terra','Disjuntor','Iz [A]','ΔV [%]','Critério'],R.map(({c,r})=>[`<b>${esc(c.circ||'—')}</b>`,`${esc(c.de)} → ${esc(c.para)}`,f1(r.L),f1(r.I),`${f2(r.ft)} / ${f2(r.fa)}`,f1(r.Iag),`${r.T>1?r.T+' × ':''}${fS(r.S)}`,r.nN?fS(r.Sn):'—',r.nT?fS(r.St):'—',`${r.In} A`,f1(r.Iz),f2(r.dvR),esc(r.crit)]))+
+    (R.some(x=>x.r.warn.length)?`<p class="note">Avisos: ${R.filter(x=>x.r.warn.length).map(x=>esc((x.c.circ||'—')+': '+x.r.warn.join('; '))).join(' · ')}</p>`:'')+
+    `<p class="note">NBR 5410 — lógica da planilha “Dimensionamento de cabos padrão”: maior seção entre capacidade de condução corrigida (FCT × FCA), queda de tensão e seção mínima, com coordenação corrente ≤ disjuntor ≤ Iz.</p>`
+    :'<p class="note">Nenhum circuito na aba Dimensionar cabos.</p>';
+  return out;
 }
 
 /* ======== Eventos ======== */
@@ -2437,8 +2488,8 @@ $('#cnf-no').addEventListener('click',()=>$('#cnf').close());
 $('#cnf-ok').addEventListener('click',()=>{snap();P={name:'Novo projeto',G:{...P.G},Q:{...P.Q},secs:[newSec({name:'A'})]};syncGlobals();render();$('#cnf').close()});
 
 /* ---------- abas ---------- */
-const TABS=['sel','ler','projeto','quant','dim','tools','rel','ref','cabos'];
-function showTab(t){if(!TABS.includes(t))t='sel';$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('section[id^=v-]').forEach(s=>s.hidden=s.id!=='v-'+t);if(t==='dim')sizing();if(t==='tools')tools();if(t==='rel')report();if(t==='quant')renderQuant()}
+const TABS=['sel','ler','projeto','quant','dim','tools','rel','ref','cabos','mat'];
+function showTab(t){if(!TABS.includes(t))t='sel';$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('section[id^=v-]').forEach(s=>s.hidden=s.id!=='v-'+t);if(t==='dim')sizing();if(t==='tools')tools();if(t==='rel')report();if(t==='mat')matDuctQ();if(t==='quant')renderQuant()}
 const go=t=>{location.hash=t;showTab(t)};
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)});
 addEventListener('hashchange',()=>showTab(location.hash.slice(1)));
@@ -2756,11 +2807,11 @@ $('#rv-app').addEventListener('click',()=>importTo(false));
 $('#rv-rep').addEventListener('click',()=>importTo(true));
 
 /* ---------- relatório ---------- */
-const RCSS=`.report{background:#fff;color:#111;border-radius:16px;padding:clamp(16px,4vw,40px);margin-top:16px;font-size:13px;line-height:1.45}.report h1{font-size:24px;color:#06222e}.report h2{font-size:16px;margin:20px 0 8px;color:#06222e;border-bottom:2px solid #06222e;padding-bottom:4px}.report table{font-size:12px;color:#111}.report th,.report td{border-bottom:1px solid #d5dde0;padding:5px 6px}.report th{color:#4a6773;background:#f2f7f9}.report .meta{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:4px 16px;margin:10px 0}.report .meta b{color:#06222e}.report .tt{font-size:28px;font-weight:700;color:#1f5fbf;font-family:"Space Grotesk",Inter,sans-serif}.report .tot td{font-weight:700;background:#f2f7f9}.report .note{color:#4a6773;font-size:11px}.report td:nth-child(2),.report th:nth-child(2){text-align:left}`;
+const RCSS=`.report{background:#fff;color:#111;border-radius:16px;padding:clamp(16px,4vw,40px);margin-top:16px;font-size:13px;line-height:1.45}.report h1{font-size:24px;color:#06222e}.report h2{font-size:16px;margin:20px 0 8px;color:#06222e;border-bottom:2px solid #06222e;padding-bottom:4px}.report table{font-size:12px;color:#111}.report th,.report td{border-bottom:1px solid #d5dde0;padding:5px 6px}.report th{color:#4a6773;background:#f2f7f9}.report .meta{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:4px 16px;margin:10px 0}.report .meta b{color:#06222e}.report .tt{font-size:28px;font-weight:700;color:#1f5fbf;font-family:"Space Grotesk",Inter,sans-serif}.report .tot td{font-weight:700;background:#f2f7f9}.report .note{color:#4a6773;font-size:11px}.report td:nth-child(2),.report th:nth-child(2){text-align:left}.report h2.part{font-size:18px;background:#0b2545;color:#fff;padding:7px 12px;border:0;border-radius:6px;margin:30px 0 10px}.report h3{font-size:14px;margin:16px 0 6px;color:#0b2545}.report .sub{color:#4a6773;font-size:12px}.report ul{margin:6px 0;padding-left:18px}`;
 {const st=document.createElement('style');st.textContent=RCSS;document.head.appendChild(st)}
 const SHP={rect:'Retangular',round:'Circular',oval:'Oval'};
 const dimTxt=s=>s.shape==='round'?`Ø ${num(s.d)}`:`${num(s.w)} × ${num(s.h)}`;
-function reportBody(){
+function reportDuct(){
   const G=P.G,R=P.secs.map(s=>[s,calc(s,G)]),inc=R.filter(x=>x[0].inc);
   const T=inc.reduce((t,x)=>t+x[1].tot,0),F=inc.reduce((t,x)=>t+x[1].fr,0),C=inc.reduce((t,x)=>t+x[1].ft,0),X=inc.reduce((t,x)=>t+x[1].fx,0);
   const rp=P.rep||{},d=new Date().toLocaleDateString('pt-BR'),mat=MATS[G.mat]?MATS[G.mat][0]:'Personalizado',q=quant();
@@ -2796,12 +2847,26 @@ function reportBody(){
   <h2>Metodologia</h2>
   <p class="note">ASHRAE Handbook – Fundamentals, cap. 21. Diâmetro equivalente: retangular 1,30·(ab)^0,625/(a+b)^0,25; oval 1,55·A^0,625/P^0,25. Fator de atrito pela equação de Colebrook. Perda distribuída Δp/L = f/Deq·ρV²/2; conexões ΣC·ρV²/2 com a velocidade na seção real. Perda total pelo caminho crítico. Quantitativos: área = perímetro × comprimento; bitola pelo maior lado (baixa pressão); peso = espessura × 7,85 + 0,275 kg/m². ${im?'Dados de entrada extraídos automaticamente do projeto e revisados pelo usuário.':''}</p>`;
 }
+
+function splitDuct(){const h=reportDuct(),k='<h2>Quantitativos</h2>',i=h.indexOf(k);if(i<0)return{main:h,q:''};const j=h.indexOf('</table></div>',i)+14;return{main:h.slice(0,i)+h.slice(j),q:h.slice(i+k.length,j)};}
+function reportBody(){
+  const rp=P.rep||{},d=new Date().toLocaleDateString('pt-BR'),C=window.CLEMAR||{};
+  const D=splitDuct(),S=C.reportSel?C.reportSel():{sel:'',mat:'',cab:'',who:''};
+  const hasDuct=P.secs&&P.secs.length;
+  return `<h1>Relatório do projeto</h1>
+  <div class="meta">${rp.obra?`<span>Cliente/obra: <b>${esc(rp.obra)}</b></span>`:''}${rp.sis?`<span>Sistema: <b>${esc(rp.sis)}</b></span>`:''}${rp.resp?`<span>Responsável: <b>${esc(rp.resp)}</b></span>`:''}<span>Data: <b>${d}</b></span>${S.who?`<span>Máquina: <b>${esc(S.who)}</b></span>`:''}<span>Rede de dutos: <b>${esc(P.name||'—')}</b></span></div>
+  <h2 class="part">1. Seleção da máquina</h2>${S.sel}
+  <h2 class="part">2. Dutos – perda de carga</h2>${hasDuct?D.main.replace(/^\s*<h1>[^<]*<\/h1>/,''):'<p class="note">Nenhuma rede de dutos montada (abas Ler projeto / Projeto).</p>'}
+  <h2 class="part">3. Dimensionamento de cabos</h2>${S.cab}
+  <h2 class="part">4. Quantitativos</h2><h3>Material para a instalação da máquina</h3>${S.mat}<h3>Dutos</h3>${hasDuct&&D.q?D.q:'<p class="note">Sem rede de dutos.</p>'}`;
+}
+function matDuctQ(){const el=document.getElementById('matDuctQ');if(!el)return;const D=splitDuct();el.innerHTML=P.secs&&P.secs.length&&D.q?`<div class="report" style="padding:16px;margin:0">${D.q}</div>`:'<p class="lead">Nenhuma rede de dutos montada ainda.</p>';}
 function report(){const rp=P.rep||{};['resp','obra','sis'].forEach(k=>{const el=$('#rp-'+k);if(document.activeElement!==el)el.value=rp[k]||''});$('#report').innerHTML=reportBody()}
 ['resp','obra','sis'].forEach(k=>$('#rp-'+k).addEventListener('input',e=>{P.rep=P.rep||{};P.rep[k]=e.target.value;save();$('#report').innerHTML=reportBody()}));
-const fname=ext=>(P.name||'projeto').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w-]+/g,'_').slice(0,60)+'_perda_de_carga.'+ext;
+const fname=ext=>(P.name||'projeto').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w-]+/g,'_').slice(0,60)+'_relatorio.'+ext;
 function download(txt,name,type){if(DLS){DLS.save({filename:name,data:txt}).then(()=>toast('Salvo: '+name)).catch(()=>toast('Download cancelado'));return}try{const u=URL.createObjectURL(new Blob([txt],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);toast('Baixando '+name)}catch(e){openDlg(txt,'Copie o conteúdo','O download foi bloqueado aqui. Copie o texto abaixo.',false)}}
 $('#dl-html').addEventListener('click',()=>{const css=RCSS+"table{border-collapse:collapse;width:100%}th,td{text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}.scroll{overflow-x:auto}";
-  download(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(P.name)} – Perda de carga</title><style>body{margin:0;background:#eef3f5;font:13px/1.45 Inter,Arial,sans-serif}${css}.report{max-width:1100px;margin:20px auto}@media print{body{background:#fff}.report{margin:0;max-width:none}}</style></head><body><div class="report">${reportBody()}</div></body></html>`,fname('html'),'text/html')});
+  download(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(P.name)} – Relatório</title><style>body{margin:0;background:#eef3f5;font:13px/1.45 Inter,Arial,sans-serif}${css}.report{max-width:1100px;margin:20px auto}@media print{body{background:#fff}.report{margin:0;max-width:none}}</style></head><body><div class="report">${reportBody()}</div></body></html>`,fname('html'),'text/html')});
 $('#dl-csv').addEventListener('click',()=>{const G=P.G,c=v=>typeof v==='number'?String(+v.toFixed(5)).replace('.',','):'"'+String(v).replace(/"/g,'""')+'"';
   const h=['Trecho','Vazão m³/h','Formato','W ou D mm','H mm','Deq mm','L m','V m/s','V seção m/s','Pv Pa','Re','f','Pa/m','Fator flex','Atrito Pa','Soma C','Conexões Pa','Fixas Pa','Total Pa','No total'];
   const rows=P.secs.map(s=>{const o=calc(s,G);return[s.name,o.q,SHP[s.shape],num(s.shape==='round'?s.d:s.w),s.shape==='round'?'':num(s.h),o.deq,num(s.L),o.V,o.Va,o.Pva,Math.round(o.Re),o.f,o.pa,o.k,o.fr,o.sumC,o.ft,o.fx,o.tot,s.inc?'Sim':'Não'].map(c).join(';')});
@@ -2810,11 +2875,12 @@ $('#dl-json').addEventListener('click',()=>download(JSON.stringify(P,null,1),fna
 $('#dl-pdf').addEventListener('click',()=>{report();try{window.print()}catch(e){toast('Impressão bloqueada aqui – use o relatório .html')}});
 
 /* campos aceitam contas: 8500-1700, 3000+2500, 2*1200 */
-const toTxt=()=>document.querySelectorAll('input[type=number]:not(#v-sel input):not(#v-cabos input)').forEach(el=>{el.type='text';el.autocomplete='off';el.classList.add('ex');if(!el.title)el.title='Aceita contas: 8500-1700, 3000+2500, 2*1200'});
+const toTxt=()=>document.querySelectorAll('input[type=number]:not(#v-sel input):not(#v-cabos input):not(#v-mat input)').forEach(el=>{el.type='text';el.autocomplete='off';el.classList.add('ex');if(!el.title)el.title='Aceita contas: 8500-1700, 3000+2500, 2*1200'});
 new MutationObserver(toTxt).observe(document.body,{childList:true,subtree:true});toTxt();
 document.addEventListener('change',e=>{const el=e.target;if(!el.classList||!el.classList.contains('ex'))return;const s=el.value.trim();if(!/[-+*/x×÷()]/i.test(s.replace(/^-/,'')))return;const v=expr(s);if(isFinite(v)){el.value=String(+v.toFixed(4)).replace('.',',');toast(`${s} = ${fmt(v,Number.isInteger(v)?0:2)}`)}else toast('Conta inválida: '+s)},true);
 
 window.CLEMAR=Object.assign(window.CLEMAR||{},{
+  ductQuant:()=>matDuctQ(),
   go:t=>go(t),
   dimFlow:q=>{$('#d-q').value=String(Math.round(q));go('dim');scrollTo({top:0,behavior:'smooth'})},
   duct:()=>{try{const q=quant();return{q:q.qfan,pa:q.pfan}}catch(e){return null}}
@@ -2824,12 +2890,13 @@ syncGlobals();render();showTab(location.hash.slice(1));capInit();
 </script>
 <script>
 (()=>{const $=i=>document.getElementById(i),tabs=$('tabs');
-const upd=()=>{const on=tabs.querySelector('button.on');if(!on)return;$('pageTitle').textContent=on.dataset.title;$('pageCrumb').textContent=on.dataset.t==='sel'?'Ar-condicionado':on.dataset.t==='cabos'?'Elétrica':'Dutos';document.title=on.dataset.title+' – Clemar';};
+const upd=()=>{const on=tabs.querySelector('button.on');if(!on)return;$('pageTitle').textContent=on.dataset.title;$('pageCrumb').textContent=on.dataset.g||'';document.title=on.dataset.title+' – Clemar';};
 new MutationObserver(upd).observe(tabs,{subtree:true,attributes:true,attributeFilter:['class']});upd();
 const close=()=>{document.body.classList.remove('nav-open');$('menuBtn').setAttribute('aria-expanded','false')};
 $('menuBtn').addEventListener('click',()=>{const o=document.body.classList.toggle('nav-open');$('menuBtn').setAttribute('aria-expanded',String(o))});
 $('scrim').addEventListener('click',close);addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-tabs.addEventListener('click',e=>{if(e.target.closest('button')){close();scrollTo({top:0})}});})();
+tabs.addEventListener('click',e=>{if(e.target.closest('button')){close();scrollTo({top:0})}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b&&window.CLEMAR&&CLEMAR.go){CLEMAR.go(b.dataset.go);scrollTo({top:0})}});})();
 </script>
 </body>
 </html>

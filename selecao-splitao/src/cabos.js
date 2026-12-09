@@ -148,10 +148,12 @@ $('cabList').addEventListener('click',e=>{const b=e.target.closest('[data-act]')
 $('cabAdd').addEventListener('click',()=>{st.list.push(NEW());C.save();draw();const l=$('cabList').lastElementChild;if(l)l.scrollIntoView({behavior:'smooth',block:'start'});});
 $('cabSample').addEventListener('click',()=>{st.list.push({...SAMPLE});C.save();draw();});
 $('cabClear').addEventListener('click',()=>{if(!st.list.length||confirm('Remover todos os circuitos?')){st.list=[];C.save();draw();}});
+C.importSel=L=>{st.list=st.list.filter(c=>c.src!=='sel');L.forEach(x=>st.list.push({...NEW(),...x,src:'sel'}));C.save();draw();};
+C.results=()=>st.list.map(c=>({c,r:C.calc(c)}));
 $('cabImport').addEventListener('click',()=>{
   const L=window.CLEMAR&&CLEMAR.matCircuits&&CLEMAR.matCircuits();
   if(!L||!L.length){$('cabImport').textContent='Selecione uma máquina na aba Seleção primeiro';setTimeout(()=>$('cabImport').textContent='Importar circuitos da seleção',2400);return;}
-  L.forEach(x=>st.list.push({...NEW(),...x}));C.save();draw();
+  C.importSel(L);
 });
 $('cabCopy').addEventListener('click',async()=>{
   const nn=x=>String(+(+x).toFixed(2)).replace('.',',');

@@ -169,9 +169,10 @@ function matCalc(r,inp){
   const varas=Object.entries(bars).map(([d,m])=>roll?`${d}: ${Math.ceil(m/15)} rolos de 15 m`:`${d}: ${Math.ceil(m/5)} varas de 5 m`);
   return{items,mods,CML,q,carga,oleo,varas,V,kgCu,warn:[...new Set(warn)],info,lines,circ,self:!!r.self};
 }
-let LASTMAT=null;
+let LASTMAT=null,LASTSEL=null;
 function renderMat(r,inp){
   const sec=$('matSec');if(!sec)return;
+  LASTSEL=r&&r.ct!=null?{r,inp}:null;
   if(!r||r.ct==null){sec.classList.add('hide');return}
   sec.classList.remove('hide');
   $('matWho').className='pill '+(r.inv?'iv':'fx');
@@ -219,10 +220,12 @@ function matInit(){
     const v=lastEval&&lastEval.inp&&lastEval.inp.vae;if(!(v>0))return;
     if(window.CLEMAR&&CLEMAR.dimFlow)CLEMAR.dimFlow(v/Math.max(1,lastEval.inp.qty||1));
   });
-  $('matCabos').addEventListener('click',()=>{if(window.CLEMAR&&CLEMAR.go){CLEMAR.go('cabos');scrollTo({top:0})}});
+  const cabSel=()=>{const L=CLEMAR.matCircuits&&CLEMAR.matCircuits();if(L&&L.length&&window.CABOS&&CABOS.importSel)CABOS.importSel(L);if(CLEMAR.go){CLEMAR.go('cabos');scrollTo({top:0})}};
+  $('matCabos').addEventListener('click',cabSel);if($('nextCabos'))$('nextCabos').addEventListener('click',cabSel);
   window.CLEMAR=Object.assign(window.CLEMAR||{},{
     matCircuits:()=>{if(!LASTMAT)return null;const q=LASTMAT.q,out=[];for(let k=1;k<=q;k++)LASTMAT.circ.forEach(c=>out.push({...c,circ:c.circ+(q>1?' #'+k:'')}));return out;},
-    refreshSel:()=>{try{render()}catch(e){}}
+    refreshSel:()=>{try{render()}catch(e){}},
+    reportSel:()=>reportSel()
   });
   const pb=$('pedFromDuct');
   if(pb)pb.addEventListener('click',()=>{
@@ -230,4 +233,46 @@ function matInit(){
     if(!d||!(d.pa>0)){pb.textContent='Monte a rede na aba Projeto primeiro';setTimeout(()=>pb.textContent='usar a perda de carga calculada na aba Dutos',2200);return}
     const el=$('ped');el.value=String(Math.round(d.pa/9.80665*10)/10).replace('.',',');el.dispatchEvent(new Event('input',{bubbles:true}));
   });
+}
+/* ---------- partes do relatório geral vindas da seleção, do material e dos cabos ---------- */
+function reportSel(){
+  const kw=v=>v==null||!isFinite(v)?'—':`${f0(v)} kcal/h · ${f0(toW(v))} W · ${f2(toTR(v))} TR`;
+  const tb=(h,rows)=>`<div class="scroll"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const out={sel:'<p class="note">Nenhuma máquina selecionada (aba Seleção da máquina).</p>',mat:'<p class="note">Sem material: selecione uma máquina e informe as distâncias.</p>',cab:'',who:''};
+  if(LASTSEL&&lastEval){
+    const {r,inp}=LASTSEL,ev=lastEval.ev;
+    const line=r.self?(r.type==='BW'?'Wall Mounted 50BW':'Self Contained '+r.line):'Splitão '+r.line;
+    out.who=`${inp.qty>1?inp.qty+'× ':''}${r.model} (${line})`;
+    const cond=[['CT necessária',kw(inp.ctReq)+(inp.qty>1?` · ${inp.qty} máquinas (${f0(inp.ctU)} kcal/h cada)`:'')],['CS necessária',isFinite(inp.csReq)?kw(inp.csReq):'não informada'],
+      ['TBS / TBU de entrada',`${f1(inp.tbs)} °C / ${isFinite(inp.tbu)?f1(inp.tbu)+' °C':'—'}`],
+      [r.self&&(r.type==='BRS'||r.type==='BRP')?'Água de entrada no condensador':'TBS externo',`${f1(r.self&&(r.type==='BRS'||r.type==='BRP')?inp.water:inp.text)} °C`],
+      ['Vazão de ar',`${f0(inp.vae)} m³/h`]];
+    if(!r.self)cond.push(['PED / filtragem',`${f1(inp.ped)} mmca · ${esc(inp.filter)}`],['Método',inp.method==='pl'?`planilha da equipe (C.S.C, B.F. ${f2(inp.bf)})${inp.motorOn?'':' · sem desconto do motor'}`:'interpolação completa (4 variáveis)']);
+    else cond.push(['Método','catálogo Carrier (vazão → '+(r.type==='BW'?'TBS':'TBU')+' → temperatura de condensação'+(r.corr?' → C.S.C':'')+')']);
+    let h=`<h3>Condições de projeto</h3>`+tb(['Dado','Valor'],cond);
+    const res=r.self?[['Máquina',`<b>${esc(r.model)}</b> · ${f1(r.size)} TR · ${esc(r.cond)}`],['Circuitos',r.circ.map(x=>f1(x)+' TR').join(' + ')],['CT',kw(r.ct)+` (folga ${f1(r.mct*100)}%)`],
+        [r.corr?'C.S.C (CS corrigida)':'CS',kw(r.cs)+(r.mcs!=null?` (folga ${f1(r.mcs*100)}%)`:'')],...(r.bf!=null?[['B.F. da tabela',f2(r.bf)]]:[]),['T.B.S.S (saída da serpentina)',f1(r.tbss)+' °C'],
+        ...(r.vac!=null?[['Vazão de água (V.A.C)',`${f2(r.vac)} m³/h (C.T.R ${f0(r.ctr)} kcal/h)`]]:[]),...(r.dt!=null?[['Condensador remoto',`C.T.R ${f0(r.ctr)} kcal/h · T.S.C ${f1(r.tsc)} °C · D.T ${f1(r.dt)} °C`]]:[])]
+      :[['Máquina',`<b>${esc(r.model)}</b> · ${r.size} TR${r.tag?' · '+esc(r.tag):''} · ${r.inv?'Inverter':'Fixa'}`],['Condensadora(s)',esc(r.cond)],['CT / CS tabeladas',`${kw(r.ct)} / ${kw(r.cs)}`],
+        ['Motor do ventilador',`${f1(r.motor)} CV${r.heat!=null?` (${f0(r.heat)} kcal/h descontados)`:''}`],['CTF (final)',kw(r.ctf)+(r.mct!=null?` (folga ${f1(r.mct*100)}%)`:'')],['CSF (final)',kw(r.csf)+(r.mcs!=null?` (folga ${f1(r.mcs*100)}%)`:'')],
+        ['Consumo da condensadora',`${f1(r.pec/1000)} kW · EER/IEER ${fe(r.eer)} / ${fe(r.ieer)}`]];
+    h+=`<h3>Máquina selecionada</h3>`+tb(['Item','Valor'],res);
+    if(r.ext&&r.ext.length)h+=`<p class="note">Valores extrapolados fora da tabela: ${esc(r.ext.join(', '))}.</p>`;
+    const ok=ev.rows.filter(x=>x.ok);
+    if(ok.length)h+=`<h3>Máquinas que atendem</h3>`+tb(['Modelo','Tipo','CT final [kcal/h]','CS final [kcal/h]','Folga CT','Folga CS'],ok.map(x=>[`${esc(x.model)}${x.tag?' · '+esc(x.tag):''}${x===r?' ★':''}`,x.self?(x.type==='BW'?'Wall Mounted':'Self'):x.inv?'Inverter':'Fixa',f0(x.ctf),f0(x.csf),`${f1(x.mct*100)}%`,x.mcs!=null?`${f1(x.mcs*100)}%`:'—']));
+    out.sel=h;
+    if(LASTMAT){
+      const o=LASTMAT,qf=(x,un)=>un==='m'?f1(x):un==='kg'||un==='L'?f2(x):f0(Math.ceil(x-1e-9));
+      out.mat=`<p class="sub">Máquina: ${esc(out.who)} · distância ${esc(mat.dist)} m · desnível ${esc(mat.desn)} m · quadro a ${esc(mat.quadro)} m · ${o.V} V · perdas ${esc(mat.perda)}%</p>`+
+        (o.info.length||o.lines.length?`<ul>${[...o.info,...o.lines].map(x=>`<li>${x}</li>`).join('')}</ul>`:'')+
+        (o.warn.length?`<p class="note">Atenção: ${o.warn.map(esc).join(' · ')}</p>`:'')+
+        tb(['Grupo','Item','Especificação','Qtd.','Un.','Observação'],o.items.map(i=>[esc(i.g),esc(i.item),esc(i.spec),`<b>${qf(i.q,i.un)}</b>`,esc(i.un),esc(i.obs)]));
+    }
+  }
+  const R=window.CABOS&&CABOS.results?CABOS.results().filter(x=>!x.r.err):[];
+  out.cab=R.length?tb(['Circuito','De → Para','L [m]','I [A]','FCT / FCA','I corr. [A]','Fase [mm²]','Neutro','Terra','Disjuntor','Iz [A]','ΔV [%]','Critério'],R.map(({c,r})=>[`<b>${esc(c.circ||'—')}</b>`,`${esc(c.de)} → ${esc(c.para)}`,f1(r.L),f1(r.I),`${f2(r.ft)} / ${f2(r.fa)}`,f1(r.Iag),`${r.T>1?r.T+' × ':''}${fS(r.S)}`,r.nN?fS(r.Sn):'—',r.nT?fS(r.St):'—',`${r.In} A`,f1(r.Iz),f2(r.dvR),esc(r.crit)]))+
+    (R.some(x=>x.r.warn.length)?`<p class="note">Avisos: ${R.filter(x=>x.r.warn.length).map(x=>esc((x.c.circ||'—')+': '+x.r.warn.join('; '))).join(' · ')}</p>`:'')+
+    `<p class="note">NBR 5410 — lógica da planilha “Dimensionamento de cabos padrão”: maior seção entre capacidade de condução corrigida (FCT × FCA), queda de tensão e seção mínima, com coordenação corrente ≤ disjuntor ≤ Iz.</p>`
+    :'<p class="note">Nenhum circuito na aba Dimensionar cabos.</p>';
+  return out;
 }
