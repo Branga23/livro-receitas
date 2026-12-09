@@ -390,6 +390,35 @@ drep("    const r=await SAMPLE(LASTMSGS.length===1?LASTMSGS[0].content:LASTMSGS,
 drep("if(r.truncated)IMP.pendencias.unshift('A resposta do Claude veio cortada; alguns trechos podem faltar.');",
      "if(r.truncated||JSONFIX)IMP.pendencias.unshift(r.truncated?'A resposta do Claude veio cortada; os últimos itens podem faltar. Se o projeto for grande, leia por partes (pavimento a pavimento) e use “Adicionar ao projeto”.':'A resposta do Claude veio com o JSON malformado e foi consertada automaticamente: confira os últimos itens de cada tabela.');")
 
+
+# ---- padrão de nomes dos trechos + legenda ----
+drep('prefixe o nome dos trechos e circuitos com o pavimento (ex.: "1PAV-A", "2PAV-A", "COB-A"); em "obs" do trecho diga de qual prancha veio.',
+     'nomeie os trechos no padrão PAVIMENTO-EQUIPAMENTO-SISTEMA-TRECHO, separado por hífen: pavimento (SUB1, TER, MEZ, 1PAV, 2PAV…, COB), tag do equipamento atendido sem hífen (SC06, AHU01, FC03), sistema (I = insuflamento, R = retorno, AE = ar externo/renovação, EX = exaustão) e trecho (A, B, C… a partir do equipamento, ou o nome da planta). Ex.: 1PAV-SC06-I-A. Omita a parte que não se aplica (ex.: projeto de um pavimento só). Nos circuitos elétricos, prefixe com o pavimento (ex.: 1PAV-QF01-C3). Em "obs" do trecho diga de qual prancha veio.')
+LEGJS = r"""
+const NM_PAV=s=>{let m;if(m=s.match(/^(\d+)PAV$/))return m[1]+'º pavimento';if(s==='TER'||s==='TERREO')return 'Térreo';if(s==='COB')return 'Cobertura';if(m=s.match(/^SUB(\d*)$/))return (m[1]||'1')+'º subsolo';if(s==='MEZ')return 'Mezanino';if(m=s.match(/^(\d+)SS$/))return m[1]+'º subsolo';return null};
+const NM_SIS={I:'Insuflamento',INS:'Insuflamento',R:'Retorno',RET:'Retorno',AE:'Ar externo / renovação',RN:'Ar externo / renovação',EX:'Exaustão',EXA:'Exaustão',EXT:'Exaustão'};
+function nmDecode(n){const ps=String(n||'').toUpperCase().split('-').map(x=>x.trim()).filter(Boolean);if(ps.length<2)return null;const o=[];
+  ps.forEach((x,i)=>{const pv=NM_PAV(x);if(pv&&i<ps.length-1){o.push(['Pavimento',pv]);return}if(NM_SIS[x]&&i>0){o.push(['Sistema',NM_SIS[x]]);return}
+    const e=x.match(/^([A-Z]{1,4})(\d{1,3}[A-Z]?)$/);if(e&&i<ps.length-1){o.push(['Equipamento',e[1]+'-'+e[2]]);return}
+    o.push([i===ps.length-1?'Trecho':'Parte',x])});return o}
+function nmLegend(names){const ex=names.find(n=>(nmDecode(n)||[]).length>=3)||names.find(n=>nmDecode(n));if(!ex)return '';
+  const d=nmDecode(ex);
+  return `<details class="card nmleg" style="margin-top:12px" open><summary style="font-weight:600;cursor:pointer;min-height:32px">Legenda dos nomes dos trechos</summary>
+  <p style="margin:6px 0 10px"><b class="num">${esc(ex)}</b> = ${d.map(p=>`<span class="chip">${esc(p[0])}: ${esc(p[1])}</span>`).join(' ')}</p>
+  <div class="scroll"><table class="rvt" style="min-width:0"><tbody>
+  <tr><th style="text-align:left;vertical-align:top">Pavimento</th><td style="text-align:left;white-space:normal">SUB1 = 1º subsolo · TER = térreo · MEZ = mezanino · 1PAV, 2PAV… = 1º, 2º pavimento · COB = cobertura</td></tr>
+  <tr><th style="text-align:left;vertical-align:top">Equipamento</th><td style="text-align:left;white-space:normal">tag da máquina atendida, sem hífen: SC06 = SC-06 (self contained), AHU01 = AHU-01 (climatizadora), FC03 = fancoil FC-03, SP01 = splitão SP-01, WM01 = wall mounted</td></tr>
+  <tr><th style="text-align:left;vertical-align:top">Sistema</th><td style="text-align:left;white-space:normal">I = insuflamento · R = retorno · AE = ar externo / renovação · EX = exaustão</td></tr>
+  <tr><th style="text-align:left;vertical-align:top">Trecho</th><td style="text-align:left;white-space:normal">A, B, C… contados a partir da máquina em direção aos terminais (ou o nome que está na planta)</td></tr>
+  </tbody></table></div><p class="hint" style="margin:8px 0 0">Passe o mouse (ou toque) no nome do trecho para ver o significado. Partes que não se aplicam são omitidas (ex.: projeto de um pavimento só).</p></details>`}
+const nmTitle=n=>{const d=nmDecode(n);return d?d.map(p=>p[0]+': '+p[1]).join(' · '):''};
+"""
+drep("function render(){$('#secs').innerHTML=", LEGJS + "function render(){{const el=$('#nmLeg');if(el)el.innerHTML=nmLegend(P.secs.map(s=>s.name||''));}$('#secs').innerHTML=")
+drep("  rvExtra(r);\n", "  rvExtra(r);\n  {const el=$('#rv-leg');if(el)el.innerHTML=nmLegend(T.map(t=>t.nome));$$('#rv-tab input[data-rk=nome]').forEach(i=>i.title=nmTitle(i.value));}\n")
+drep('<input class="nm" data-k="name" value="${esc(s.name)}" aria-label="Nome do trecho">','<input class="nm" data-k="name" value="${esc(s.name)}" title="${esc(nmTitle(s.name))}" aria-label="Nome do trecho">')
+bod('<div id="secs"></div>', '<div id="nmLeg"></div><div id="secs"></div>')
+bod('<div id="rv-extra"></div>', '<div id="rv-leg"></div><div id="rv-extra"></div>')
+
 djs = '(()=>{' + djs.strip()[1:-1] + '})();'
 
 head = '''<!DOCTYPE html>
