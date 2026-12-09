@@ -54,14 +54,46 @@ dcss = dcss.replace('#ff2e7e', '#1f5fbf')
 # cabeçalho da marca e ajustes da aba de seleção
 EXTRA = '''
 /* COLOUR: padrão Clemar provisório — azul-marinho #0b2545, cinza-azulado, destaque azul #1f5fbf (trocar aqui pelos códigos oficiais) */
-.brand{background:var(--navy);color:#fff}
-.brand .wrap{display:flex;gap:16px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;padding-top:20px;padding-bottom:18px}
-.brand .co{font:600 12px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.75;margin-bottom:8px}
-.brand h1{color:#fff}
-.brand .sub{color:#c9d6e6}
-.brand button{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.3)}
-.brand button:hover{border-color:#fff}
-nav.tabs .grp{flex:none;align-self:center;font-size:12px;color:var(--mut);padding:0 4px 0 10px;white-space:nowrap}
+/* ---- estrutura: menu lateral + conteúdo ---- */
+.shell{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--navy);color:#fff;display:flex;flex-direction:column;padding:20px 12px 16px;z-index:30}
+.sbrand{padding:0 10px 14px;border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:6px}
+.sbrand .co{font:600 11px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8ea3bd;margin-bottom:6px}
+.sbrand b{font:700 20px/1.15 "Space Grotesk",Inter,sans-serif;display:block}
+.side nav.tabs{position:static;display:flex;flex-direction:column;gap:2px;padding:0;background:none;overflow:visible;z-index:auto}
+.side nav.tabs button{display:flex;gap:11px;align-items:center;width:100%;min-height:42px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:#c9d6e6;text-align:left;font-weight:500;font-size:15px}
+.side nav.tabs button svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.side nav.tabs button:hover{background:rgba(255,255,255,.07);color:#fff}
+.side nav.tabs button.on{background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 3px 0 0 #6aa3ff}
+.side .grp{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#8ea3bd;padding:16px 12px 6px}
+.side .sfoot{margin-top:auto;padding:14px 4px 0;border-top:1px solid rgba(255,255,255,.12)}
+.side .sfoot button{width:100%;background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.2)}
+.side .sfoot button:hover{border-color:#fff}
+.main{min-width:0;container-type:inline-size;container-name:main}
+.main>.wrap{max-width:1320px;padding:0 clamp(14px,2.6vw,36px)}
+.top{display:flex;align-items:center;gap:12px;padding:22px 0 12px}
+.top h1{font-size:clamp(24px,3vw,34px)}
+.top .crumb{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);font-weight:600}
+#menuBtn{display:none;flex:none;width:44px;padding:0;font-size:20px}
+.scrim{display:none}
+@media(max-width:900px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  .side{position:fixed;left:0;top:0;bottom:0;height:auto;width:min(290px,86vw);transform:translateX(-102%);transition:transform .22s ease;box-shadow:0 0 40px #0006}
+  body.nav-open .side{transform:none}
+  body.nav-open .scrim{display:block;position:fixed;inset:0;background:#0b254566;z-index:25}
+  #menuBtn{display:inline-grid;place-items:center}
+  .top{position:sticky;top:0;z-index:20;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:10px}
+  .top h1{font-size:21px}
+}
+/* telas: quebras pela largura útil do conteúdo (não da janela) */
+@container main (max-width:760px){#v-sel .grid{grid-template-columns:minmax(0,1fr)!important}#v-sel aside .sticky{position:static}}
+#v-sel .fields{align-items:start}
+#v-sel .f label{min-height:2.7em;display:flex!important;align-items:flex-end;line-height:1.3}
+#v-sel .pick .big{overflow-wrap:anywhere}
+#v-sel .sumbox{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))!important}
+@container main (max-width:760px){.hero,.ler{grid-template-columns:minmax(0,1fr)}.drop{min-height:220px}}
+@container main (max-width:560px){#v-sel .sumbox{grid-template-columns:minmax(0,1fr)!important}#v-sel .fields{grid-template-columns:minmax(0,1fr)!important}#v-sel .f label{min-height:0}#v-sel .card,.card{padding:14px}.qhero,.two{grid-template-columns:minmax(0,1fr)}}
+@media print{.side,.scrim,.top{display:none!important}.shell{display:block}}
 #v-sel{--cobalt:light-dark(#0b2545,#2f6fd6);--accent:var(--acc);--zone:var(--soft);--muted:var(--mut);
   --okbg:light-dark(#e7f6ec,#0f2a1b);--bad:light-dark(#b42318,#f87171);--badbg:light-dark(#fdecea,#2c1414);--warnbg:light-dark(#fff6df,#2b2210);
   --inv:light-dark(#5b3fa8,#b9a2ff);--invbg:light-dark(#f1edfb,#1f1938);font-size:15px;padding-top:6px}
@@ -71,7 +103,6 @@ nav.tabs .grp{flex:none;align-self:center;font-size:12px;color:var(--mut);paddin
 #v-sel label{color:var(--ink)}
 #v-sel .seltools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
 #v-sel .btn.primary{color:#fff}
-@media print{.brand{display:none!important}}
 '''
 CSS = dcss + EXTRA + '\n/* ---- seleção de splitão (escopo #v-sel) ---- */\n' + scss
 
@@ -115,22 +146,33 @@ SEL = '<section id="v-sel">\n<div class="seltools">' + tools.strip() + '</div>\n
 
 dbody = D[D.index('<body>') + 6: D.index('<script>')]
 dbody = re.sub(r'<header>.*?</header>', '', dbody, count=1, flags=re.S).replace('#ff2e7e', '#1f5fbf')
-dbody = dbody.replace('<nav class="tabs" id="tabs">',
-  '<nav class="tabs" id="tabs">\n  <button data-t="sel">Seleção da máquina</button>\n  <span class="grp">Dutos:</span>', 1)
-dbody = dbody.replace('<button data-t="ler">Ler projeto</button>', '<button data-t="ler">Ler projeto de dutos</button>', 1)
+IC = {
+ 'sel':'<path d="M3 7h18v10H3z"/><path d="M7 11h4M15 10v4M13 12h4"/>',
+ 'ler':'<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h4"/>',
+ 'projeto':'<path d="M3 12h7v6h11M10 12V6h8"/>',
+ 'quant':'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+ 'dim':'<path d="M3 21 21 3M7 21l-4-4M21 7l-4-4M10 10l4 4"/>',
+ 'tools':'<path d="M14 7a4 4 0 0 0-5 5l-6 6 3 3 6-6a4 4 0 0 0 5-5l-3 3-3-3z"/>',
+ 'rel':'<path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+ 'ref':'<path d="M4 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H4zM20 4h-6"/><path d="M20 4v15h-6"/>'}
+TT = {'sel':'Seleção da máquina','ler':'Ler projeto','projeto':'Projeto (trechos)','quant':'Quantitativos','dim':'Dimensionar duto','tools':'Ferramentas','rel':'Relatório','ref':'Referência'}
+nav_m = re.search(r'<nav class="tabs" id="tabs">.*?</nav>', dbody, flags=re.S)
+dbody = dbody[:nav_m.start()] + dbody[nav_m.end():]
+def nb(k): return f'<button data-t="{k}" data-title="{TT[k]}"><svg viewBox="0 0 24 24" aria-hidden="true">{IC[k]}</svg><span>{TT[k]}</span></button>'
+NAV = ('<nav class="tabs" id="tabs" aria-label="Menu">\n<div class="grp">Splitão</div>' + nb('sel') +
+       '<div class="grp">Dutos</div>' + ''.join(nb(k) for k in ['ler','projeto','quant','dim','tools','rel','ref']) + '</nav>')
+SIDEBAR = ('<aside class="side" id="side">\n<div class="sbrand"><div class="co">Clemar Engenharia</div><b>Splitão e dutos</b></div>\n' + NAV +
+           '\n<div class="sfoot"><button id="btnTheme" type="button" aria-label="Alternar tema claro/escuro">◐ Tema claro/escuro</button></div>\n</aside>\n<div class="scrim" id="scrim"></div>\n')
+TOP = '<header class="top"><button id="menuBtn" type="button" aria-label="Abrir menu" aria-controls="side">☰</button><div><div class="crumb" id="pageCrumb">Splitão</div><h1 id="pageTitle">Seleção da máquina</h1></div></header>\n'
+# conteúdo: .wrap até o fim do </div> que fecha antes dos dialogs
+wi = dbody.index('<div class="wrap">'); we = dbody.index('</footer>') + len('</footer>')
+we = dbody.index('</div>', we) + len('</div>')
+inner = dbody[wi:we].replace('<div class="wrap">', '<div class="wrap">\n' + TOP, 1)
+dbody = dbody[:wi] + '<div class="shell">\n' + SIDEBAR + '<div class="main">\n' + inner + '\n</div>\n</div>\n' + dbody[we:]
 dbody = dbody.replace('<!-- LER PROJETO -->', SEL + '\n<!-- LER PROJETO -->', 1)
 dbody = dbody.replace('<footer>', '<footer>Seleção de splitão: método da planilha “Interpolação – Correção de Calor”, tabelas do catálogo Carrier Ecosplit. Dutos: ', 1)
-HEADER = '''<header class="brand">
-  <div class="wrap">
-    <div>
-      <div class="co">Clemar Engenharia</div>
-      <h1>Splitão e dutos</h1>
-      <p class="sub">Selecione a máquina pela carga térmica (relatório HAP/E20 ou dados manuais), veja o material da instalação e dimensione a rede de dutos — tudo no mesmo lugar.</p>
-    </div>
-    <div><button id="btnTheme" type="button" aria-label="Alternar tema claro/escuro">◐ Tema</button></div>
-  </div>
-</header>
-'''
+HEADER = ''
+
 
 # ---------------- JS ----------------
 sjs = between(S, '<script>', '</script>')
@@ -173,6 +215,13 @@ head = '''<!DOCTYPE html>
    IDEA: da carga térmica à máquina, ao material da instalação e à rede de dutos
    LAYOUT: faixa azul-marinho com a marca; abas Seleção da máquina → Dutos (ler, projeto, quantitativos, dimensionar, ferramentas, relatório, referência) */
 '''
-html = head + CSS + '\n</style>\n</head>\n<body>\n' + HEADER + dbody + '<script>\n' + sjs + '\n</script>\n<script>\n' + djs + '\n</script>\n</body>\n</html>\n'
+NAVJS = '''(()=>{const $=i=>document.getElementById(i),tabs=$('tabs');
+const upd=()=>{const on=tabs.querySelector('button.on');if(!on)return;$('pageTitle').textContent=on.dataset.title;$('pageCrumb').textContent=on.dataset.t==='sel'?'Splitão':'Dutos';document.title=on.dataset.title+' – Clemar';};
+new MutationObserver(upd).observe(tabs,{subtree:true,attributes:true,attributeFilter:['class']});upd();
+const close=()=>{document.body.classList.remove('nav-open');$('menuBtn').setAttribute('aria-expanded','false')};
+$('menuBtn').addEventListener('click',()=>{const o=document.body.classList.toggle('nav-open');$('menuBtn').setAttribute('aria-expanded',String(o))});
+$('scrim').addEventListener('click',close);addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+tabs.addEventListener('click',e=>{if(e.target.closest('button')){close();scrollTo({top:0})}});})();'''
+html = head + CSS + '\n</style>\n</head>\n<body>\n' + HEADER + dbody + '<script>\n' + sjs + '\n</script>\n<script>\n' + djs + '\n</script>\n<script>\n' + NAVJS + '\n</script>\n</body>\n</html>\n'
 open(OUT, 'w', encoding='utf-8').write(html)
 print(len(html))
