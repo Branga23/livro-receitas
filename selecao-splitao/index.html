@@ -125,6 +125,8 @@ details summary{cursor:pointer;font-weight:600}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
 h2.sec{font-size:21px;margin:26px 0 10px}
 .hide{display:none}
+.chk{display:flex!important;gap:8px;align-items:flex-start;font-weight:600;cursor:pointer}.chk input{margin-top:3px;width:16px;height:16px;accent-color:var(--cobalt)}
+.blk{margin:10px 0}.blk td.lab{font-weight:600;color:var(--muted)}.blk tr.des td{background:var(--okbg);font-weight:600}
 .v3d{position:relative;height:clamp(320px,52vw,480px);border-radius:12px;background:radial-gradient(ellipse at 50% 35%,var(--card),var(--zone));border:1px solid var(--line);overflow:hidden}
 .v3d canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}
 .v3d canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--accent)}
@@ -159,7 +161,7 @@ h2.sec{font-size:21px;margin:26px 0 10px}
       <div class="f">
         <label for="ct">Capacidade total necessária (CT)</label>
         <div class="in"><input id="ct" inputmode="decimal" placeholder="ex.: 49000"><select id="unit" class="unit" aria-label="Unidade da carga">
-          <option value="kcal">kcal/h</option><option value="tr">TR</option><option value="btu">BTU/h</option><option value="kw">kW</option></select></div>
+          <option value="kcal">kcal/h</option><option value="w">W</option><option value="kw">kW</option><option value="tr">TR</option><option value="btu">BTU/h</option></select></div>
         <span class="conv" id="ctConv"></span><span class="err" id="ctErr"></span>
       </div>
       <div class="f">
@@ -167,8 +169,13 @@ h2.sec{font-size:21px;margin:26px 0 10px}
         <div class="in"><input id="cs" inputmode="decimal" placeholder="opcional"><span class="u" id="csUnit">kcal/h</span></div>
         <span class="conv" id="csConv"></span><span class="err" id="csErr"></span>
       </div>
+      <div class="f">
+        <label for="qty">Quantidade de máquinas</label>
+        <div class="in"><input id="qty" inputmode="numeric" placeholder="1"><span class="u">un.</span></div>
+        <span class="hint">A carga é dividida entre elas, como na planilha</span><span class="err" id="qtyErr"></span>
+      </div>
     </div>
-    <div class="zone"><b>Dica:</b> 1 TR = 3.024 kcal/h = 12.000 BTU/h ≈ 3,52 kW. Se só tiver a CT, um escritório típico tem fator de calor sensível (CS/CT) entre 0,75 e 0,85.</div>
+    <div class="zone"><b>Conversões (as mesmas da planilha):</b> W = kcal/h ÷ 0,86 · TR = W ÷ 3.517 (1 TR ≈ 3.025 kcal/h = 12.000 BTU/h). Se só tiver a CT, um escritório típico tem fator de calor sensível (CS/CT) entre 0,75 e 0,85.</div>
   </section>
 
   <section class="card">
@@ -236,12 +243,35 @@ h2.sec{font-size:21px;margin:26px 0 10px}
     </div>
     <div class="zone" id="lineInfo"></div>
   </section>
+
+  <section class="card">
+    <div class="step-h"><span class="n">5</span><h2>Método de cálculo</h2></div>
+    <p class="lead">O padrão segue a planilha da equipe (<i>Interpolação – Correção de Calor</i>). A outra opção interpola as 4 variáveis direto nas tabelas do catálogo.</p>
+    <div class="seg" id="methodSeg" role="group" aria-label="Método">
+      <button type="button" data-v="pl" aria-pressed="true">Planilha da equipe — TBU → TBS externo + C.S.C</button>
+      <button type="button" data-v="full" aria-pressed="false">Interpolação completa — 4 variáveis</button>
+    </div>
+    <div class="fields" style="margin-top:12px">
+      <div class="f" id="bfBox">
+        <label for="bf">Fator de bypass da serpentina (B.F.)</label>
+        <div class="in"><input id="bf" inputmode="decimal" placeholder="0,20"></div>
+        <span class="hint">Entra na correção de calor sensível (C.S.C). Na planilha: 0,16 a 0,48</span><span class="err" id="bfErr"></span>
+      </div>
+      <div class="f">
+        <label class="chk"><input type="checkbox" id="motorOn" checked> Descontar o calor do motor do ventilador</label>
+        <span class="hint">O catálogo pede esse desconto (as tabelas não incluem o motor). As abas da planilha não fazem esse desconto: desmarque para comparar com elas.</span>
+      </div>
+    </div>
+    <div class="zone" id="methodInfo"></div>
+  </section>
 </form>
 
 <aside>
   <div class="sticky">
     <section class="card" aria-live="polite">
       <div class="step-h"><span class="n">✓</span><h2>Máquinas que atendem</h2></div>
+      <div class="seg" id="duSeg" role="group" aria-label="Unidade dos resultados" style="margin:0 0 10px"><span style="font-size:13px;color:var(--muted);align-self:center;margin-right:4px">Mostrar em:</span>
+        <button type="button" data-v="kcal" aria-pressed="false">kcal/h</button><button type="button" data-v="w" aria-pressed="true">W</button><button type="button" data-v="tr" aria-pressed="false">TR</button></div>
       <div class="req" id="reqLine"></div>
       <div class="sumbox" id="summary"></div>
       <div class="alerts" id="alerts"></div>
@@ -301,7 +331,7 @@ h2.sec{font-size:21px;margin:26px 0 10px}
   <div class="alerts">
     <div class="al i"><b>Ordem do cálculo:</b> (1) TBU dentro de cada TBS de entrada → (2) entre TBS de entrada → (3) entre vazões → (4) entre temperaturas externas. Depois desconta-se o calor do motor e compara-se com a carga.</div>
   </div>
-  <p class="foot">Ferramenta independente de apoio ao projeto, montada a partir das tabelas de desempenho, faixas de vazão, motores e eficiências do catálogo técnico das linhas 40MX/40DX/40RT com condensadoras 38EX/38EV (rev. 07-26). Não substitui o software de seleção oficial do fabricante nem a verificação do projetista. Valores fora da faixa das tabelas são extrapolados e sinalizados. Limites de aplicação: TBS externo 18–48 °C; comprimento equivalente de linha até 84 m.</p>
+  <p class="foot">Método padrão baseado na planilha da equipe “Interpolação – Correção de Calor”. Ferramenta independente de apoio ao projeto, montada a partir das tabelas de desempenho, faixas de vazão, motores e eficiências do catálogo técnico das linhas 40MX/40DX/40RT com condensadoras 38EX/38EV (rev. 07-26). Não substitui o software de seleção oficial do fabricante nem a verificação do projetista. Valores fora da faixa das tabelas são extrapolados e sinalizados. Limites de aplicação: TBS externo 18–48 °C; comprimento equivalente de linha até 84 m.</p>
 </section>
 </main>
 
@@ -421,8 +451,8 @@ LINES.RT.units=mkUnits('RT',LINES.RT);
 }
 const fe=v=>Array.isArray(v)?`${f1(v[0])}–${f1(v[1])}`:f1(v);
 
-const EXAMPLE={ct:'49000',unit:'kcal',cs:'38000',tbs:'26,7',tbu:'18',text:'35',vae:'8704',ped:'20',motor:'4',filter:'G4+M5',line:'MX'};
-const DEFAULTS={ct:'',unit:'kcal',cs:'',tbs:'',tbu:'',text:'',vae:'',ped:'',motor:'',filter:'G4',line:'MX'};
+const EXAMPLE={ct:'49000',unit:'kcal',cs:'38000',qty:'1',tbs:'26,7',tbu:'18',text:'35',vae:'8704',ped:'20',motor:'4',filter:'G4+M5',line:'MX',method:'pl',bf:'0,20',motorOn:true};
+const DEFAULTS={ct:'',unit:'kcal',cs:'',qty:'1',tbs:'',tbu:'',text:'',vae:'',ped:'',motor:'',filter:'G4',line:'MX',method:'pl',bf:'0,20',motorOn:true,dunit:'w'};
 
 /* ======== Utilidades ======== */
 const $=id=>document.getElementById(id);
@@ -436,8 +466,12 @@ const num=s=>{if(s==null)return NaN;s=String(s).trim().replace(/\s/g,'');if(!s)r
   if(s.includes(',')){s=s.replace(/\./g,'').replace(',','.');}
   return Number(s);};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const TO_KCAL={kcal:1,tr:3024,btu:0.252,kw:1/0.001163};
-const UNIT_LABEL={kcal:'kcal/h',tr:'TR',btu:'BTU/h',kw:'kW'};
+const TO_KCAL={kcal:1,w:0.86,kw:860,tr:3517*0.86,btu:0.252};
+const UNIT_LABEL={kcal:'kcal/h',w:'W',tr:'TR',btu:'BTU/h',kw:'kW'};
+const toW=k=>k/0.86,toTR=k=>k/0.86/3517;
+const DU={kcal:{k:1,l:'kcal/h',f:v=>f0(v)},w:{k:1/0.86,l:'W',f:v=>f0(v)},tr:{k:1/0.86/3517,l:'TR',f:v=>f2(v)}};
+const fq=v=>v==null||!isFinite(v)?'—':DU[state.dunit].f(v*DU[state.dunit].k);
+const ul=()=>DU[state.dunit].l;
 
 /* ======== Interpolação ======== */
 function bracket(xs,x){
@@ -484,6 +518,20 @@ function interp(tab,key,inp){
   return{y,log,ext:[...ext]};
 }
 
+/* Método da planilha: coluna TBSee 26,7 °C → (ajuste de vazão) → TBU → TBS externo */
+function interpPl(tab,key,inp){
+  const arr=tab[key],s=2;
+  const bR=bracket(OUT,inp.text),bV=bracket(tab.vae,inp.vae),bU=bracket(TBUG[2],inp.tbu);
+  const ext=new Set();if(bR.ext)ext.add('TBS externo');if(bV.ext)ext.add('vazão');if(bU.ext)ext.add('TBU');
+  const pre=[],blocks=[],byR=[];
+  for(const r of bR.pts){
+    const vals=bU.pts.map(u=>{const ys=bV.pts.map(v=>arr[r][v*12+s*4+u]);const y=comb(bV,ys);pre.push({o:OUT[r],u:TBUG[2][u],xs:bV.pts.map(v=>tab.vae[v]),ys,y});return y;});
+    const y=comb(bU,vals);blocks.push({o:OUT[r],xs:bU.pts.map(u=>TBUG[2][u]),ys:vals,y});byR.push(y);
+  }
+  const y=comb(bR,byR);
+  return{y,log:{pl:true,pre,blocks,ext:{xs:bR.pts.map(r=>OUT[r]),ys:byR,y},vExact:bV.pts.length===1},ext:[...ext]};
+}
+
 /* ======== Seleção ======== */
 function evaluate(inp){
   const lines=inp.line==='ALL'?['MX','DX','RT']:[inp.line];
@@ -509,15 +557,19 @@ function evaluate(inp){
       const motorTab=opt?opt.motor:null;
       const manual=isFinite(inp.motor)&&inp.motor>0;
       const motor=manual?inp.motor:motorTab;
-      const rc=interp(tab,'ct',inp),rs=interp(tab,'cs',inp),rp=interp(tab,'pec',inp);
+      const PL=inp.method==='pl',IP=PL?interpPl:interp;
+      const rc=IP(tab,'ct',inp),rs=IP(tab,'cs',inp),rp=IP(tab,'pec',inp);
       if(rc.y==null||rs.y==null)reasons.push('Ponto sem dado na tabela do catálogo (célula “---”)');
-      const ct=rc.y,cs=rs.y==null?null:Math.min(rs.y,ct??Infinity),pec=rp.y;
-      const heat=motor!=null?motor*KCAL_CV:null;
+      const csTab=rs.y,csc=PL&&csTab!=null?csTab+0.29*inp.vae*(1-inp.bf)*(inp.tbs-26.7):null;
+      const csRaw=PL?csc:csTab;
+      const ct=rc.y,cs=csRaw==null?null:Math.min(csRaw,ct??Infinity),pec=rp.y;
+      const heat=motor!=null?(inp.motorOn?motor*KCAL_CV:0):null;
       const ctf=ct!=null&&heat!=null?ct-heat:null,csf=cs!=null&&heat!=null?cs-heat:null;
-      if(ctf!=null&&ctf<inp.ctReq)reasons.push(`CT final ${f0(ctf)} < ${f0(inp.ctReq)} kcal/h necessários`);
-      if(csf!=null&&isFinite(inp.csReq)&&csf<inp.csReq)reasons.push(`CS final ${f0(csf)} < ${f0(inp.csReq)} kcal/h necessários`);
-      rows.push({...base,ok:reasons.length===0,reasons,lvl:opt?opt.lvl:null,fan:opt?opt.fan:'',manual,motor,motorTab,heat,ct,cs,pec,ctf,csf,
-        mct:ctf!=null?ctf/inp.ctReq-1:null,mcs:csf!=null&&isFinite(inp.csReq)?csf/inp.csReq-1:null,
+      const pm=inp.qty>1?' por máquina':'';
+      if(ctf!=null&&ctf<inp.ctU)reasons.push(`CT final ${fq(ctf)} < ${fq(inp.ctU)} ${ul()} necessários${pm}`);
+      if(csf!=null&&isFinite(inp.csU)&&csf<inp.csU)reasons.push(`CS final ${fq(csf)} < ${fq(inp.csU)} ${ul()} necessários${pm}`);
+      rows.push({...base,ok:reasons.length===0,reasons,csTab,csc,csRaw,lvl:opt?opt.lvl:null,fan:opt?opt.fan:'',manual,motor,motorTab,heat,ct,cs,pec,ctf,csf,
+        mct:ctf!=null?ctf/inp.ctU-1:null,mcs:csf!=null&&isFinite(inp.csU)?csf/inp.csU-1:null,
         ext:[...new Set([...rc.ext,...rs.ext])],logs:{ct:rc.log,cs:rs.log,pec:rp.log}});
     }
   }
@@ -532,21 +584,24 @@ function evaluate(inp){
 /* ======== Estado / formulário ======== */
 let state={...DEFAULTS};
 let calcSel=null, calcKey='ct', lastEval=null;
-const FIELDS=['ct','cs','tbs','tbu','text','vae','ped','motor'];
+const FIELDS=['ct','cs','qty','tbs','tbu','text','vae','ped','motor','bf'];
 function load(){try{const s=JSON.parse(localStorage.getItem('selecaoSplitao.v1')||'null');if(s)state={...DEFAULTS,...s};}catch(e){}}
 function save(){try{localStorage.setItem('selecaoSplitao.v1',JSON.stringify(state));}catch(e){}}
 function toForm(){
   FIELDS.forEach(k=>$(k).value=state[k]??'');
   $('unit').value=state.unit;
-  setSeg('filterSeg',state.filter);setSeg('lineSeg',state.line);
+  setSeg('filterSeg',state.filter);setSeg('lineSeg',state.line);setSeg('methodSeg',state.method);setSeg('duSeg',state.dunit);
+  $('motorOn').checked=state.motorOn!==false;
 }
 function setSeg(id,v){[...$(id).querySelectorAll('button')].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));}
-function fromForm(){FIELDS.forEach(k=>state[k]=$(k).value);state.unit=$('unit').value;}
+function fromForm(){FIELDS.forEach(k=>state[k]=$(k).value);state.unit=$('unit').value;state.motorOn=$('motorOn').checked;}
 
 function readInputs(){
   const errs={};const k=TO_KCAL[state.unit];
   const ctRaw=num(state.ct),csRaw=num(state.cs);
-  const inp={ctReq:ctRaw*k,csReq:csRaw*k,tbs:num(state.tbs),tbu:num(state.tbu),text:num(state.text),vae:num(state.vae),ped:num(state.ped),motor:num(state.motor),filter:state.filter,line:state.line};
+  const qty=state.qty===''?1:num(state.qty),bf=state.bf===''?0.2:num(state.bf);
+  const inp={ctReq:ctRaw*k,csReq:csRaw*k,qty,bf,method:state.method,motorOn:state.motorOn!==false,tbs:num(state.tbs),tbu:num(state.tbu),text:num(state.text),vae:num(state.vae),ped:num(state.ped),motor:num(state.motor),filter:state.filter,line:state.line};
+  inp.ctU=inp.ctReq/(qty||1);inp.csU=inp.csReq/(qty||1);const PL=inp.method==='pl';
   const warn=[];
   if(!(inp.ctReq>0))errs.ct=state.ct?'Informe um número maior que zero.':'';
   if(state.cs&&!(inp.csReq>0))errs.cs='Número inválido.';
@@ -559,11 +614,15 @@ function readInputs(){
   if(!(inp.vae>0))errs.vae=state.vae?'Informe a vazão em m³/h.':'';
   if(!(inp.ped>=0))errs.ped=state.ped?'Número inválido.':'';
   if(state.motor&&!(inp.motor>0))errs.motor='Número inválido (ou deixe vazio).';
+  if(!(Number.isInteger(qty)&&qty>=1&&qty<=20))errs.qty='Use um número inteiro de 1 a 20.';
+  if(PL&&!(bf>=0&&bf<0.7))errs.bf='Use um valor entre 0 e 0,7.';
   // avisos de extrapolação
   if(isFinite(inp.text)&&!errs.text&&(inp.text<20||inp.text>45))warn.push(['w',`TBS externo de ${f1(inp.text)} °C está fora da tabela (20–45 °C): valores extrapolados.`]);
-  if(isFinite(inp.tbs)&&(inp.tbs<22||inp.tbs>26.7))warn.push(['w',`TBS de entrada de ${f1(inp.tbs)} °C está fora da tabela (22–26,7 °C): valores extrapolados.`]);
+  if(!PL&&isFinite(inp.tbs)&&(inp.tbs<22||inp.tbs>26.7))warn.push(['w',`TBS de entrada de ${f1(inp.tbs)} °C está fora da tabela (22–26,7 °C): valores extrapolados.`]);
+  if(PL&&isFinite(inp.tbs)&&Math.abs(inp.tbs-26.7)>4)warn.push(['w',`TBS de entrada ${f1(inp.tbs)} °C bem longe de 26,7 °C: a correção de calor sensível (C.S.C) perde precisão. Compare com a interpolação completa.`]);
   if(isFinite(inp.tbs)&&(inp.tbs<17||inp.tbs>32))warn.push(['e','TBS de entrada fora do limite de aplicação da 40MX (17 a 32 °C).']);
-  if(isFinite(inp.tbs)&&isFinite(inp.tbu)&&!errs.tbu){
+  if(PL&&isFinite(inp.tbu)&&!errs.tbu&&(inp.tbu<16||inp.tbu>22))warn.push(['w',`TBU de ${f1(inp.tbu)} °C fora da coluna de 26,7 °C da tabela (16–22 °C): valores extrapolados.`]);
+  if(!PL&&isFinite(inp.tbs)&&isFinite(inp.tbu)&&!errs.tbu){
     const b=bracket(TBSG,inp.tbs);const lo=Math.min(...b.pts.map(s=>TBUG[s][0])),hi=Math.max(...b.pts.map(s=>TBUG[s][3]));
     if(inp.tbu<lo||inp.tbu>hi)warn.push(['w',`TBU de ${f1(inp.tbu)} °C fora da faixa tabelada para esse TBS (${lo}–${hi} °C): valores extrapolados.`]);
   }
@@ -573,7 +632,7 @@ function readInputs(){
 /* ======== Render ======== */
 function showConv(){
   const k=TO_KCAL[state.unit];const c=num(state.ct)*k,s=num(state.cs)*k;
-  const txt=v=>v>0?`= ${f0(v)} kcal/h · ${f2(v/3024)} TR · ${f1(v*0.001163)} kW`:'';
+  const txt=v=>v>0?`= ${f0(v)} kcal/h · ${f0(toW(v))} W · ${f2(toTR(v))} TR`:'';
   $('ctConv').textContent=txt(c);$('csConv').textContent=txt(s);$('csUnit').textContent=UNIT_LABEL[state.unit];
 }
 function lineInfo(){
@@ -589,10 +648,16 @@ function lineInfo(){
   if(L==='RT'&&state.filter!=='G4'){state.filter='G4';setSeg('filterSeg','G4');}
 }
 
+function methodInfo(){
+  const pl=state.method==='pl';
+  $('bfBox').classList.toggle('hide',!pl);
+  $('methodInfo').innerHTML=pl?'<b>Como na planilha:</b> lê a tabela na coluna de TBS de entrada 26,7 °C, interpola no TBU (blocos Menor / Desejado / Maior) para os dois TBS externos vizinhos, depois interpola no TBS externo. Por fim, corrige o calor sensível pelo TBS real de entrada: <b>C.S.C = CS + 0,29 × Vazão × (1 − B.F.) × (TBSE − 26,7)</b>.'
+    :'<b>Interpolação completa:</b> usa todas as colunas de TBS de entrada do catálogo (22 · 24,35 · 26,7 °C) e interpola TBU → TBS de entrada → vazão → TBS externo. Não usa fator de bypass.';
+}
 function render(){
-  showConv();lineInfo();
+  showConv();lineInfo();methodInfo();
   const {inp,errs,warn}=readInputs();
-  ['ct','cs','tbs','tbu','text','vae','ped','motor'].forEach(k=>{const e=$(k+'Err');if(e)e.textContent=errs[k]||'';});
+  ['ct','cs','qty','tbs','tbu','text','vae','ped','motor','bf'].forEach(k=>{const e=$(k+'Err');if(e)e.textContent=errs[k]||'';});
   const missing=[];
   if(!(inp.ctReq>0))missing.push('CT necessária');
   if(!isFinite(inp.tbs))missing.push('TBS de entrada');
@@ -611,34 +676,35 @@ function render(){
   }
   $('resultsSec').classList.remove('hide');$('calcSec').classList.remove('hide');$('v3dSec').classList.remove('hide');
   const ev=evaluate(inp);lastEval={ev,inp};
-  $('reqLine').innerHTML=`<span>CT necessária <b>${f0(inp.ctReq)}</b> kcal/h (${f2(inp.ctReq/3024)} TR)</span>`+(isFinite(inp.csReq)?`<span>CS necessária <b>${f0(inp.csReq)}</b> kcal/h</span>`:'<span>CS não informada</span>');
+  const per=inp.qty>1?` ÷ ${inp.qty} máquinas = <b>${fq(inp.ctU)}</b> ${ul()} cada`:'';
+  $('reqLine').innerHTML=`<span>CT necessária <b>${fq(inp.ctReq)}</b> ${ul()}${per}</span>`+(isFinite(inp.csReq)?`<span>CS necessária <b>${fq(inp.csReq)}</b> ${ul()}${inp.qty>1?` (${fq(inp.csU)} cada)`:''}</span>`:'<span>CS não informada</span>')+`<span>Método: <b>${inp.method==='pl'?'planilha (C.S.C, B.F. '+f2(inp.bf)+')':'interpolação completa'}</b>${inp.motorOn?'':' · sem desconto do motor'}</span>`;
   const card=(r,inv)=>{
     if(!r){
       const near=ev.rows.filter(x=>x.inv===inv&&x.ctf!=null&&!x.reasons.some(t=>/Vazão|PED|Filtragem/.test(t))).sort((a,b)=>b.ctf-a.ctf)[0];
       const tip=near?`Mais próxima: <b>${near.model}</b> — ${esc(near.reasons[0])}.`:'Nenhum modelo aceita essa vazão/PED. Revise a vazão (≈ 600–680 m³/h por TR) ou a pressão estática.';
       return`<div class="pick ${inv?'inv':'fix'} none"><div class="tag">${inv?'Inverter':'Fixa'}</div><div class="big">Nenhuma atende</div><div class="sub">${tip}<br>Detalhes em “Máquinas que não atendem”.</div></div>`;}
-    return`<div class="pick ${inv?'inv':'fix'}"><div class="tag">${inv?'Inverter · 38EV':'Fixa · 38EX'} — recomendada</div><div class="big">${r.model} · ${r.size} TR</div>${r.tag?`<div class="sub"><b>${r.tag}</b></div>`:''}
+    return`<div class="pick ${inv?'inv':'fix'}"><div class="tag">${inv?'Inverter · 38EV':'Fixa · 38EX'} — recomendada</div><div class="big">${inp.qty>1?inp.qty+'× ':''}${r.model} · ${r.size} TR</div>${r.tag?`<div class="sub"><b>${r.tag}</b></div>`:''}
       <div class="sub">${esc(r.cond)}</div>
-      <div class="sub" style="margin-top:6px">CTF <b>${f0(r.ctf)}</b> kcal/h <span class="pos">(+${f1(r.mct*100)}%)</span><br>CSF <b>${f0(r.csf)}</b> kcal/h${r.mcs!=null?` <span class="${r.mcs>=0?'pos':'neg'}">(${r.mcs>=0?'+':''}${f1(r.mcs*100)}%)</span>`:''}<br>Consumo condensadora ${f1(r.pec/1000)} kW · IEER ${fe(r.ieer)}</div>
+      <div class="sub" style="margin-top:6px">CTF <b>${fq(r.ctf)}</b> ${ul()} <span class="pos">(+${f1(r.mct*100)}%)</span><br>CSF <b>${fq(r.csf)}</b> ${ul()}${r.mcs!=null?` <span class="${r.mcs>=0?'pos':'neg'}">(${r.mcs>=0?'+':''}${f1(r.mcs*100)}%)</span>`:''}<br>Consumo condensadora ${f1(r.pec/1000)} kW · IEER ${fe(r.ieer)}</div>
       <button type="button" class="linkbtn" data-calc="${r.key}">ver 3D e cálculo</button></div>`;
   };
   $('summary').innerHTML=card(ev.bestF,false)+card(ev.bestI,true);
   warn.forEach(([c,t])=>al.insertAdjacentHTML('beforeend',`<div class="al ${c}">${esc(t)}</div>`));
   if(ev.bestF&&ev.bestI){
     const e=(1-ev.bestI.pec/ev.bestF.pec)*100;
-    al.insertAdjacentHTML('beforeend',`<div class="al i"><b>Fixa ou inverter?</b> Mesma capacidade a 100%. A inverter consome ${f1(e)}% menos na carga máxima e tem IEER ${fe(ev.bestI.ieer)} contra ${fe(ev.bestF.ieer)} — em uso real (carga parcial) a economia costuma ser bem maior.</div>`);
+    al.insertAdjacentHTML('beforeend',`<div class="al i"><b>Fixa ou inverter?</b> Capacidades muito próximas a 100%. A inverter consome ${f1(e)}% menos na carga máxima e tem IEER ${fe(ev.bestI.ieer)} contra ${fe(ev.bestF.ieer)} — em uso real (carga parcial) a economia costuma ser bem maior.</div>`);
   }
   const big=[ev.bestF,ev.bestI].filter(r=>r&&r.mct>0.3);
   if(big.length)al.insertAdjacentHTML('beforeend',`<div class="al w">A menor máquina que atende ainda sobra mais de 30% de CT. Confira a vazão e a carga — superdimensionar piora o controle de umidade.</div>`);
   if(isFinite(inp.motor)&&inp.motor>0)al.insertAdjacentHTML('beforeend',`<div class="al i">Usando motor informado manualmente: <b>${f1(inp.motor)} CV</b> = ${f0(inp.motor*KCAL_CV)} kcal/h descontados em todas as máquinas.</div>`);
 
-  const head=`<thead><tr><th>Modelo</th><th class="l">Condensadora(s)</th><th>CT tab.</th><th>CS tab.</th><th>Motor</th><th>CTF</th><th>CSF</th><th>Folga CT</th><th>Folga CS</th><th>PEC kW</th><th>EER / IEER</th><th></th></tr></thead>`;
+  const head=`<thead><tr><th>Modelo</th><th class="l">Condensadora(s)</th><th>CT tab. [${ul()}]</th><th>${inp.method==='pl'?'CS corrig. (C.S.C)':'CS tab.'} [${ul()}]</th><th>Motor</th><th>CTF [${ul()}]</th><th>CSF [${ul()}]</th><th>Folga CT</th><th>Folga CS</th><th>PEC kW</th><th>EER / IEER</th><th></th></tr></thead>`;
   const tr=r=>{
     const best=r===ev.bestF||r===ev.bestI;
     return`<tr class="${best?'best':''}"><td><b>${r.model}</b> · ${r.size} TR${r.tag?' · '+r.tag:''} ${best?'<span class="pill rec">recomendada</span>':''}${r.ext.length?' <span class="pill w" title="Extrapolado: '+esc(r.ext.join(', '))+'">extrap.</span>':''}</td>
-      <td class="l">${esc(r.cond)}</td><td class="mono">${f0(r.ct)}</td><td class="mono">${f0(r.cs)}</td>
+      <td class="l">${esc(r.cond)}</td><td class="mono">${fq(r.ct)}</td><td class="mono">${fq(r.cs)}</td>
       <td class="mono">${f1(r.motor)} CV${r.lvl&&!r.manual?` <span style="color:var(--muted)">${r.fan?r.fan+' ':''}${r.lvl==='low'?'Low':'High'}</span>`:''}</td>
-      <td class="mono"><b>${f0(r.ctf)}</b></td><td class="mono"><b>${f0(r.csf)}</b></td>
+      <td class="mono"><b>${fq(r.ctf)}</b></td><td class="mono"><b>${fq(r.csf)}</b></td>
       <td class="mono pos">+${f1(r.mct*100)}%</td><td class="mono">${r.mcs!=null?`<span class="pos">+${f1(r.mcs*100)}%</span>`:'—'}</td>
       <td class="mono">${f1(r.pec/1000)}</td><td class="mono">${fe(r.eer)} / ${fe(r.ieer)}</td>
       <td><button type="button" class="linkbtn" data-calc="${r.key}">ver 3D e cálculo</button></td></tr>`;
@@ -648,8 +714,8 @@ function render(){
   $('tFix').innerHTML=head+(okF.length?'<tbody>'+okF.map(tr).join('')+'</tbody>':empty('Nenhuma máquina fixa atende a essas condições.'));
   $('tInv').innerHTML=head+(okI.length?'<tbody>'+okI.map(tr).join('')+'</tbody>':empty('Nenhuma máquina inverter atende a essas condições.'));
   const bad=ev.rows.filter(r=>!r.ok);
-  $('tBad').innerHTML=`<thead><tr><th>Modelo</th><th class="l">Tipo</th><th>CTF</th><th>CSF</th><th class="l">Motivo</th><th></th></tr></thead><tbody>`+
-    bad.map(r=>`<tr><td><b>${r.model}</b> · ${r.size} TR${r.tag?' · '+r.tag:''}</td><td class="l">${r.inv?'<span class="pill iv">Inverter</span>':'<span class="pill fx">Fixa</span>'}</td><td class="mono">${f0(r.ctf)}</td><td class="mono">${f0(r.csf)}</td><td class="l" style="white-space:normal;min-width:260px">${r.reasons.map(esc).join('<br>')}</td><td>${r.ct!=null?`<button type="button" class="linkbtn" data-calc="${r.key}">ver 3D e cálculo</button>`:''}</td></tr>`).join('')+'</tbody>';
+  $('tBad').innerHTML=`<thead><tr><th>Modelo</th><th class="l">Tipo</th><th>CTF [${ul()}]</th><th>CSF [${ul()}]</th><th class="l">Motivo</th><th></th></tr></thead><tbody>`+
+    bad.map(r=>`<tr><td><b>${r.model}</b> · ${r.size} TR${r.tag?' · '+r.tag:''}</td><td class="l">${r.inv?'<span class="pill iv">Inverter</span>':'<span class="pill fx">Fixa</span>'}</td><td class="mono">${fq(r.ctf)}</td><td class="mono">${fq(r.csf)}</td><td class="l" style="white-space:normal;min-width:260px">${r.reasons.map(esc).join('<br>')}</td><td>${r.ct!=null?`<button type="button" class="linkbtn" data-calc="${r.key}">ver 3D e cálculo</button>`:''}</td></tr>`).join('')+'</tbody>';
   $('notOk').querySelector('summary').textContent=`Máquinas que não atendem e o motivo (${bad.length})`;
   // cálculo
   let sel=calcSel&&ev.rows.find(r=>r.key===calcSel.key&&r.ct!=null);
@@ -672,6 +738,8 @@ function renderCalc(r,inp){
   if(!r){who.textContent='';body.innerHTML='<p class="lead">Sem máquina para mostrar.</p>';return;}
   calcSel={key:r.key};V3.build(r);$('v3dWho').className=who.className='pill '+(r.inv?'iv':'fx');$('v3dWho').textContent=`${r.model}${r.tag?' · '+r.tag:''} · ${r.inv?'Inverter':'Fixa'}`;
   who.textContent=`${r.model}${r.tag?' · '+r.tag:''} · ${r.size} TR · ${r.inv?'Inverter':'Fixa'}`;
+  $('calcTabs').classList.toggle('hide',!!r.logs.ct.pl);
+  if(r.logs.ct.pl){renderPl(r,inp);return;}
   [...$('calcTabs').querySelectorAll('button')].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===calcKey)));
   const log=r.logs[calcKey];const nm={ct:'CT',cs:'CS',pec:'PEC'}[calcKey];const un=calcKey==='pec'?'W':'kcal/h';
   let h='';
@@ -690,13 +758,13 @@ function renderCalc(r,inp){
   const e4=log.out[0];
   h+=`<div class="calc-step"><h3>Etapa 4 — Interpolar no TBS externo (${f1(inp.text)} °C)</h3><p>Por fim, entre as linhas de temperatura externa da tabela (20 a 45 °C).</p>`;
   h+=`<div class="ex">${lerpTxt(e4.x,e4.xs,e4.ys,e4.y,' °C',true)}</div>`;
-  h+=`<div class="formula">${nm} tabelado = ${f0(e4.y)} ${un}${calcKey!=='pec'?` = ${f2(e4.y/3024)} TR`:` = ${f2(e4.y/1000)} kW`}</div></div>`;
+  h+=`<div class="formula">${nm} tabelado = ${f0(e4.y)} ${un}${calcKey!=='pec'?` = ${f0(toW(e4.y))} W = ${f2(toTR(e4.y))} TR`:` = ${f2(e4.y/1000)} kW`}</div></div>`;
   if(calcKey!=='pec'){
     h+=`<div class="calc-step"><h3>Etapa 5 — Descontar o calor do motor e comparar</h3>`;
     h+=`<p>Motor ${!r.manual&&r.motorTab!=null?`da tabela de motores (filtro ${esc(inp.filter)}, PED ${f1(inp.ped)} mmca → ${r.fan?'ventilador '+r.fan+', ':''}faixa ${r.lvl==='low'?'Low':'High'}${r.fan?'; o app escolhe a opção de menor motor que atende':''})`:'informado manualmente'}: ${f1(r.motor)} CV.</p>`;
     if(r.heat!=null){
-      const tabV=calcKey==='ct'?r.ct:r.cs,fin=calcKey==='ct'?r.ctf:r.csf,req=calcKey==='ct'?inp.ctReq:inp.csReq;
-      h+=`<div class="formula">Calor do motor = ${f1(r.motor)} CV × 702,7 = ${f0(r.heat)} kcal/h<br>${nm}F = ${f0(tabV)} − ${f0(r.heat)} = <b>${f0(fin)}</b> kcal/h</div>`;
+      const tabV=calcKey==='ct'?r.ct:r.cs,fin=calcKey==='ct'?r.ctf:r.csf,req=calcKey==='ct'?inp.ctU:inp.csU;
+      h+=`<div class="formula">Calor do motor = ${inp.motorOn?`${f1(r.motor)} CV × 702,7 = ${f0(r.heat)} kcal/h`:'0 (desconto desligado no passo 5)'}<br>${nm}F = ${f0(tabV)} − ${f0(r.heat)} = <b>${f0(fin)}</b> kcal/h</div>`;
       if(calcKey==='cs'&&r.cs<e4.y)h+=`<p>Obs.: a CS interpolada passou da CT e foi limitada a ela (CS nunca é maior que CT).</p>`;
       if(isFinite(req))h+=`<div class="al ${fin>=req?'i':'e'}">${nm}F ${f0(fin)} ${fin>=req?'≥':'<'} ${f0(req)} kcal/h necessários → <b>${fin>=req?'atende':'não atende'}</b> (folga ${fin>=req?'+':''}${f1((fin/req-1)*100)}%).</div>`;
       else h+=`<div class="al i">CS necessária não informada — sem comparação.</div>`;
@@ -705,6 +773,50 @@ function renderCalc(r,inp){
   } else {
     h+=`<div class="calc-step"><p>O PEC é o consumo da condensadora a 100% de carga. Some o motor da evaporadora (${f1(r.motor)} CV ≈ ${f2(r.motor*0.7355)} kW no eixo) para ter o consumo total aproximado.</p></div>`;
   }
+  body.innerHTML=h;
+}
+
+/* Passo a passo no formato da planilha (blocos Menor / Desejado / Maior) */
+function plTable(title,xl,rows,showTR){
+  const cols=['',xl,'CT [kcal/h]','CS [kcal/h]','CT [W]','CS [W]'].concat(showTR?['CT [TR]','CS [TR]']:[]);
+  return`<div class="blk"><div style="font-weight:600;margin-bottom:4px">${title}</div><div class="tw"><table><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr class="${r.des?'des':''}"><td class="lab">${r.lab}</td><td class="mono">${r.x}</td><td class="mono">${f0(r.ct)}</td><td class="mono">${f0(r.cs)}</td><td class="mono">${r.des?f0(toW(r.ct)):''}</td><td class="mono">${r.des?f0(toW(r.cs)):''}</td>${showTR?`<td class="mono">${r.des?f2(toTR(r.ct)):''}</td><td class="mono">${r.des?f2(toTR(r.cs)):''}</td>`:''}</tr>`).join('')}</tbody></table></div></div>`;
+}
+function triRows(xs,ct,cs,x,yct,ycs,fx){
+  if(xs.length===1)return[{lab:'Tabela',x:fx(xs[0]),ct:ct[0],cs:cs[0],des:true}];
+  return[{lab:'Menor',x:fx(xs[0]),ct:ct[0],cs:cs[0]},{lab:'Desejado',x:fx(x),ct:yct,cs:ycs,des:true},{lab:'Maior',x:fx(xs[1]),ct:ct[1],cs:cs[1]}];
+}
+function renderPl(r,inp){
+  const C=r.logs.ct,S=r.logs.cs,body=$('calcBody');
+  const t=v=>f2(v)+' °C';
+  let h='<p class="lead" style="margin-top:12px">Mesmo roteiro das abas da planilha: valores da tabela na coluna de TBS de entrada 26,7 °C → interpolação no TBU → interpolação no TBS externo → correção do calor sensível pelo TBS real de entrada.</p>';
+  if(!C.vExact){
+    h+=`<div class="calc-step"><h3>Etapa 0 — Ajustar a vazão (${f0(inp.vae)} m³/h)</h3><p>A vazão do projeto fica entre colunas da tabela (${r.tab.vae.map(f0).join(' · ')} m³/h). Antes dos blocos, interpolamos cada valor da tabela na vazão.</p>`;
+    h+=stepTable(['TBS ext','TBU','Pontos vazão → CT','CT','Pontos vazão → CS','CS'],C.pre.map((p,k)=>[p.o+' °C',p.u+' °C',pts(p.xs,p.ys,false),`<b>${f0(p.y)}</b>`,pts(S.pre[k].xs,S.pre[k].ys,false),`<b>${f0(S.pre[k].y)}</b>`]))+'</div>';
+  }
+  h+=`<div class="calc-step"><h3>Etapa 1 — Interpolar no TBU (${f1(inp.tbu)} °C) em cada TBS externo da tabela</h3><div class="formula">y = (y_maior − y_menor) × (x_desejado − x_menor) ÷ (x_maior − x_menor) + y_menor</div>`;
+  C.blocks.forEach((b,k)=>{const sb=S.blocks[k];h+=plTable(`TBS externo ${b.o} °C`,'TBU',triRows(b.xs,b.ys,sb.ys,inp.tbu,b.y,sb.y,t),false);});
+  h+='</div>';
+  const E=C.ext,SE=S.ext;
+  h+=`<div class="calc-step"><h3>Etapa 2 — Interpolar no TBS externo (${f1(inp.text)} °C)</h3>`;
+  h+=plTable('Capacidade na condição de projeto','TBS ext.',triRows(E.xs,E.ys,SE.ys,inp.text,E.y,SE.y,t),true)+'</div>';
+  h+=`<div class="calc-step"><h3>Etapa 3 — Correção de calor sensível (C.S.C)</h3><p>A tabela foi lida em TBS de entrada 26,7 °C; a C.S.C ajusta a CS para o TBS real de entrada.</p>`;
+  h+=`<div class="tw blk"><table><tbody>
+    <tr><td class="lab">Vazão</td><td class="mono">${f0(inp.vae)} m³/h</td></tr>
+    <tr><td class="lab">B.F.</td><td class="mono">${f2(inp.bf)}</td></tr>
+    <tr><td class="lab">T.B.S.E.</td><td class="mono">${f2(inp.tbs)} °C</td></tr></tbody></table></div>`;
+  h+=`<div class="formula">C.S.C = CS + 0,29 × Vazão × (1 − B.F.) × (T.B.S.E. − 26,7)<br>C.S.C = ${f0(r.csTab)} + 0,29 × ${f0(inp.vae)} × (1 − ${f2(inp.bf)}) × (${f2(inp.tbs)} − 26,7) = <b>${f0(r.csc)} kcal/h</b> = ${f0(toW(r.csc))} W = ${f2(toTR(r.csc))} TR</div>`;
+  if(r.csc>r.ct)h+=`<p>Obs.: a C.S.C passou da CT e foi limitada a ela (calor sensível nunca é maior que o total).</p>`;
+  h+='</div>';
+  h+=`<div class="calc-step"><h3>Etapa 4 — ${inp.motorOn?'Descontar o motor e comparar':'Comparar com a carga'}</h3>`;
+  if(r.heat!=null){
+    if(inp.motorOn)h+=`<p>Motor ${!r.manual&&r.motorTab!=null?`da tabela de motores (filtro ${esc(inp.filter)}, PED ${f1(inp.ped)} mmca → ${r.fan?'ventilador '+r.fan+', ':''}faixa ${r.lvl==='low'?'Low':'High'})`:'informado manualmente'}: ${f1(r.motor)} CV × 702,7 = ${f0(r.heat)} kcal/h.</p>`;
+    else h+=`<p>Desconto do motor desligado (igual às abas da planilha).</p>`;
+    h+=`<div class="formula">CTF = ${f0(r.ct)} − ${f0(r.heat)} = <b>${f0(r.ctf)} kcal/h</b> = ${f0(toW(r.ctf))} W = ${f2(toTR(r.ctf))} TR<br>CSF = ${f0(r.cs)} − ${f0(r.heat)} = <b>${f0(r.csf)} kcal/h</b> = ${f0(toW(r.csf))} W = ${f2(toTR(r.csf))} TR</div>`;
+    const pm=inp.qty>1?` (carga ÷ ${inp.qty} máquinas)`:'';
+    const cmp=(nm,fin,req)=>isFinite(req)?`<div class="al ${fin>=req?'i':'e'}">${nm} ${f0(toW(fin))} W ${fin>=req?'≥':'<'} ${f0(toW(req))} W necessários${pm} → <b>${fin>=req?'atende':'não atende'}</b> (folga ${fin>=req?'+':''}${f1((fin/req-1)*100)}%).</div>`:`<div class="al i">${nm}: carga não informada.</div>`;
+    h+=cmp('CTF',r.ctf,inp.ctU)+cmp('CSF',r.csf,inp.csU);
+  } else h+=`<div class="al e">Sem motor definido (PED acima do máximo do modelo).</div>`;
+  h+=`<p style="margin-top:10px;color:var(--muted);font-size:13.5px">Consumo da condensadora (PEC) na mesma condição: ${f0(r.pec)} W.</p></div>`;
   body.innerHTML=h;
 }
 
@@ -880,11 +992,13 @@ $('form').addEventListener('input',()=>{calcSel=null;fromForm();save();render();
 $('form').addEventListener('submit',e=>{e.preventDefault();});
 $('filterSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;calcSel=null;state.filter=b.dataset.v;setSeg('filterSeg',state.filter);save();render();});
 $('lineSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;calcSel=null;state.line=b.dataset.v;setSeg('lineSeg',state.line);save();render();});
+$('methodSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.method=b.dataset.v;setSeg('methodSeg',state.method);save();render();});
+$('duSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.dunit=b.dataset.v;setSeg('duSeg',state.dunit);save();render();});
 $('calcTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;calcKey=b.dataset.k;render();});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-calc]');if(!b)return;calcSel={key:b.dataset.calc};render();$('v3dSec').scrollIntoView({behavior:'smooth',block:'start'});});
-$('btnExample').addEventListener('click',()=>{state={...EXAMPLE};toForm();save();calcSel={key:'MX20F'};render();
+$('btnExample').addEventListener('click',()=>{state={...DEFAULTS,...EXAMPLE,dunit:state.dunit};toForm();save();calcSel={key:'MX20F'};render();
   $('alerts').insertAdjacentHTML('afterbegin','<div class="al i"><b>Exemplo do catálogo:</b> 40MX, 49.000 kcal/h total, 38.000 sensível, 8.704 m³/h, 26,7/18 °C, 35 °C externo, PED 20 mmca, G4+M5. O exemplo do catálogo desconta um motor de 4 CV (2.811 kcal/h) — por isso o campo de motor vem preenchido. Resultado esperado: 40MX20 com CT 52.346, CS 41.152, CTF 49.535 e CSF 38.341 kcal/h.</div>');});
-$('btnReset').addEventListener('click',()=>{state={...DEFAULTS};toForm();save();calcSel=null;render();});
+$('btnReset').addEventListener('click',()=>{state={...DEFAULTS,dunit:state.dunit};toForm();save();calcSel=null;render();});
 $('btnTheme').addEventListener('click',()=>{const r=document.documentElement;const cur=r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');r.dataset.theme=cur==='dark'?'light':'dark';try{localStorage.setItem('selecaoSplitao.theme',r.dataset.theme);}catch(e){}V3.kick();});
 try{const t=localStorage.getItem('selecaoSplitao.theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}
 
