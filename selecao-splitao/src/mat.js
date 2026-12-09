@@ -175,10 +175,10 @@ function renderMat(r,inp){
   if(!r||r.ct==null){sec.classList.add('hide');return}
   sec.classList.remove('hide');
   $('matWho').className='pill '+(r.inv?'iv':'fx');
-  $('matWho').textContent=`${inp.qty>1?inp.qty+'× ':''}${r.model}${r.tag?' · '+r.tag:''} · ${r.self?'Self':r.inv?'Inverter':'Fixa'}`;
+  $('matWho').textContent=`${inp.qty>1?inp.qty+'× ':''}${r.model}${r.tag?' · '+r.tag:''} · ${r.self?(r.type==='BW'?'Wall Mounted':'Self'):r.inv?'Inverter':'Fixa'}`;
   const sp=!r.self,bz=r.type==='BZ',br=r.type==='BRS'||r.type==='BRP';
   $('matLead').innerHTML=sp?'Levantamento para instalar a máquina selecionada (a mesma do 3D e do cálculo — troque em “ver 3D e cálculo”). Diâmetros, carga de refrigerante, óleo e correntes vêm dos manuais 38EX/38EV/38EXD e do catálogo 40DX; cabos e disjuntores pela aba <b>Dimensionar cabos</b> (NBR 5410). Confirme na placa da máquina antes de comprar.'
-    :'Levantamento para instalar o Self selecionado. Linhas do 40BZ, vazão de água do 40BR e correntes vêm do catálogo Self Contained; cabos e disjuntores pela aba <b>Dimensionar cabos</b> (NBR 5410). Confirme na placa da máquina antes de comprar.';
+    :'Levantamento para instalar a máquina selecionada. Linhas do 40BZ, vazão de água do 40BR e correntes vêm do catálogo Self Contained; cabos e disjuntores pela aba <b>Dimensionar cabos</b> (NBR 5410). Confirme na placa da máquina antes de comprar.';
   const lab={m_dist:sp?'Distância evaporadora → condensadora':bz?'Distância Self → condensador remoto':br?'Distância até a prumada / torre de água':'Distância (não usada neste modelo)',m_desn:sp?'Desnível':bz?'Desnível do condensador':'Desnível'};
   Object.entries(lab).forEach(([id,t])=>{const l=document.querySelector(`label[for="${id}"]`);if(l)l.textContent=t;});
   ['m_dia','m_ps'].forEach(id=>{const f=$(id)&&$(id).closest('.f');if(f)f.classList.toggle('hide',!sp&&!(bz&&id==='m_ps'));});

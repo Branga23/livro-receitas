@@ -253,13 +253,14 @@ h2.sec{font-size:21px;margin:26px 0 10px}
 
   <section class="card">
     <div class="step-h"><span class="n">4</span><h2>Linha de evaporadora</h2></div>
-    <p class="lead">Escolha a linha ou compare as três. Fixa e inverter são sempre avaliadas.</p>
+    <p class="lead">Escolha a linha: Splitão (40MX, 40DX, 40RT ou comparar as três — fixa e inverter sempre avaliadas), Self Contained ou Wall Mounted.</p>
     <div class="seg" id="lineSeg" role="group" aria-label="Linha">
       <button type="button" data-v="MX" aria-pressed="true">40MX — dutada modular</button>
       <button type="button" data-v="DX" aria-pressed="false">40DX — Sirocco / Limit Load</button>
       <button type="button" data-v="RT" aria-pressed="false">40RT — rooftop</button>
       <button type="button" data-v="ALL" aria-pressed="false">Comparar todas</button>
-      <button type="button" data-v="SELF" aria-pressed="false">Self Contained / Wall Mounted</button>
+      <button type="button" data-v="SELF" aria-pressed="false">Self Contained — 40BZ / 40BX / 40BR</button>
+      <button type="button" data-v="WALL" aria-pressed="false">Wall Mounted — 50BW</button>
     </div>
     <div id="selfBox" class="hide" style="margin-top:12px">
       <div class="f"><label>Tipo de condensação</label>
@@ -268,7 +269,6 @@ h2.sec{font-size:21px;margin:26px 0 10px}
         <button type="button" data-v="BX" aria-pressed="false">40BX — ar, condensador incorporado</button>
         <button type="button" data-v="BRS" aria-pressed="false">40BR Standard — água</button>
         <button type="button" data-v="BRP" aria-pressed="false">40BR Premium — água</button>
-        <button type="button" data-v="BW" aria-pressed="false">50BW — Wall Mounted</button>
       </div></div>
       <div class="fields" style="margin-top:10px">
         <div class="f" id="waterBox"><label for="water">Temperatura da água de entrada no condensador (T.E.A)</label>
@@ -625,7 +625,7 @@ function save(){try{localStorage.setItem('selecaoSplitao.v1',JSON.stringify(stat
 function toForm(){
   FIELDS.forEach(k=>$(k).value=state[k]??'');
   $('unit').value=state.unit;
-  setSeg('filterSeg',state.filter);setSeg('lineSeg',state.line);setSeg('methodSeg',state.method);setSeg('duSeg',state.dunit);setSeg('selfSeg',state.selfType||'BZ');
+  setSeg('filterSeg',state.filter);setSeg('lineSeg',state.line);setSeg('methodSeg',state.method);setSeg('duSeg',state.dunit);setSeg('selfSeg',state.selfType&&state.selfType!=='BW'?state.selfType:'BZ');
   $('motorOn').checked=state.motorOn!==false;
 }
 function setSeg(id,v){[...$(id).querySelectorAll('button')].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));}
@@ -635,7 +635,7 @@ function readInputs(){
   const errs={};const k=TO_KCAL[state.unit];
   const ctRaw=num(state.ct),csRaw=num(state.cs);
   const qty=state.qty===''?1:num(state.qty),bf=state.bf===''?0.2:num(state.bf);
-  const inp={ctReq:ctRaw*k,csReq:csRaw*k,qty,bf,method:state.method,motorOn:state.motorOn!==false,tbs:num(state.tbs),tbu:num(state.tbu),text:num(state.text),vae:num(state.vae),ped:num(state.ped),motor:num(state.motor),filter:state.filter,line:state.line,selfType:state.selfType||'BZ',water:num(state.water)};
+  const inp={ctReq:ctRaw*k,csReq:csRaw*k,qty,bf,method:state.method,motorOn:state.motorOn!==false,tbs:num(state.tbs),tbu:num(state.tbu),text:num(state.text),vae:num(state.vae),ped:num(state.ped),motor:num(state.motor),filter:state.filter,line:state.line,selfType:state.line==='WALL'?'BW':(state.selfType&&state.selfType!=='BW'?state.selfType:'BZ'),water:num(state.water)};
   inp.ctU=inp.ctReq/(qty||1);inp.csU=inp.csReq/(qty||1);const PL=inp.method==='pl';
   const warn=[];
   if(!(inp.ctReq>0))errs.ct=state.ct?'Informe um número maior que zero.':'';
@@ -677,7 +677,8 @@ function lineInfo(){
   const t={MX:'<b>40MX</b>: 10, 15, 20, 25, 30, 40, 45, 50 e 60 TR. Inverter disponível de 10 a 45 TR (50 e 60 TR só fixa). Filtros G4, G4+M5 ou G4+F8.',
     DX:'<b>40DX</b>: 10, 15, 20, 25, 30, 40, 45 e 50 TR. Inverter de 10 a 45 TR (50 TR só fixa); 20 TR fixa com 1 ou 2 circuitos. Ventilador <b>Sirocco</b> (PED 10/30 mmca) ou <b>Limit Load</b> (PED 30/50 mmca): o app escolhe o de menor motor que atende a sua PED.',
     RT:'<b>40RT</b> (rooftop, insuflamento para baixo): 10, 15, 20, 25, 30 e 40 TR, fixa ou inverter. Somente filtragem G4.',
-    SELF:'<b>Self Contained</b> (catálogo Carrier New Generation / Hi Capacity): 40BZ (ar, condensador remoto), 40BX (ar, condensador incorporado) e 40BR (água, Standard ou Premium) de 5 a 15 TR (06 a 16) e 22,5 TR (25); <b>Wall Mounted 50BW</b> de 3 e 5 TR. Escolha o tipo de condensação acima. PED, motor e filtragem não entram na seleção do Self.',
+    SELF:'<b>Self Contained</b> (catálogo Carrier New Generation / Hi Capacity): 40BZ (ar, condensador remoto), 40BX (ar, condensador incorporado) e 40BR (água, Standard ou Premium) de 5 a 15 TR (06 a 16) e 22,5 TR (25). Escolha o tipo de condensação acima. PED, motor e filtragem não entram na seleção do Self.',
+    WALL:'<b>Wall Mounted 50BW</b> (catálogo Self Contained Carrier): 50BW36 (3 TR) e 50BW60 (5 TR), condensação a ar, montagem em parede. A tabela é lida pelo TBS de entrada (o TBU não entra) e pela temperatura do ar externo; PED, motor e filtragem não entram na seleção.',
     ALL:'Comparando <b>40MX</b> (10 a 60 TR), <b>40DX</b> (10 a 50 TR) e <b>40RT</b> (10 a 40 TR). A 40RT só aceita filtro G4.'};
   $('lineInfo').innerHTML=t[L];
   $('selfBox').classList.toggle('hide',L!=='SELF');$('waterBox').classList.toggle('hide',!(state.selfType==='BRS'||state.selfType==='BRP'));
@@ -689,14 +690,15 @@ function lineInfo(){
 
 function methodInfo(){
   const pl=state.method==='pl';
-  $('bfBox').classList.toggle('hide',!pl||state.line==='SELF');
+  $('bfBox').classList.toggle('hide',!pl||state.line==='SELF'||state.line==='WALL');
   if(state.line==='SELF'){$('methodInfo').innerHTML='<b>Self Contained:</b> o método é o do catálogo (vazão → TBU → temperatura de condensação → C.S.C com o B.F. da própria tabela). As opções acima valem só para o Splitão.';return;}
+  if(state.line==='WALL'){$('methodInfo').innerHTML='<b>Wall Mounted:</b> o método é o do catálogo (vazão → TBS de entrada → temperatura do ar externo), sem correção de calor sensível. As opções acima valem só para o Splitão.';return;}
   $('methodInfo').innerHTML=pl?'<b>Como na planilha:</b> lê a tabela na coluna de TBS de entrada 26,7 °C, interpola no TBU (blocos Menor / Desejado / Maior) para os dois TBS externos vizinhos, depois interpola no TBS externo. Por fim, corrige o calor sensível pelo TBS real de entrada: <b>C.S.C = CS + 0,29 × Vazão × (1 − B.F.) × (TBSE − 26,7)</b>.'
     :'<b>Interpolação completa:</b> usa todas as colunas de TBS de entrada do catálogo (22 · 24,35 · 26,7 °C) e interpola TBU → TBS de entrada → vazão → TBS externo. Não usa fator de bypass.';
 }
 function render(){
   showConv();lineInfo();methodInfo();
-  if(state.line==='SELF'){renderSelf();return;}
+  if(state.line==='SELF'||state.line==='WALL'){renderSelf();return;}
   selfRestore();
   const {inp,errs,warn}=readInputs();
   ['ct','cs','qty','tbs','tbu','text','vae','ped','motor','bf'].forEach(k=>{const e=$(k+'Err');if(e)e.textContent=errs[k]||'';});

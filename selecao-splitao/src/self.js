@@ -82,24 +82,24 @@ function renderSelf(){
   const hideAll=()=>{['resultsSec','calcSec','v3dSec'].forEach(i=>$(i).classList.add('hide'));if($('matSec'))$('matSec').classList.add('hide');lastEval=null;};
   if(missing.length||blocking){
     $('reqLine').innerHTML='';
-    $('summary').innerHTML=`<div class="pick none" style="grid-column:1/-1"><div class="tag">Aguardando dados</div><div class="sub" style="margin-top:4px">${missing.length?'Falta preencher: <b>'+missing.join(', ')+'</b>.':'Corrija os campos marcados em vermelho.'}<br>PED, motor e filtragem não entram no Self (o catálogo não pede desconto do motor).</div></div>`;
+    $('summary').innerHTML=`<div class="pick none" style="grid-column:1/-1"><div class="tag">Aguardando dados</div><div class="sub" style="margin-top:4px">${missing.length?'Falta preencher: <b>'+missing.join(', ')+'</b>.':'Corrija os campos marcados em vermelho.'}<br>PED, motor e filtragem não entram no Self nem no Wall Mounted (o catálogo não pede desconto do motor).</div></div>`;
     hideAll();return;
   }
   $('resultsSec').classList.remove('hide');$('calcSec').classList.remove('hide');$('v3dSec').classList.add('hide');$('invCard').classList.add('hide');
-  $('fixPill').textContent='SELF';$('fixHead').textContent=`${T.nm} — ${T.desc}`;
-  $('resLead').innerHTML='Self Contained pelo método do catálogo Carrier: interpolação na vazão, no '+(bw?'TBS de entrada':'TBU de entrada')+' e na temperatura de condensação ('+(water?'água de entrada':'ar de entrada no condensador')+')'+(bw?'.':', depois correção do calor sensível pelo TBS real (C.S.C, com o B.F. da tabela).')+' A máquina atende quando CT ≥ CT necessária e '+(bw?'CS':'C.S.C')+' ≥ CS necessária. Clique em <b>ver cálculo</b> para o passo a passo.';
+  $('fixPill').textContent=bw?'WALL':'SELF';$('fixHead').textContent=`${T.nm} — ${T.desc}`;
+  $('resLead').innerHTML=(bw?'Wall Mounted':'Self Contained')+' pelo método do catálogo Carrier: interpolação na vazão, no '+(bw?'TBS de entrada':'TBU de entrada')+' e na temperatura de condensação ('+(water?'água de entrada':'ar de entrada no condensador')+')'+(bw?'.':', depois correção do calor sensível pelo TBS real (C.S.C, com o B.F. da tabela).')+' A máquina atende quando CT ≥ CT necessária e '+(bw?'CS':'C.S.C')+' ≥ CS necessária. Clique em <b>ver cálculo</b> para o passo a passo.';
   const ev=evaluateSelf(inp);lastEval={ev,inp};
   const per=inp.qty>1?` ÷ ${inp.qty} máquinas = <b>${fq(inp.ctU)}</b> ${ul()} cada`:'';
   $('reqLine').innerHTML=`<span>CT necessária <b>${fq(inp.ctReq)}</b> ${ul()}${per}</span>`+(isFinite(inp.csReq)?`<span>CS necessária <b>${fq(inp.csReq)}</b> ${ul()}${inp.qty>1?` (${fq(inp.csU)} cada)`:''}</span>`:'<span>CS não informada</span>')+`<span>Linha: <b>${T.nm}${T.sfx?' '+(T.sfx==='S'?'Standard':'Premium'):''}</b> · ${esc(T.short)}</span>`;
   const b=ev.best;
   if(b){
-    $('summary').innerHTML=`<div class="pick fix" style="grid-column:1/-1"><div class="tag">Self · ${esc(T.short)} — recomendada</div><div class="big">${inp.qty>1?inp.qty+'× ':''}${b.model} · ${f1(b.size).replace(',0','')} TR</div>
+    $('summary').innerHTML=`<div class="pick fix" style="grid-column:1/-1"><div class="tag">${bw?'Wall Mounted':'Self · '+esc(T.short)} — recomendada</div><div class="big">${inp.qty>1?inp.qty+'× ':''}${b.model} · ${f1(b.size).replace(',0','')} TR</div>
       <div class="sub">${b.circ.length} circuito${b.circ.length>1?'s':''} (${b.circ.map(x=>f1(x).replace(',0','')+' TR').join(' + ')})</div>
       <div class="sub" style="margin-top:6px">CT <b>${fq(b.ct)}</b> ${ul()} <span class="pos">(+${f1(b.mct*100)}%)</span><br>${b.corr?'C.S.C':'CS'} <b>${fq(b.cs)}</b> ${ul()}${b.mcs!=null?` <span class="${b.mcs>=0?'pos':'neg'}">(${b.mcs>=0?'+':''}${f1(b.mcs*100)}%)</span>`:''}${b.bf!=null?` · B.F. ${f2(b.bf)}`:''}${selfExtra(b)?'<br>'+selfExtra(b):''}</div>
       <button type="button" class="linkbtn" data-calc="${b.key}">ver cálculo e material</button></div>`;
   }else{
     const near=ev.rows.filter(x=>x.ct!=null&&!x.reasons.some(t=>/Vazão/.test(t))).sort((a,c)=>c.ct-a.ct)[0];
-    $('summary').innerHTML=`<div class="pick fix none" style="grid-column:1/-1"><div class="tag">Self · ${esc(T.short)}</div><div class="big">Nenhuma atende</div><div class="sub">${near?`Mais próxima: <b>${near.model}</b> — ${esc(near.reasons[0])}.`:'Nenhum modelo aceita essa vazão. Faixas: '+ev.rows.map(r=>`${r.model} ${f0(r.tab.v[0])}–${f0(r.tab.v[r.tab.v.length-1])}`).join(' · ')+' m³/h.'}<br>Detalhes em “Máquinas que não atendem”.${bw?'':' Para cargas maiores, compare com a linha Splitão.'}</div></div>`;
+    $('summary').innerHTML=`<div class="pick fix none" style="grid-column:1/-1"><div class="tag">${bw?'Wall Mounted':'Self · '+esc(T.short)}</div><div class="big">Nenhuma atende</div><div class="sub">${near?`Mais próxima: <b>${near.model}</b> — ${esc(near.reasons[0])}.`:'Nenhum modelo aceita essa vazão. Faixas: '+ev.rows.map(r=>`${r.model} ${f0(r.tab.v[0])}–${f0(r.tab.v[r.tab.v.length-1])}`).join(' · ')+' m³/h.'}<br>Detalhes em “Máquinas que não atendem”.${bw?' Para cargas maiores, use a linha Self Contained ou Splitão.':' Para cargas maiores, compare com a linha Splitão.'}</div></div>`;
   }
   const W=t=>al.insertAdjacentHTML('beforeend',`<div class="al w">${t}</div>`);
   const exts=[...new Set(ev.rows.flatMap(r=>r.ext))];
@@ -134,7 +134,7 @@ function renderSelfCalc(r,inp){
   const who=$('calcWho'),body=$('calcBody');
   $('calcTabs').classList.add('hide');
   if(!r){who.textContent='';body.innerHTML='<p class="lead">Sem máquina para mostrar.</p>';return;}
-  calcSel={key:r.key};who.className='pill fx';who.textContent=`${r.model} · ${f1(r.size).replace(',0','')} TR · Self`;
+  calcSel={key:r.key};who.className='pill fx';who.textContent=`${r.model} · ${f1(r.size).replace(',0','')} TR · ${r.type==='BW'?'Wall Mounted':'Self'}`;
   const L=r.R.log,water=SELF_T[r.type].cond==='water',bw=r.type==='BW';
   const ax=bw?'TBS entr.':'TBU',tl=water?'Água (T.E.A)':'Ar no cond. (T.A.C)',t=v=>f2(v)+' °C';
   let h=`<p class="lead" style="margin-top:12px">Roteiro do “Procedimento de Seleção” do catálogo Self Contained: entrar na tabela de selecionamento com a vazão de ar e o ${bw?'TBS':'TBU'} de entrada, depois na horizontal com a temperatura ${water?'da água de entrada no condensador':'do ar de entrada no condensador'}${bw?'':' e, por fim, corrigir o calor sensível pelo TBS real de entrada'}. As tabelas do Self já são a capacidade líquida: o catálogo não pede desconto do motor.</p>`;

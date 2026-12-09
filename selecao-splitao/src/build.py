@@ -188,11 +188,11 @@ TT = {'sel':'Seleção da máquina','ler':'Ler projeto','projeto':'Projeto (trec
 nav_m = re.search(r'<nav class="tabs" id="tabs">.*?</nav>', dbody, flags=re.S)
 dbody = dbody[:nav_m.start()] + dbody[nav_m.end():]
 def nb(k): return f'<button data-t="{k}" data-title="{TT[k]}"><svg viewBox="0 0 24 24" aria-hidden="true">{IC[k]}</svg><span>{TT[k]}</span></button>'
-NAV = ('<nav class="tabs" id="tabs" aria-label="Menu">\n<div class="grp">Splitão</div>' + nb('sel') +
+NAV = ('<nav class="tabs" id="tabs" aria-label="Menu">\n<div class="grp">Ar-condicionado</div>' + nb('sel') +
        '<div class="grp">Dutos</div>' + ''.join(nb(k) for k in ['ler','projeto','quant','dim','tools','rel','ref']) + '<div class="grp">Elétrica</div>' + nb('cabos') + '</nav>')
 SIDEBAR = ('<aside class="side" id="side">\n<div class="sbrand"><div class="co">Clemar Engenharia</div><b>Splitão e dutos</b></div>\n' + NAV +
            '\n<div class="sfoot"><button id="btnTheme" type="button" aria-label="Alternar tema claro/escuro">◐ Tema claro/escuro</button></div>\n</aside>\n<div class="scrim" id="scrim"></div>\n')
-TOP = '<header class="top"><button id="menuBtn" type="button" aria-label="Abrir menu" aria-controls="side">☰</button><div><div class="crumb" id="pageCrumb">Splitão</div><h1 id="pageTitle">Seleção da máquina</h1></div></header>\n'
+TOP = '<header class="top"><button id="menuBtn" type="button" aria-label="Abrir menu" aria-controls="side">☰</button><div><div class="crumb" id="pageCrumb">Ar-condicionado</div><h1 id="pageTitle">Seleção da máquina</h1></div></header>\n'
 # conteúdo: .wrap até o fim do </div> que fecha antes dos dialogs
 wi = dbody.index('<div class="wrap">'); we = dbody.index('</footer>') + len('</footer>')
 we = dbody.index('</div>', we) + len('</div>')
@@ -246,7 +246,7 @@ head = '''<!DOCTYPE html>
    LAYOUT: faixa azul-marinho com a marca; abas Seleção da máquina → Dutos (ler, projeto, quantitativos, dimensionar, ferramentas, relatório, referência) */
 '''
 NAVJS = '''(()=>{const $=i=>document.getElementById(i),tabs=$('tabs');
-const upd=()=>{const on=tabs.querySelector('button.on');if(!on)return;$('pageTitle').textContent=on.dataset.title;$('pageCrumb').textContent=on.dataset.t==='sel'?'Splitão':on.dataset.t==='cabos'?'Elétrica':'Dutos';document.title=on.dataset.title+' – Clemar';};
+const upd=()=>{const on=tabs.querySelector('button.on');if(!on)return;$('pageTitle').textContent=on.dataset.title;$('pageCrumb').textContent=on.dataset.t==='sel'?'Ar-condicionado':on.dataset.t==='cabos'?'Elétrica':'Dutos';document.title=on.dataset.title+' – Clemar';};
 new MutationObserver(upd).observe(tabs,{subtree:true,attributes:true,attributeFilter:['class']});upd();
 const close=()=>{document.body.classList.remove('nav-open');$('menuBtn').setAttribute('aria-expanded','false')};
 $('menuBtn').addEventListener('click',()=>{const o=document.body.classList.toggle('nav-open');$('menuBtn').setAttribute('aria-expanded',String(o))});
