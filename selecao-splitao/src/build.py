@@ -373,6 +373,13 @@ assert len(_b)==1, _b
 djs=djs.replace(_b[0], "P.imp=newImp(r,replace);")
 bod('<li><b>Primeiro uso:</b>', '<li><b>Vários pavimentos e cortes:</b> solte todas as pranchas juntas (1º e 2º pavimento, cobertura, cortes, isométricos, unifilares). O Claude soma os pavimentos, usa os cortes só para as alturas e prumadas (sem contar duas vezes) e prefixa os trechos com o pavimento. Se forem muitas páginas, leia por partes: a primeira com <b>Calcular (substituir projeto)</b> e as seguintes com <b>Adicionar ao projeto</b>, que soma trechos, cobre, elétrica e demais itens.</li>\n        <li><b>Primeiro uso:</b>')
 
+
+# ---- máquina lida no projeto vai para a seleção ----
+drep("  syncGlobals();render();go('projeto');toast(`${secs.length} trechos ${replace?'calculados':'adicionados'}`+(xCount(r)?' · cobre, elétrica e demais itens em Material e quantitativos':''));",
+     "  const ms=window.CLEMAR&&CLEMAR.projToSel?CLEMAR.projToSel(r.equipamentos,true):'';\n  syncGlobals();render();go('projeto');toast(`${secs.length} trechos ${replace?'calculados':'adicionados'}`+(xCount(r)?' · cobre, elétrica e demais itens em Material e quantitativos':'')+(ms?' · '+ms:''));")
+drep("save();go('mat');toast('Itens lidos enviados para Material e quantitativos');",
+     "save();const ms=window.CLEMAR&&CLEMAR.projToSel?CLEMAR.projToSel(r.equipamentos,true):'';go('mat');toast('Itens lidos enviados para Material e quantitativos'+(ms?' · '+ms:''));")
+
 djs = '(()=>{' + djs.strip()[1:-1] + '})();'
 
 head = '''<!DOCTYPE html>

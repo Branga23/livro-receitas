@@ -226,7 +226,8 @@ function matInit(){
     matCircuits:()=>{if(!LASTMAT)return null;const q=LASTMAT.q,out=[];for(let k=1;k<=q;k++)LASTMAT.circ.forEach(c=>out.push({...c,circ:c.circ+(q>1?' #'+k:'')}));return out;},
     refreshSel:()=>{try{render()}catch(e){}},
     reportSel:()=>reportSel(),
-    renderProj:()=>renderProj()
+    renderProj:()=>renderProj(),
+    projToSel:(e,a)=>projToSel(e,a)
   });
   const pb=$('pedFromDuct');
   if(pb)pb.addEventListener('click',()=>{
@@ -321,10 +322,11 @@ function projTable(o,rep){
     return`<tbody><tr><td colspan="5" class="l" style="background:var(--zone);font-weight:700;color:var(--ink)">${g}</td></tr>`+L.map(i=>`<tr><td class="l">${esc(i.item)}</td><td class="l">${esc(i.spec)}</td><td class="mono"><b>${qf(i.q,i.un)}</b></td><td class="l">${esc(i.un)}</td><td class="l" style="white-space:normal;color:var(--muted);font-size:12.5px">${esc(i.obs)}</td></tr>`).join('')+'</tbody>'}).join('')+'</table></div>';
 }
 function renderProj(){
-  const el=$('matProj');if(!el)return;const o=projData();
+  const el=$('matProj');if(!el)return;if(!el.dataset.sb){el.dataset.sb=1;el.addEventListener('click',e=>{if(!e.target.closest('#projSelBtn'))return;const o=projData();if(!o)return;SEL_FROM_PROJ=true;projToSel(o.imp.equipamentos,false);if(CLEMAR.go){CLEMAR.go('sel');scrollTo({top:0})}})}const o=projData();
   $('projCab').classList.toggle('hide',!(o&&o.el.length));
   if(!o){el.innerHTML='<p class="lead" style="margin:0">Nada lido ainda. Na aba <b>Ler projeto</b>, solte as pranchas (dutos, frigorífica, elétrica, legendas): o cobre, os cabos, eletrodutos, dreno, equipamentos e a lista de material lidos aparecem aqui. Os dutos lidos entram nos quantitativos de Dutos abaixo.</p>';return;}
-  el.innerHTML=`<p class="lead" style="margin:0 0 8px">Lido em ${esc(o.imp.data||'—')}${o.imp.arquivos&&o.imp.arquivos.length?' de '+esc(o.imp.arquivos.join(', ')):''}${o.imp.confianca?' · confiança '+esc(o.imp.confianca):''}. Comprimentos com ${esc(mat.perda)}% de perdas (campo da lista da máquina); parede do cobre pela têmpera escolhida.</p>`+
+  const pm=projMachines(o.imp.equipamentos);
+  el.innerHTML=(pm.length?`<div class="zone" style="margin-bottom:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span style="flex:1;min-width:200px">Máquina no projeto: <b>${esc(pm[0].label)}</b>${pm.length>1?` (+${pm.length-1})`:''}</span><button type="button" class="btn primary" id="projSelBtn">Usar na seleção da máquina →</button></div>`:'')+`<p class="lead" style="margin:0 0 8px">Lido em ${esc(o.imp.data||'—')}${o.imp.arquivos&&o.imp.arquivos.length?' de '+esc(o.imp.arquivos.join(', ')):''}${o.imp.confianca?' · confiança '+esc(o.imp.confianca):''}. Comprimentos com ${esc(mat.perda)}% de perdas (campo da lista da máquina); parede do cobre pela têmpera escolhida.</p>`+
     (o.varas.length?`<div class="zone" style="margin-bottom:10px">Cobre: ${o.varas.join(' · ')}${o.kgT?` · <b>≈ ${f1(o.kgT)} kg</b>`:''}${o.semL?` · ${o.semL} trecho(s) sem comprimento`:''}</div>`:'')+projTable(o,false)+
     `<p class="hint" style="margin-top:6px">Leitura automática: confira com as pranchas. Corrija na aba Ler projeto (tabelas editáveis ou “Pedir correção ao Claude”).</p>`;
 }
@@ -333,4 +335,54 @@ function projCab(){
   const n=v=>{const x=mnum(v);return isFinite(x)?x:0};
   const L=o.el.map(x=>({circ:String(x.circuito||''),de:String(x.de||''),para:String(x.para||''),sys:(n(x.fases_qtd)||3)>=3?'3':'2',L:String(n(x.comprimento_m)||''),P:n(x.potencia_kVA)?String(n(x.potencia_kVA)):'',I:n(x.corrente_A)?String(n(x.corrente_A)):'',V:String(n(x.tensao_V)||mat.volt||380),dj:n(x.disjuntor_A)?String(n(x.disjuntor_A)):'',sman:n(x.fase_mm2)?String(n(x.fase_mm2)):'',nN:String(n(x.neutro_qtd)),nT:String(n(x.terra_qtd)||1)}));
   if(window.CABOS&&CABOS.importSrc)CABOS.importSrc(L,'proj');if(CLEMAR.go){CLEMAR.go('cabos');scrollTo({top:0})}
+}
+
+/* ---------- máquina lida do projeto -> seleção ---------- */
+function projMachines(eqs){
+  const out=[];
+  (eqs||[]).forEach(e=>{
+    const txt=[e.modelo,e.descricao,e.capacidade,e.tag].filter(Boolean).join(' '),U=txt.toUpperCase().replace(/\s+/g,' ');
+    let line=null,self=null,code=null,m;
+    if((m=U.match(/50\s?BW\s?-?(\d{2})/))||/WALL\s?MOUNT/.test(U)){line='WALL';self='BW';code=m&&m[1]}
+    else if((m=U.match(/40\s?BZ\s?-?(\d{2})/))){line='SELF';self='BZ';code=m[1]}
+    else if((m=U.match(/40\s?BX\s?-?(\d{2})/))){line='SELF';self='BX';code=m[1]}
+    else if((m=U.match(/40\s?BR\s?-?(\d{2})\s?([SP])?/))){line='SELF';self=m[2]==='P'?'BRP':'BRS';code=m[1]}
+    else if((m=U.match(/40\s?(MX|DX|RT)\s?-?(\d{2,3})/))){line=m[1];code=m[2]}
+    else if(/\bSELF\b|SELF.?CONTAINED/.test(U)){line='SELF';self='BZ'}
+    else if(/SPLIT[AÃ]O|SPLITAO|ROOF.?TOP/.test(U)){line=/ROOF/.test(U)?'RT':'ALL'}
+    if(!line)return;
+    let tr=null;
+    if((m=U.match(/(\d+(?:[.,]\d+)?)\s*(TR|TON)/)))tr=parseFloat(m[1].replace(',','.'));
+    else if((m=U.match(/(\d+(?:[.,]\d+)?)\s*KW/)))tr=parseFloat(m[1].replace(',','.'))/3.517;
+    else if((m=U.match(/(\d[\d.]*)\s*BTU/)))tr=parseFloat(m[1].replace(/\./g,''))/12000;
+    else if((m=U.match(/(\d[\d.]*)\s*KCAL/)))tr=parseFloat(m[1].replace(/\./g,''))/3024;
+    else if(code)tr=self?SELF_TR[code]:parseFloat(code);
+    if(!(tr>0))return;
+    out.push({line,self,code,tr,qty:Math.max(1,Math.round(mnum(e.qtd)||1)),vae:mnum(e.vazao_m3h),pa:mnum(e.pressao_Pa),label:[e.tag,e.descricao,e.modelo,e.capacidade].filter(Boolean).join(' · ')});
+  });
+  return out;
+}
+let SEL_FROM_PROJ=false;
+function projToSel(eqs,auto){
+  const ms=projMachines(eqs);if(!ms.length)return '';
+  const blank=!(mnum(state.ct)>0);
+  if(auto&&!blank&&!SEL_FROM_PROJ){renderProj();return 'máquina do projeto disponível em Material e quantitativos (a seleção já tinha dados)'}
+  const mc=ms[0],S=state,notes=[];
+  S.line=mc.line;if(mc.self)S.selfType=mc.self;
+  S.unit='w';S.ct=String(Math.round(mc.tr*3517*mc.qty));S.cs='';S.qty=String(Math.min(20,mc.qty));
+  if(mc.vae>0)S.vae=String(Math.round(mc.vae));else{S.vae=String(Math.round(mc.tr*680));notes.push(`vazão estimada em 680 m³/h por TR (${S.vae} m³/h)`)}
+  if(mc.pa>0)S.ped=String(+(mc.pa/9.80665).toFixed(1)).replace('.',',');else if(!(mnum(S.ped)>=0)){S.ped='10';notes.push('PED 10 mmca (ajuste com a perda de carga dos dutos)')}
+  if(!(mnum(S.tbs)>0)){S.tbs='26,7';notes.push('TBS de entrada 26,7 °C')}
+  if(!(mnum(S.tbu)>0)){S.tbu='19,4';notes.push('TBU de entrada 19,4 °C')}
+  if(!(mnum(S.text)>0)){S.text='35';notes.push('TBS externo 35 °C')}
+  toForm();save();calcSel=null;render();
+  try{const rows=(lastEval&&lastEval.ev&&lastEval.ev.rows)||[];
+    const r=mc.self?(rows.find(x=>x.key==='S_'+S.selfType+'_'+mc.code)||rows.find(x=>Math.abs(x.size-mc.tr)<0.01)):
+      (rows.find(x=>x.key===mc.line+mc.code+'F')||rows.find(x=>!x.inv&&(mc.line==='ALL'||x.L===mc.line)&&Math.abs(x.size-mc.tr)<0.01));
+    if(r&&r.ct!=null){calcSel={key:r.key};render()}}catch(e){}
+  SEL_FROM_PROJ=true;
+  const others=ms.slice(1).map(x=>x.label);
+  const st=$('impStatus');if(st)st.innerHTML=`<div class="al ${notes.length?'w':'i'}"><b>Máquina do projeto:</b> ${esc(mc.label)} → ${mc.line==='WALL'?'Wall Mounted':mc.line==='SELF'?'Self '+esc(S.selfType):mc.line==='ALL'?'Splitão (todas as linhas)':'40'+mc.line}, ${f1(mc.tr).replace(',0','')} TR${mc.qty>1?' × '+mc.qty:''}.${notes.length?' Premissas (confira e ajuste): '+notes.join('; ')+'.':''}${others.length?' Outras máquinas no projeto: '+esc(others.join(' | '))+'.':''}</div>`;
+  renderProj();
+  return `máquina ${mc.label} colocada na seleção`;
 }
