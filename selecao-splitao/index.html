@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Seleção de Splitão – Interpolação de Capacidade</title>
+<meta name="claude:search" content="seleção splitão ecosplit 40MX 40RT interpolação capacidade térmica CT CS TR fixa inverter 38EX 38EV ar condicionado">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: um engenheiro de HVAC experiente explicando a seleção para um colega mais novo — direto, sem jargão solto.
+   IDEA: a folha de dados do catálogo virando uma calculadora que mostra o próprio raciocínio.
+   PICTURE: ficha técnica de engenharia — faixa cobalto no topo, blocos numerados, tabelas limpas.
+   COLOUR and TYPE: cobalto #1240e0, branco, preto, zonas azul-claro #eef2ff; noite #0a0d18. Space Grotesk nos títulos, Inter no texto.
+   LAYOUT: formulário em 4 passos à esquerda, resumo fixo à direita; resultados, cálculo passo a passo e glossário abaixo. */
+:root{
+  color-scheme: light dark;
+  --cobalt:#1240e0;
+  --bg: light-dark(#f6f7fb,#0a0d18);
+  --card: light-dark(#ffffff,#121729);
+  --zone: light-dark(#eef2ff,#18203a);
+  --ink: light-dark(#0b0d14,#e8ebf5);
+  --muted: light-dark(#4b5168,#9aa2bd);
+  --line: light-dark(#d9deec,#283050);
+  --accent: light-dark(#1240e0,#7d9bff);
+  --ok: light-dark(#0b7a3b,#4ade80);
+  --okbg: light-dark(#e7f6ec,#0f2a1b);
+  --warn: light-dark(#8a5a00,#fbbf24);
+  --warnbg: light-dark(#fff6df,#2b2210);
+  --bad: light-dark(#b42318,#f87171);
+  --badbg: light-dark(#fdecea,#2c1414);
+  --inv: light-dark(#6b21a8,#c084fc);
+  --invbg: light-dark(#f4ecfd,#24163a);
+}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
+h1,h2,h3,.num,.big{font-family:"Space Grotesk",Inter,sans-serif}
+a{color:var(--accent)}
+.strip{background:var(--cobalt);color:#fff;padding:22px 24px 20px}
+.strip .wrap{display:flex;gap:16px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+.strip h1{margin:0;font-size:clamp(22px,3.2vw,32px);font-weight:700;letter-spacing:-.01em}
+.strip p{margin:4px 0 0;opacity:.88;max-width:760px}
+.strip .tools{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:inherit;font-weight:600;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--cobalt);color:#fff;border-color:var(--cobalt)}
+.strip .btn{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.35)}
+.strip .btn:hover{background:rgba(255,255,255,.22)}
+.wrap{max-width:1280px;margin:0 auto}
+main.wrap{padding:20px 16px 60px}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:960px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;margin-bottom:16px}
+.step-h{display:flex;gap:12px;align-items:center;margin:0 0 4px}
+.step-h .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--cobalt);color:#fff;display:grid;place-items:center;font-family:"Space Grotesk";font-weight:700}
+.step-h h2{margin:0;font-size:19px}
+.lead{color:var(--muted);margin:0 0 14px;font-size:14px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 14px}
+.f label{display:block;font-weight:600;font-size:13.5px;margin-bottom:4px}
+.f .hint{display:block;color:var(--muted);font-size:12.5px;margin-top:3px}
+.f .err{display:block;color:var(--bad);font-size:12.5px;margin-top:3px}
+.f .err:empty{display:none}
+.in{display:flex;border:1px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden}
+.in:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.in input,.in select{font:inherit;border:0;background:transparent;color:var(--ink);padding:9px 10px;width:100%;min-width:0;outline:none}
+.in .u{flex:none;padding:9px 10px;background:var(--zone);color:var(--muted);font-size:13px;border-left:1px solid var(--line);white-space:nowrap}
+.in select.unit{flex:none;width:auto;background:var(--zone);border-left:1px solid var(--line);font-size:13px;color:var(--ink)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 13px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+.seg button:disabled{opacity:.45;cursor:not-allowed}
+.zone{background:var(--zone);border-radius:10px;padding:10px 12px;font-size:13.5px;margin-top:12px}
+.zone b{font-weight:600}
+.conv{font-size:12.5px;color:var(--muted);margin-top:3px}
+aside .sticky{position:sticky;top:12px}
+.sumbox{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick{border-radius:12px;padding:14px;border:1px solid var(--line)}
+.pick.fix{background:var(--zone)}
+.pick.inv{background:var(--invbg)}
+.pick .tag{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.pick .big{font-size:26px;font-weight:700;margin:2px 0}
+.pick .sub{font-size:13px;color:var(--muted)}
+.pick.none .big{font-size:17px;color:var(--bad)}
+.req{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13.5px;margin:0 0 12px}
+.req span b{font-family:"Space Grotesk";font-weight:600}
+.alerts{margin-top:12px;display:grid;gap:8px}
+.al{border-radius:10px;padding:9px 12px;font-size:13.5px}
+.al.w{background:var(--warnbg);color:var(--warn)}
+.al.e{background:var(--badbg);color:var(--bad)}
+.al.i{background:var(--zone);color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-weight:600;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em;background:var(--zone)}
+td:first-child,th:first-child{text-align:left}
+td.l,th.l{text-align:left}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+tr.best td{background:var(--okbg)}
+.pill{display:inline-block;font-size:11.5px;font-weight:600;border-radius:999px;padding:2px 8px}
+.pill.ok{background:var(--okbg);color:var(--ok)}
+.pill.rec{background:var(--ok);color:#fff}
+.pill.w{background:var(--warnbg);color:var(--warn)}
+.pill.bad{background:var(--badbg);color:var(--bad)}
+.pill.fx{background:var(--zone);color:var(--accent)}
+.pill.iv{background:var(--invbg);color:var(--inv)}
+.mono{font-variant-numeric:tabular-nums}
+.pos{color:var(--ok);font-weight:600}
+.neg{color:var(--bad);font-weight:600}
+.linkbtn{font:inherit;font-size:12.5px;background:none;border:0;color:var(--accent);cursor:pointer;text-decoration:underline;padding:0}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;background:var(--card)}
+details summary{cursor:pointer;font-weight:600}
+.formula{font-family:"Space Grotesk",monospace;background:var(--zone);border-radius:10px;padding:12px 14px;font-size:15px;margin:10px 0;overflow-x:auto}
+.calc-h{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.calc-step{margin-top:16px}
+.calc-step h3{font-size:16px;margin:0 0 4px}
+.calc-step p{margin:0 0 8px;color:var(--muted);font-size:13.5px}
+.ex{font-size:13px;background:var(--zone);border-radius:8px;padding:8px 10px;margin:6px 0 10px;overflow-x:auto;white-space:nowrap}
+.gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.gloss div{background:var(--zone);border-radius:10px;padding:10px 12px;font-size:13.5px}
+.gloss b{display:block;font-family:"Space Grotesk";margin-bottom:2px}
+.foot{color:var(--muted);font-size:12.5px;margin-top:22px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+h2.sec{font-size:21px;margin:26px 0 10px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header class="strip">
+  <div class="wrap">
+    <div>
+      <h1>Seleção de Splitão — Interpolação de Capacidade</h1>
+      <p>Evaporadoras dutadas 40MX e 40RT (10 a 60 TR) com condensadoras <b>fixas (38EX)</b> ou <b>inverter (38EV)</b>. Preencha os 4 passos: o app interpola as tabelas de desempenho, desconta o calor do motor e mostra quais máquinas atendem.</p>
+    </div>
+    <div class="tools">
+      <button class="btn" id="btnExample" type="button">Carregar exemplo do catálogo</button>
+      <button class="btn" id="btnReset" type="button">Limpar</button>
+      <button class="btn" id="btnTheme" type="button" aria-label="Alternar tema claro/escuro">◐ Tema</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+<div class="grid">
+<form id="form" autocomplete="off" novalidate>
+
+  <section class="card">
+    <div class="step-h"><span class="n">1</span><h2>Carga térmica do ambiente</h2></div>
+    <p class="lead">Vem do seu cálculo de carga térmica. A <b>capacidade total (CT)</b> é obrigatória. A <b>capacidade sensível (CS)</b> é opcional, mas recomendada: é ela que garante a temperatura do ambiente.</p>
+    <div class="fields">
+      <div class="f">
+        <label for="ct">Capacidade total necessária (CT)</label>
+        <div class="in"><input id="ct" inputmode="decimal" placeholder="ex.: 49000"><select id="unit" class="unit" aria-label="Unidade da carga">
+          <option value="kcal">kcal/h</option><option value="tr">TR</option><option value="btu">BTU/h</option><option value="kw">kW</option></select></div>
+        <span class="conv" id="ctConv"></span><span class="err" id="ctErr"></span>
+      </div>
+      <div class="f">
+        <label for="cs">Capacidade sensível necessária (CS)</label>
+        <div class="in"><input id="cs" inputmode="decimal" placeholder="opcional"><span class="u" id="csUnit">kcal/h</span></div>
+        <span class="conv" id="csConv"></span><span class="err" id="csErr"></span>
+      </div>
+    </div>
+    <div class="zone"><b>Dica:</b> 1 TR = 3.024 kcal/h = 12.000 BTU/h ≈ 3,52 kW. Se só tiver a CT, um escritório típico tem fator de calor sensível (CS/CT) entre 0,75 e 0,85.</div>
+  </section>
+
+  <section class="card">
+    <div class="step-h"><span class="n">2</span><h2>Condições do ar</h2></div>
+    <p class="lead">Temperaturas do ar <b>entrando na evaporadora</b> (mistura de retorno + ar externo) e a temperatura do ar externo na condensadora.</p>
+    <div class="fields">
+      <div class="f">
+        <label for="tbs">TBS entrada evaporadora</label>
+        <div class="in"><input id="tbs" inputmode="decimal" placeholder="ex.: 26,7"><span class="u">°C</span></div>
+        <span class="hint">Bulbo seco. Tabela: 22 a 26,7 °C</span><span class="err" id="tbsErr"></span>
+      </div>
+      <div class="f">
+        <label for="tbu">TBU entrada evaporadora</label>
+        <div class="in"><input id="tbu" inputmode="decimal" placeholder="ex.: 18"><span class="u">°C</span></div>
+        <span class="hint">Bulbo úmido. Sempre menor que o TBS</span><span class="err" id="tbuErr"></span>
+      </div>
+      <div class="f">
+        <label for="text">TBS externo (condensadora)</label>
+        <div class="in"><input id="text" inputmode="decimal" placeholder="ex.: 35"><span class="u">°C</span></div>
+        <span class="hint">Tabela: 20 a 45 °C · limite 18 a 48 °C</span><span class="err" id="textErr"></span>
+      </div>
+    </div>
+    <div class="zone"><b>Valores comuns:</b> conforto interno 24 °C TBS / 17 °C TBU sem ar externo; com renovação de ar a mistura sobe para cerca de 26,7 °C / 19,4 °C. Projeto externo no Sudeste ≈ 35 °C.</div>
+  </section>
+
+  <section class="card">
+    <div class="step-h"><span class="n">3</span><h2>Ventilação e rede de dutos</h2></div>
+    <p class="lead">A vazão define o tamanho do gabinete; a pressão estática (PED) e o filtro definem o motor do ventilador — e o calor do motor é descontado da capacidade.</p>
+    <div class="fields">
+      <div class="f">
+        <label for="vae">Vazão de ar na evaporadora (Vae)</label>
+        <div class="in"><input id="vae" inputmode="decimal" placeholder="ex.: 8704"><span class="u">m³/h</span></div>
+        <span class="hint">Regra prática: ≈ 600 a 680 m³/h por TR</span><span class="err" id="vaeErr"></span>
+      </div>
+      <div class="f">
+        <label for="ped">Pressão estática disponível (PED)</label>
+        <div class="in"><input id="ped" inputmode="decimal" placeholder="ex.: 20"><span class="u">mmca</span></div>
+        <span class="hint">Perda de carga dos dutos, grelhas e difusores</span><span class="err" id="pedErr"></span>
+      </div>
+      <div class="f">
+        <label for="motor">Motor do ventilador (opcional)</label>
+        <div class="in"><input id="motor" inputmode="decimal" placeholder="automático"><span class="u">CV</span></div>
+        <span class="hint">Vazio = motor da tabela do catálogo</span><span class="err" id="motorErr"></span>
+      </div>
+    </div>
+    <div class="f" style="margin-top:12px">
+      <label>Filtragem</label>
+      <div class="seg" id="filterSeg" role="group" aria-label="Filtragem">
+        <button type="button" data-v="G4" aria-pressed="true">G4</button>
+        <button type="button" data-v="G4+M5" aria-pressed="false">G4 + M5</button>
+        <button type="button" data-v="G4+F8" aria-pressed="false">G4 + F8</button>
+      </div>
+      <span class="hint" id="filterHint">Filtros mais finos exigem motor maior.</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="step-h"><span class="n">4</span><h2>Linha de evaporadora</h2></div>
+    <p class="lead">Escolha a linha ou compare as duas. Fixa e inverter são sempre avaliadas.</p>
+    <div class="seg" id="lineSeg" role="group" aria-label="Linha">
+      <button type="button" data-v="MX" aria-pressed="true">40MX — dutada modular</button>
+      <button type="button" data-v="RT" aria-pressed="false">40RT</button>
+      <button type="button" data-v="ALL" aria-pressed="false">Comparar ambas</button>
+    </div>
+    <div class="zone" id="lineInfo"></div>
+  </section>
+</form>
+
+<aside>
+  <div class="sticky">
+    <section class="card" aria-live="polite">
+      <div class="step-h"><span class="n">✓</span><h2>Máquinas que atendem</h2></div>
+      <div class="req" id="reqLine"></div>
+      <div class="sumbox" id="summary"></div>
+      <div class="alerts" id="alerts"></div>
+    </section>
+  </div>
+</aside>
+</div>
+
+<section id="resultsSec">
+  <h2 class="sec">Resultado completo</h2>
+  <p class="lead" style="margin-top:-4px">CTF e CSF são as capacidades <b>finais</b>, já descontado o calor do motor do ventilador. A máquina atende quando CTF ≥ CT necessária e CSF ≥ CS necessária. Clique em <b>ver cálculo</b> para abrir a interpolação passo a passo.</p>
+  <div class="card">
+    <div class="calc-h"><span class="pill fx">FIXA</span><b>Condensadoras 38EX — velocidade fixa (R-410A)</b></div>
+    <div class="tw"><table id="tFix"></table></div>
+  </div>
+  <div class="card">
+    <div class="calc-h"><span class="pill iv">INVERTER</span><b>Condensadoras 38EV — DC inverter (R-410A ou R-32)</b></div>
+    <div class="tw"><table id="tInv"></table></div>
+  </div>
+  <details id="notOk"><summary>Máquinas que não atendem e o motivo</summary><div class="tw" style="margin-top:10px"><table id="tBad"></table></div></details>
+</section>
+
+<section id="calcSec" class="card" style="margin-top:20px">
+  <div class="calc-h"><h2 style="margin:0;font-size:21px">Passo a passo da interpolação</h2><span id="calcWho" class="pill fx"></span></div>
+  <p class="lead">A tabela do catálogo só dá valores em pontos fixos. Para condições intermediárias usamos <b>interpolação linear</b>, uma variável por vez:</p>
+  <div class="formula">y = y₁ + (x − x₁) × (y₂ − y₁) ÷ (x₂ − x₁)</div>
+  <div class="tabs" id="calcTabs" role="group" aria-label="Grandeza">
+    <button type="button" class="btn" data-k="ct" aria-pressed="true">CT — capacidade total</button>
+    <button type="button" class="btn" data-k="cs" aria-pressed="false">CS — capacidade sensível</button>
+    <button type="button" class="btn" data-k="pec" aria-pressed="false">PEC — consumo condensadora</button>
+  </div>
+  <div id="calcBody"></div>
+</section>
+
+<section>
+  <h2 class="sec">Como ler e como funciona</h2>
+  <div class="gloss">
+    <div><b>CT — Capacidade Total</b>Calor total retirado do ar (sensível + latente), em kcal/h.</div>
+    <div><b>CS — Capacidade Sensível</b>Parte que baixa a temperatura. O restante (CT − CS) é o latente, que retira umidade.</div>
+    <div><b>PEC — Potência Elétrica da Condensadora</b>Consumo do compressor + ventilador da condensadora, em W. Não inclui o motor da evaporadora.</div>
+    <div><b>TBS / TBU</b>Temperaturas de bulbo seco e de bulbo úmido do ar na entrada da evaporadora. Juntas definem a umidade.</div>
+    <div><b>Vae</b>Vazão de ar que passa na serpentina, em m³/h. Cada modelo tem faixa mínima e máxima.</div>
+    <div><b>PED</b>Pressão estática disponível para vencer a rede de dutos. Escolhe entre o motor "Low" ou "High".</div>
+    <div><b>Calor do motor</b>O motor do ventilador fica no fluxo de ar e aquece o ar: CV × 702,7 = kcal/h. Ele é descontado: CTF = CT − motor; CSF = CS − motor.</div>
+    <div><b>Fixa × Inverter</b>Mesma capacidade a plena carga; a inverter consome ≈ 5% menos a 100% e muito menos em carga parcial (IEER bem maior).</div>
+    <div><b>EER / IEER</b>Eficiência AHRI 340/360 em BTU/Wh. EER é a 100% de carga; IEER pondera cargas parciais — o melhor indicador de conta de energia.</div>
+  </div>
+  <div class="alerts">
+    <div class="al i"><b>Ordem do cálculo:</b> (1) TBU dentro de cada TBS de entrada → (2) entre TBS de entrada → (3) entre vazões → (4) entre temperaturas externas. Depois desconta-se o calor do motor e compara-se com a carga.</div>
+  </div>
+  <p class="foot">Ferramenta independente de apoio ao projeto, montada a partir das tabelas de desempenho, faixas de vazão, motores e eficiências do catálogo técnico das linhas 40MX/40RT com condensadoras 38EX/38EV (rev. 07-26). Não substitui o software de seleção oficial do fabricante nem a verificação do projetista. Valores fora da faixa das tabelas são extrapolados e sinalizados. Limites de aplicação: TBS externo 18–48 °C; comprimento equivalente de linha até 84 m.</p>
+</section>
+</main>
+
+<script>
+{
+const TAB={"MX10":{"vae":[6731,8292,9988],"ct":[[null,28689,30486,32402,28784,30446,32358,34390,30416,32292,34314,36446,28783,29619,31449,33403,30057,31403,33347,35397,31251,33291,35330,37472,29972,30361,32121,34103,30150,32090,34031,36116,32770,33998,36037,38208],[26454,27777,29524,31372,27960,29482,31329,33280,29504,31269,33220,35270,28009,28652,30417,32302,28509,30380,32252,34233,30212,32190,34169,36236,29095,29383,31039,32956,30505,31065,32892,34901,32294,32939,34828,36919],[25685,26788,28486,30274,26667,28452,30237,32104,28537,30180,32058,34021,27171,27648,29320,31138,28787,29285,31090,32993,29660,31031,32934,34923,28186,28414,29900,31740,29588,29972,31678,33613,31360,31605,33532,35547],[24138,25758,27377,29089,26329,27347,29056,30854,27471,29008,30811,32678,26179,26585,28135,29883,27833,28093,29843,31668,29053,29796,31612,33507,27207,27467,28678,30435,28525,28808,30387,32229,30260,30401,32156,34083],[23977,24694,26179,27816,24507,26149,27791,29501,26490,27747,29463,31248,25184,25438,26874,28536,25289,26893,28498,30238,27986,28453,30192,31998,26146,26411,27364,29037,27430,27674,29000,30747,27326,29008,30691,32511],[22927,23424,24888,26445,23314,24870,26427,28047,25446,26381,28020,29707,24104,24312,25517,27092,25288,25583,27065,28709,25449,27057,28664,30380,24998,25336,25960,27540,26245,26493,27512,29167,27500,27705,29118,30839]],"cs":[[null,24719,21445,18155,27347,24706,21414,18157,28006,25026,21747,18516,28566,26615,22806,18813,30031,27146,23228,19264,31251,27587,23624,19691,29817,28557,24367,19619,30150,29317,24839,20139,32751,29823,25290,20633],[26406,23926,20652,17367,26777,24304,21016,17758,27492,24633,21353,18123,27720,26219,22400,18403,28509,26700,22827,18862,30212,27164,23229,19292,29095,28019,23963,19209,30326,28752,24447,19735,30571,29146,24896,20235],[25603,23444,20220,16945,26667,23867,20592,17332,26925,24210,20934,17700,26821,25649,21965,17969,27310,26212,22400,18431,29630,26692,22805,18868,28186,27223,23532,18773,29312,28175,24023,19305,29568,28823,24499,19813],[24138,22933,19759,16486,25142,23389,20133,16880,26298,23749,20483,17245,26179,25029,21496,17500,26371,25701,21939,17969,27692,26170,22365,18413,27207,26435,23066,18303,28525,27496,23567,18851,28544,28292,24038,19346],[23709,22250,19259,15993,24507,22844,19643,16391,25517,23246,19996,16770,25184,24351,20993,16997,25289,25044,21441,17480,26640,25673,21865,17913,26146,25327,22553,17816,27430,26714,23082,18342,27326,27583,23543,18863],[22927,21752,18726,15462,23314,22228,19115,15875,24421,22668,19478,16240,24104,23486,20449,16471,25288,24306,20915,16925,25449,24992,21326,17392,24998,24081,22015,17264,26245,25473,22527,17800,27500,26603,23032,18340]],"pf":[[null,6813,6941,7080,6818,6941,7080,7229,6940,7080,7229,7389,6822,6882,7016,7157,6916,7016,7159,7311,7006,7160,7313,7475,6911,6939,7069,7213,6928,7071,7215,7370,7126,7217,7373,7539],[7307,7408,7538,7678,7420,7538,7678,7827,7540,7678,7828,7988,7428,7477,7611,7753,7467,7611,7755,7908,7600,7755,7911,8073,7514,7534,7663,7808,7625,7669,7810,7966,7764,7820,7969,8135],[8402,8494,8635,8784,8485,8635,8785,8941,8643,8784,8942,9111,8530,8570,8710,8862,8657,8711,8863,9024,8746,8863,9026,9198,8620,8637,8764,8917,8741,8774,8919,9084,8891,8919,9086,9259],[8674,8809,8943,9084,8837,8943,9084,9234,8951,9084,9235,9393,8849,8882,9011,9156,8978,9011,9157,9309,9084,9158,9311,9473,8939,8953,9061,9207,9052,9072,9209,9363,9192,9216,9365,9529],[9570,9633,9762,9901,9621,9761,9902,10049,9782,9901,10050,10202,9681,9699,9827,9969,9689,9830,9970,10119,9919,9970,10120,10276,9769,9783,9872,10017,9883,9896,10019,10167,9874,10022,10170,10327],[10474,10518,10645,10780,10505,10643,10780,10919,10685,10777,10919,11067,10582,10591,10705,10841,10687,10711,10841,10983,10702,10843,10984,11134,10665,10677,10747,10883,10777,10789,10883,11029,10889,10904,11030,11179]],"pi":[[null,7171,7306,7452,7177,7306,7453,7610,7306,7452,7609,7778,7181,7244,7385,7534,7280,7385,7536,7695,7375,7537,7698,7869,7275,7304,7441,7593,7292,7443,7595,7758,7501,7597,7761,7936],[7691,7797,7935,8082,7810,7934,8083,8239,7937,8082,8240,8409,7819,7870,8011,8161,7860,8012,8163,8325,8000,8163,8327,8498,7910,7931,8067,8219,8027,8072,8221,8385,8173,8231,8388,8563],[8402,8494,8635,8784,8485,8635,8785,8941,8643,8784,8942,9111,8530,8570,8710,8862,8657,8711,8863,9024,8746,8863,9026,9198,8620,8637,8764,8917,8741,8774,8919,9084,8891,8919,9086,9259],[9131,9272,9414,9562,9302,9413,9562,9720,9422,9562,9721,9888,9315,9350,9485,9638,9451,9485,9639,9799,9562,9640,9801,9971,9409,9424,9537,9691,9528,9550,9693,9855,9676,9701,9858,10030],[10074,10140,10276,10422,10127,10275,10423,10578,10297,10422,10578,10739,10190,10209,10344,10493,10199,10347,10495,10651,10441,10495,10653,10817,10283,10298,10392,10544,10403,10417,10546,10703,10394,10550,10705,10871],[11025,11071,11205,11347,11058,11203,11347,11493,11247,11345,11494,11650,11139,11148,11268,11411,11249,11274,11412,11561,11266,11414,11562,11720,11226,11239,11313,11456,11344,11356,11456,11609,11462,11478,11611,11768]]},"MX15":{"vae":[7718,9480,10971],"ct":[[null,42840,45519,48363,42796,45458,48285,51265,45406,48192,51160,54286,42806,44499,47266,50186,44206,47141,50076,53127,47282,49909,52989,56184,44854,45718,48482,51456,45515,48409,51304,54436,48077,51157,54236,57510],[39355,41510,44093,46838,41521,44027,46760,49643,44012,46656,49537,52542,40448,43075,45703,48531,43815,45612,48413,51372,45744,48270,51227,54304,43580,44223,46971,49718,43945,46757,49569,52569,46478,49433,52388,55519],[37552,40060,42567,45207,40171,42502,45124,47895,42446,45031,47792,50687,39057,41557,44056,46766,41276,43960,46643,49493,44298,46479,49345,52311,42222,42675,45069,47847,42377,45047,47716,50585,44796,47606,50417,53397],[36102,38507,40913,43450,38669,40865,43366,46018,40843,43275,45917,48679,39014,39848,42276,44885,41134,42216,44759,47489,41908,44620,47333,50171,40737,40971,43213,45846,42629,43231,45725,48458,42926,45608,48291,51144],[34541,36832,39122,41539,37224,39045,41462,43998,39151,41378,43895,46535,37527,38102,40366,42848,37932,40331,42730,45324,41282,42625,45175,47864,39131,40171,41210,43710,40967,41307,43746,46186,42915,43557,46040,48736],[33927,35028,37182,39498,34793,37102,39412,41826,37307,39318,41717,44237,35897,36247,38307,40654,37586,38281,40554,42996,39571,40496,42876,45409,37383,38219,39055,41419,39161,39325,41307,43775,40945,41384,43620,46179]],"cs":[[null,35611,31064,26452,40261,36090,31514,26923,40935,36498,31939,27365,42736,39421,33844,28158,44206,39971,34415,28751,45352,40504,34916,29286,44854,42694,36430,29585,45515,43530,37086,30277,48077,44237,37673,30915],[38330,34970,30405,25815,39497,35442,30869,26279,40250,35866,31303,26725,40448,38724,33176,27489,42531,39355,33755,28095,44336,39844,34265,28632,43580,41873,35399,28925,43945,42759,36445,29612,46478,43520,37034,30251],[37552,34287,29719,25116,38733,34753,30200,25609,39424,35188,30622,26047,39057,37962,32474,26805,41276,38617,33055,27398,43100,39085,33570,27942,42222,40983,34989,28209,42377,41921,35734,28903,44796,42749,36326,29546],[36102,33524,28981,24378,37637,34021,29470,24879,38533,34457,29895,25318,39014,37059,31753,26064,39675,37817,32319,26661,41908,38404,32836,27209,40737,39819,34325,27448,42629,41025,34965,28148,42926,41899,35554,28801],[34541,32728,28208,23605,36381,33238,28686,24100,37635,33677,29117,24547,37527,36079,30962,25266,37932,36938,31535,25867,40053,37566,32056,26419,39131,36328,33525,26642,40967,39910,33629,27349,42833,40870,34789,28012],[33927,31815,27363,22772,34793,32371,27850,23271,36335,32842,28287,23728,35897,35026,30118,24409,37586,35869,30701,25018,38241,36652,31240,25584,37383,35015,32647,25784,39161,38357,33343,26507,40945,39769,33974,27181]],"pf":[[null,10348,10599,10863,10345,10598,10863,11143,10596,10861,11143,11443,11041,10509,10770,11042,10486,10764,11043,11331,10784,11037,11332,11639,10551,10632,10889,11170,10623,10894,11166,11467,10875,11168,11460,11781],[11047,11261,11516,11783,11263,11513,11782,12067,11513,11777,12065,12367,11160,11421,11682,11960,11496,11676,11958,12251,11695,11952,12249,12558,11479,11543,11814,12085,11520,11800,12080,12382,11784,12081,12378,12695],[12012,12274,12536,12809,12283,12532,12805,13096,12527,12801,13093,13397,12171,12436,12700,12980,12407,12692,12977,13273,12733,12967,13270,13585,12515,12560,12816,13103,12535,12818,13101,13400,12800,13099,13397,13713],[13125,13393,13661,13942,13408,13658,13937,14232,13656,13932,14227,14535,13457,13549,13824,14110,13691,13818,14105,14408,13785,14093,14402,14718,13658,13682,13935,14227,13877,13943,14224,14527,13917,14220,14522,14842],[14345,14619,14894,15179,14663,14886,15174,15468,14896,15167,15463,15774,14713,14780,15052,15342,14760,15048,15335,15637,15163,15326,15630,15946,14913,15037,15161,15452,15137,15173,15462,15751,15368,15450,15747,16062],[15795,15931,16208,16492,15907,16196,16485,16783,16222,16476,16777,17082,16054,16094,16356,16647,16270,16354,16640,16941,16515,16636,16937,17245,16251,16355,16459,16753,16478,16497,16747,17047,16710,16759,17041,17355]],"pi":[[null,9831,10069,10320,9828,10068,10320,10586,10066,10318,10586,10871,10489,9984,10231,10490,9961,10226,10490,10765,10245,10485,10765,11057,10023,10100,10345,10612,10092,10350,10607,10894,10331,10609,10887,11192],[10494,10698,10940,11194,10699,10937,11192,11464,10937,11188,11462,11749,10602,10850,11098,11362,10921,11092,11360,11638,11110,11354,11636,11930,10905,10966,11223,11481,10944,11210,11476,11763,11194,11477,11759,12060],[11411,11660,11909,12169,11668,11905,12165,12441,11901,12161,12438,12727,11562,11814,12065,12331,11787,12058,12328,12610,12097,12319,12607,12906,11889,11932,12175,12448,11908,12177,12446,12730,12160,12444,12727,13027],[12469,12723,12978,13245,12738,12975,13240,13520,12973,13235,13516,13809,12784,12872,13133,13404,13006,13127,13400,13688,13095,13389,13682,13982,12975,12998,13238,13516,13183,13246,13513,13801,13221,13509,13796,14100],[13627,13889,14150,14420,13930,14141,14415,14694,14151,14409,14690,14985,13978,14041,14299,14575,14022,14295,14568,14855,14405,14560,14848,15149,14167,14285,14403,14679,14380,14415,14689,14964,14600,14677,14960,15259],[15005,15134,15397,15667,15111,15386,15661,15944,15411,15652,15938,16228,15251,15289,15539,15815,15456,15536,15808,16094,15690,15804,16090,16382,15439,15537,15636,15915,15654,15672,15909,16195,15875,15921,16189,16487]]},"MX20":{"vae":[8704,10752,12734],"ct":[[null,51765,55026,58487,51761,54930,58371,62009,54827,58238,61848,65663,50394,53809,57223,60767,54214,57068,60629,64329,57110,60450,64164,68025,54293,55365,58727,62351,55103,58605,62107,65953,58207,61922,65638,69640],[47383,50158,53324,56681,50116,53223,56572,60103,53172,56425,59953,63638,48861,52113,55365,58808,51788,55223,58658,62263,55417,58472,62088,65827,52612,53560,56773,60293,55470,56704,60057,63776,56376,59937,63497,67378],[45891,48400,51475,54708,48409,51377,54603,58004,51372,54470,57867,61425,49132,50245,53360,56669,49880,53206,56531,60004,53478,56430,59832,63454,50961,51628,54675,58058,51341,54584,57826,61422,54322,57730,61137,64870],[44488,46482,49458,52571,46650,49357,52472,55728,49296,52346,55609,59004,46999,48236,51181,54380,49566,51078,54240,57577,51573,54069,57396,60879,49165,49565,52399,55643,51460,52365,55414,58854,54205,55353,58614,62163],[42829,44443,47288,50266,44739,47200,50174,53290,47210,50057,53174,56412,45198,46035,48867,51922,47745,48819,51778,54980,49755,51630,54800,58141,47227,47434,49953,53054,49462,50030,52875,56112,51726,52797,55908,59263],[40873,42283,44956,47805,42946,44853,47715,50681,45020,47609,50565,53655,43260,43770,46391,49313,45303,46308,49171,52203,47671,49076,52024,55190,45130,45308,47367,50296,47306,47568,50135,53205,49490,50149,53179,56190]],"cs":[[null,42599,37235,31844,48269,43144,37775,32396,48898,43613,38267,32907,50394,47105,40572,33882,52724,47818,41240,34574,54298,48394,41824,35188,54181,51206,43621,35591,55103,52167,44312,36389,58207,52874,44984,37111],[46136,41811,36460,31068,47315,42364,37007,31630,48096,42864,37517,32154,48861,46357,39772,33083,51788,47032,40445,33793,53356,47647,41041,34414,52612,50265,42867,34798,53298,51301,43537,35606,56376,52101,44221,36356],[44821,40957,35621,30225,46342,41525,36196,30817,47207,42041,36694,31335,47221,45428,38942,32247,49880,46173,39601,32945,52015,46950,40199,33582,50961,49207,42036,33943,51341,50315,42709,34767,54322,51185,43408,35521],[43380,40047,34713,29318,45237,40639,35302,29920,46117,41152,35809,30444,46999,44432,38022,31332,48002,45243,38692,32040,50357,45846,39303,32687,49165,47970,41138,33024,51460,49211,41727,33851,52247,50182,42527,34621],[41812,39051,33770,28378,43714,39681,34347,28968,44977,40200,34863,29497,45198,43257,37055,30361,46036,44212,37734,31080,48472,44905,38355,31748,47227,46298,40150,32040,49462,48047,40874,32880,51631,49053,41617,33665],[40801,38021,32744,27361,41962,38641,33335,27960,43670,39188,33859,28503,43260,41986,36034,29342,45303,43017,36731,30066,46449,43833,37360,30739,45130,44264,39110,31004,47306,46306,39917,31861,49490,47747,40244,32663]],"pf":[[null,12678,12966,13278,12684,12966,13279,13617,12966,13279,13620,13989,12588,12881,13174,13497,12910,13175,13501,13851,13190,13501,13856,14239,12920,13014,13323,13656,13026,13342,13658,14025,13312,13678,14043,14436],[13283,13535,13826,14139,13536,13823,14140,14477,13826,14136,14477,14843,13423,13724,14026,14350,13696,14024,14352,14704,14052,14350,14708,15083,13777,13865,14169,14505,14059,14177,14500,14867,14155,14510,14865,15263],[14269,14507,14800,15113,14510,14797,15112,15451,14803,15108,15451,15817,14582,14689,14992,15317,14655,14986,15318,15668,15023,15319,15668,16048,14768,14833,15130,15466,14809,15135,15461,15828,15120,15470,15821,16216],[15394,15595,15889,16204,15613,15885,16203,16538,15884,16198,16538,16902,15655,15776,16074,16398,15914,16071,16397,16749,16132,16392,16747,17122,15879,15917,16208,16540,16123,16217,16533,16897,16420,16545,16895,17282],[16632,16802,17100,17410,16835,17095,17409,17745,17101,17405,17745,18102,16891,16978,17275,17599,17160,17277,17597,17943,17385,17592,17940,18316,17113,17134,17396,17732,17359,17419,17731,18082,17619,17737,18081,18458],[17965,18126,18413,18722,18195,18405,18720,19046,18427,18716,19045,19399,18241,18294,18580,18897,18469,18578,18894,19233,18736,18894,19229,19592,18453,18472,18697,19017,18703,18729,19014,19362,18957,19031,19381,19725]],"pi":[[null,12044,12317,12614,12050,12318,12615,12936,12318,12615,12939,13289,11958,12237,12515,12822,12265,12516,12826,13158,12530,12826,13163,13527,12274,12363,12657,12973,12375,12675,12975,13324,12647,12994,13341,13714],[12619,12858,13135,13432,12859,13132,13433,13753,13134,13430,13753,14101,12752,13038,13324,13632,13011,13323,13634,13969,13350,13632,13972,14329,13089,13172,13461,13780,13356,13468,13775,14123,13447,13785,14122,14499],[13555,13781,14060,14357,13785,14057,14356,14678,14063,14352,14679,15026,13853,13955,14242,14551,13922,14237,14552,14885,14272,14553,14884,15246,14030,14091,14374,14692,14068,14378,14688,15036,14364,14697,15030,15405],[14624,14815,15094,15393,14832,15091,15392,15711,15090,15388,15712,16057,14872,14987,15270,15578,15118,15268,15577,15911,15326,15572,15910,16266,15085,15122,15398,15713,15317,15406,15707,16052,15599,15717,16050,16418],[15801,15962,16245,16540,15994,16240,16539,16858,16246,16535,16857,17197,16046,16129,16411,16719,16302,16413,16717,17045,16516,16712,17043,17400,16257,16277,16526,16845,16491,16548,16844,17177,16738,16850,17177,17535],[17066,17219,17492,17786,17286,17485,17784,18094,17505,17780,18093,18429,17329,17379,17651,17952,17546,17649,17949,18271,17799,17949,18268,18613,17530,17548,17762,18066,17767,17792,18063,18394,18009,18079,18412,18739]]},"MX25":{"vae":[11246,13835,16498],"ct":[[null,70142,74606,79378,70099,74485,79200,84199,74376,79055,84006,89258,68444,73027,77611,82480,73401,77464,82312,87417,77450,82122,87190,92545,73452,75125,79692,84688,77292,79599,84428,89663,79165,84263,89360,94826],[64006,67846,72170,76785,67870,72036,76619,81463,72017,76454,81263,86330,66087,70520,74954,79653,70180,74827,79474,84412,75015,79292,84199,89356,71081,72548,76859,81718,72207,76826,81445,86515,76302,81248,86195,91489],[61867,65319,69511,73962,65334,69380,73800,78474,69367,73619,78266,83157,63650,67860,72069,76608,67487,71953,76419,81179,72186,76260,80954,85928,68716,69677,73829,78506,69392,73813,78234,83129,73396,78100,82805,87884],[58621,62636,66651,70912,62775,66527,70761,75237,66512,70594,75044,79720,63246,64934,68971,73339,64601,68871,73142,77713,68536,73003,77470,82241,66167,66756,70604,75067,69295,70568,74795,79457,70181,74674,79167,83995],[55900,59746,63592,67643,60055,63467,67508,71760,63477,67350,71590,76044,60717,61851,65690,69859,61663,65659,69656,74035,66182,69499,73778,78352,63429,63659,67184,71390,66463,67273,71178,75575,69549,71114,75310,79878],[54717,56761,60349,64189,57512,60245,64069,68112,60411,63925,67951,72149,58028,58716,62233,66209,60790,62205,66006,70136,64166,65912,69901,74194,60531,60743,63586,67545,63465,63823,67366,71488,66427,67343,71251,75557]],"cs":[[null,57496,50336,43116,65138,58269,51103,43914,65991,58944,51763,44601,68444,63602,54834,45971,71248,64513,55728,46903,73367,65322,56568,47797,73452,69201,58902,48360,74472,70424,59968,49490,79165,71333,60929,50518],[62210,56383,49232,42053,63917,57153,49998,42822,64946,57838,50703,43540,66087,62475,53696,44818,70180,63395,54624,45790,72121,64239,55459,46675,71081,67882,57744,47243,72207,69189,58840,48360,76302,70214,59813,49404],[60312,55162,48030,40863,62475,55955,48805,41639,63642,56673,49527,42377,63650,61256,52461,43585,67487,62142,53412,44579,70067,63042,54259,45472,68716,66365,56564,46017,69392,67797,57637,47155,73396,69015,58631,48208],[58621,53868,46748,39564,60869,54674,47558,40395,62144,55412,48269,41128,63246,59769,51178,42309,64601,60915,52119,43290,68536,61745,52975,44196,66167,64602,55280,44709,69295,66271,56355,45851,70181,67575,57382,46919],[55900,52473,45387,38192,58645,53338,46212,39040,60536,54069,46933,39792,60717,58150,49805,40937,61663,59473,50752,41939,66182,60419,51631,42863,63429,62151,53943,43313,66463,64650,55040,44477,69422,66010,56047,45562],[54717,51104,43993,36793,56255,51910,44802,37633,58656,52663,45539,38391,58028,56434,48376,39514,60790,57797,49349,40514,62423,58924,50235,41446,60531,59307,52534,41864,63465,62102,53645,43041,66427,64210,54657,44147]],"pf":[[null,15836,16152,16485,15833,16146,16478,16827,16142,16472,16821,17186,15724,16048,16373,16712,16076,16368,16709,17062,16372,16704,17057,17429,16084,16206,16527,16873,17344,16529,16868,17230,16510,16867,17224,17601],[16989,17289,17619,17965,17291,17612,17958,18322,17612,17950,18315,18691,17167,17503,17839,18191,17485,17836,18187,18554,17852,18181,18548,18934,17553,17666,17992,18355,17646,17996,18346,18722,17975,18344,18713,19107],[18599,18890,19236,19599,18892,19229,19591,19971,19229,19581,19961,20353,18757,19107,19458,19825,19090,19454,19818,20201,19477,19814,20194,20594,19190,19271,19610,19989,19257,19618,19978,20369,19601,19979,20357,20766],[20301,20658,21016,21394,20669,21008,21385,21775,21009,21376,21765,22170,20722,20873,21235,21616,20854,21230,21607,22004,21211,21603,21995,22401,20995,21045,21389,21778,21284,21396,21764,22168,21377,21767,22156,22571],[22221,22594,22967,23348,22629,22958,23339,23730,22963,23329,23721,24125,22703,22813,23177,23565,22800,23177,23554,23951,23236,23548,23937,24350,22975,22998,23329,23716,23270,23343,23707,24106,23571,23712,24095,24501],[24465,24673,25042,25417,24757,25033,25409,25798,25051,25398,25788,26181,24818,24887,25242,25626,25105,25243,25610,26008,25313,25608,25992,26389,25086,25108,25384,25767,25381,25412,25759,26147,25679,25765,26137,26534]],"pi":[[null,15044,15344,15661,15042,15339,15654,15985,15335,15649,15980,16327,14938,15246,15554,15876,15273,15550,15873,16209,15554,15869,16205,16558,15279,15396,15700,16030,16477,15702,16024,16368,15684,16023,16362,16721],[16139,16424,16738,17067,16426,16731,17060,17406,16732,17053,17399,17757,16308,16628,16947,17282,16611,16944,17277,17626,16959,17272,17621,17988,16675,16783,17092,17437,16764,17096,17429,17786,17077,17427,17777,18151],[17669,17945,18275,18619,17948,18267,18611,18972,18268,18602,18963,19335,17819,18152,18485,18834,18135,18481,18827,19190,18503,18823,19184,19564,18231,18307,18630,18990,18295,18637,18980,19351,18621,18980,19340,19728],[19286,19626,19966,20324,19636,19958,20316,20686,19959,20307,20677,21062,19686,19830,20173,20535,19811,20169,20527,20904,20150,20523,20895,21281,19945,19993,20320,20689,20220,20326,20676,21059,20308,20678,21048,21442],[21110,21464,21819,22181,21497,21810,22172,22543,21815,22163,22535,22919,21568,21673,22018,22387,21660,22018,22377,22753,22074,22370,22740,23133,21827,21848,22162,22531,22107,22176,22522,22900,22393,22527,22890,23276],[23242,23439,23790,24146,23519,23781,24138,24508,23799,24128,24499,24872,23578,23643,23979,24344,23849,23981,24330,24707,24047,24327,24692,25070,23832,23853,24115,24478,24112,24142,24471,24840,24395,24477,24830,25207]]},"MX30":{"vae":[13616,17011,20400],"ct":[[null,84869,89959,95152,85212,89796,95075,100505,89929,94839,100330,105991,86764,88063,93047,98334,89815,92833,98124,103659,93725,97878,103382,109113,88883,90579,95084,100517,93832,95218,100171,105773,97812,100028,105366,111131],[78280,81630,86423,91377,82008,86299,91293,96502,86354,91233,96379,101783,82993,84582,89373,94402,86858,88977,94217,99516,90316,93955,99263,104678,85717,87042,91190,96392,90242,91388,96065,101464,94283,96008,101063,106617],[75597,78077,82719,87438,78808,82605,87376,92356,82751,87275,92207,97359,79124,80905,85405,90179,83712,85181,90062,95055,86844,89681,94871,100017,82377,83356,87120,92004,86019,87371,91773,96828,90662,91744,96494,101718],[72754,74432,78691,83247,75490,78658,83223,87907,79096,83017,87847,92640,75568,77155,81147,85782,79893,81255,85604,90354,83403,85438,90170,95037,78844,79621,82806,87453,82346,83310,87180,92027,86420,87314,91641,96648],[69229,70517,74608,78937,72328,74596,78834,83417,75268,78702,83162,87825,72094,73202,76805,81188,75557,77043,80996,85529,79751,81004,85256,89952,75104,75900,78304,82636,78462,79113,82412,86924,81834,82738,86602,91270],[64959,66634,70411,74425,68966,70306,74384,78573,71517,74215,78468,82751,68433,69240,72295,76434,71520,72666,76217,80522,75224,76370,80215,84630,71145,71945,73618,77753,74374,75017,77477,81778,77594,78239,81366,85824]],"cs":[[null,70323,61465,52353,79807,71219,62300,53184,80880,71979,62974,53893,84014,77857,66938,55732,87876,78969,67864,56760,89856,79764,68749,57677,88883,84555,71871,58638,91388,85838,73052,59847,95216,86971,74110,60954],[76735,68637,59723,50673,77912,69517,60603,51523,78808,70323,61339,52272,82879,75964,65221,54072,84855,77037,66167,55114,87720,77979,67081,56027,85717,82697,70084,56939,90078,83910,71291,58197,91966,85078,72395,59347],[73983,66616,57961,48979,76010,67650,58800,49837,76817,68457,59553,50573,79124,73925,63341,52281,81441,75104,64361,53355,85026,76088,65313,54320,82377,80341,68218,55122,86019,81855,69472,56410,88264,83091,70588,57595],[70866,64626,55931,47110,73673,65577,56919,48010,74821,66342,57726,48811,75568,71881,61213,50415,79755,73114,62333,51491,81386,74160,63355,52490,78844,77976,66200,53238,82346,79699,67431,54563,86420,80917,68600,55774],[69120,62549,53899,45203,70855,63511,54839,46158,72655,64313,55665,46937,72094,69610,59132,48438,75557,70834,60263,49567,77471,71924,61277,50604,75104,74290,64080,51185,78462,76928,65323,52549,81834,78759,66509,53818],[64959,60438,51838,43235,67188,61304,52796,44183,69964,62197,53661,45021,68433,67167,56945,46384,71520,68417,58097,47547,75224,69561,59146,48603,71145,70105,61862,49088,74374,73434,63186,50471,77594,75930,64369,51766]],"pf":[[null,20404,20873,21352,20438,20867,21359,21860,20884,21349,21861,22388,20573,20701,21165,21653,20876,21158,21654,22169,21260,21650,22168,22704,20796,20946,21367,21868,22342,21401,21862,22381,21671,21875,22376,22916],[21864,22210,22693,23181,22252,22688,23188,23703,22699,23193,23710,24248,22333,22504,22989,23490,23706,22958,23491,24014,23112,23482,24014,24550,22641,22761,23177,23694,23097,23218,23686,24224,24502,23706,24215,24763],[23900,24193,24693,25195,24268,24685,25201,25729,24707,25201,25729,26270,24308,24491,24982,25486,24792,24965,25492,26019,25157,25462,26023,26566,24670,24760,25168,25685,25082,25213,25684,26214,26550,25705,26208,26760],[26130,26364,26863,27381,26479,26860,27391,27916,26917,27376,27926,28463,26511,26675,27138,27669,26960,27155,27662,28193,27406,27652,28194,28732,26891,26951,27327,27856,27313,27402,27843,28389,27768,27882,28368,28920],[28483,28694,29208,29722,29852,29204,29718,30258,29287,29708,30238,30776,28910,29020,29463,29980,29325,29496,29965,30500,29797,29973,30483,31017,29273,30289,29632,30146,29693,29742,30132,30658,30111,30190,30640,31174],[30976,31181,31684,32187,31446,31661,32182,32701,31795,32155,32694,33203,31436,31508,31897,32421,31835,31948,32392,32922,32248,32420,32889,33428,31775,31822,32052,32576,32191,32227,32541,33066,32610,32662,33026,33573]],"pi":[[null,19384,19830,20284,19416,19823,20291,20767,19840,20282,20768,21269,19544,19666,20107,20571,19832,20100,20571,21060,20197,20568,21060,21569,19756,19899,20298,20774,21225,20331,20769,21262,20587,20781,21257,21770],[20770,21100,21558,22022,21139,21553,22028,22518,21564,22034,22525,23035,21217,21378,21839,22316,22520,21810,22316,22813,21956,22308,22813,23323,21509,21623,22018,22509,21942,22057,22502,23012,23277,22520,23004,23525],[22705,22984,23458,23935,23055,23451,23941,24442,23472,23941,24443,24957,23093,23266,23733,24212,23553,23716,24217,24718,23900,24189,24722,25237,23437,23522,23910,24401,23828,23952,24399,24904,25223,24420,24898,25422],[24823,25045,25520,26012,25155,25517,26022,26521,25571,26007,26530,27040,25186,25341,25781,26285,25612,25797,26279,26783,26036,26269,26784,27296,25547,25603,25961,26463,25947,26031,26451,26969,26380,26488,26950,27474],[27059,27260,27747,28236,28360,27744,28232,28745,27823,28223,28726,29237,27464,27569,27990,28481,27858,28021,28467,28975,28307,28475,28959,29467,27810,28775,28151,28639,28209,28255,28626,29125,28606,28681,29108,29615],[29428,29622,30100,30577,29874,30078,30573,31066,30206,30548,31060,31543,29864,29932,30302,30800,30243,30351,30772,31276,30635,30799,31244,31756,30186,30231,30450,30947,30581,30615,30914,31413,30979,31029,31374,31895]]},"MX40":{"vae":[18125,22644,27156],"ct":[[103790,109829,116755,124180,109653,116429,123696,130021,116142,122970,129538,136106,110303,114184,121226,128719,115221,120514,127910,135646,120566,127515,134184,140852,115521,117309,124321,131898,120598,124013,131465,138350,125861,130706,138827,145995],[100910,106414,113158,120376,106364,112834,119912,127437,112621,119537,126950,134741,107130,110502,117349,124617,111897,117000,124219,131794,117400,123823,131335,139167,112249,113509,120220,127607,117350,119910,127171,134818,122496,126802,134304,142223],[97459,102656,109212,116196,102682,108907,115769,123018,108616,115410,122565,130112,103854,106474,113102,120124,108576,112814,119754,127054,113314,119347,126631,134354,108722,109478,115756,122877,113716,115612,122464,129863,118754,122084,129380,137059],[94254,98545,104901,111299,98922,104610,111246,118212,104496,110907,117798,125038,100277,102120,108480,115267,104875,108257,114910,121929,109495,114556,121520,128802,104858,105288,110943,117777,109770,110881,117383,124501,114683,117102,124028,131401],[90730,94213,100280,106673,94852,100016,106355,113029,99989,106032,112655,119578,96419,97617,103529,110022,100911,103286,109687,116443,105422,109393,116040,123014,100699,101154,105777,112340,105477,106063,111959,118769,110280,111848,118297,125522],[86960,89563,95333,101440,91021,95081,101158,107497,95440,100858,107152,113761,92253,92806,98274,104480,96645,98174,104147,110612,101046,103858,110194,117004,96235,96570,100294,106634,100892,101266,106178,112822,105549,106270,112248,119135]],"cs":[[101964,91775,79943,67987,104134,92922,81035,70471,104734,93706,83296,72885,110303,101943,87396,72629,113216,103212,88563,73848,117357,104421,91556,78690,115521,111182,94287,76581,120598,113058,95835,80439,124592,114421,97220,81957],[99371,90089,78295,66426,102293,91269,79410,67563,103760,92233,80384,68562,107130,100243,85722,70968,111850,101669,87071,72391,115078,102889,88273,73667,112249,109170,92607,74914,117350,111258,94192,76614,122311,112851,95610,78167],[97459,88249,76504,64666,100130,89480,77649,65819,101777,90474,78644,66857,103854,98300,83905,69161,108429,99809,85285,70610,113010,101075,86515,71982,108722,106771,90792,73090,113716,109186,92407,74829,118687,110955,93871,76440],[94139,86308,74566,63354,97404,87527,75746,63936,99681,88577,76770,65003,100277,96143,81945,67225,104875,97799,83367,68699,109495,99131,84627,70048,104858,103516,88855,71138,109770,106882,90500,72915,114683,108829,92001,74554],[90730,84195,72512,60684,94852,85466,73710,61919,97257,86541,74769,63023,96419,93786,79866,65141,100911,95593,81317,66672,105422,97028,82623,68059,100699,99213,86808,69075,105477,103957,88486,70892,110280,106470,90018,72706],[86960,81954,70339,58526,90908,83250,71573,59787,94157,84392,72657,60930,92253,90969,77681,62969,96645,93157,79166,64541,101046,94768,80509,66007,96235,95009,84623,66954,100892,99609,86359,68833,105549,103639,87955,70569]],"pf":[[26050,26594,27244,27968,26592,27221,27934,28772,27420,28072,28750,29429,26680,27011,27681,28406,29201,27839,28565,29353,27905,28559,29251,29943,27131,27328,27994,28737,27706,27999,28727,29417,28402,28871,29518,30257],[27849,28372,29008,29709,28378,28994,29690,30451,28994,29677,30430,31250,28456,28777,29434,30150,28926,29426,30146,30914,29501,30135,30914,31737,28964,29085,29738,30468,29491,29742,30469,31247,30043,30477,31256,32097],[29883,30392,31029,31726,30394,31014,31705,32455,31000,31690,32437,33249,30523,30787,31442,32151,31005,31436,32145,32910,31506,32132,32904,33704,31025,31100,31738,32454,31553,31751,32456,33230,32106,32455,33235,34067],[32223,32664,33303,33956,32687,33286,33972,34717,33282,33957,34699,35492,32850,33049,33700,34404,33336,33693,34398,35147,33837,34390,35144,35954,33346,33383,33981,34698,33875,33995,34696,35459,34432,34701,35460,36282],[34820,35201,35831,36516,35253,35813,36497,37224,35807,36480,37206,37990,35445,35575,36215,36907,35931,36202,36897,37641,36442,36889,37634,38422,35926,35961,36485,37187,36463,36524,37181,37934,37017,37197,37931,38750],[37664,37958,38585,39247,38104,38568,39228,39943,40445,39211,39925,40681,38269,38326,38938,39619,38758,38934,39607,40333,39262,39594,40319,41120,38734,38761,39189,39900,39263,39293,39872,40626,39819,39902,40596,41415]],"pi":[[24747,25265,25882,26569,25262,25860,26538,27334,26049,26668,27313,27957,25346,25660,26296,26985,27741,26447,27136,27886,26510,27131,27789,28446,25775,25961,26594,27300,26320,26599,27290,27946,26982,27428,28042,28744],[26457,26953,27558,28223,26959,27544,28206,28928,27544,28194,28908,29688,27033,27339,27962,28642,27480,27954,28638,29368,28026,28628,29368,30150,27515,27631,28251,28944,28017,28255,28945,29684,28541,28953,29693,30492],[28389,28873,29478,30140,28874,29463,30120,30832,29450,30106,30815,31587,28997,29248,29870,30543,29454,29864,30538,31264,29931,30525,31259,32019,29474,29545,30151,30831,29975,30164,30833,31568,30500,30832,31574,32363],[30612,31031,31638,32258,31052,31622,32274,32981,31618,32259,32964,33717,31208,31396,32015,32684,31669,32009,32678,33390,32145,32670,33387,34157,31679,31714,32282,32963,32182,32295,32962,33686,32710,32966,33687,34468],[33079,33440,34040,34690,33490,34023,34672,35362,34017,34656,35346,36091,33673,33796,34404,35062,34134,34392,35052,35759,34620,35045,35752,36501,34130,34163,34661,35328,34640,34698,35321,36037,35166,35337,36035,36813],[35781,36060,36656,37284,36199,36639,37267,37946,38423,37251,37929,38647,36355,36409,36991,37638,36820,36988,37626,38317,37299,37615,38303,39064,36798,36823,37230,37905,37300,37329,37878,38595,37828,37907,38566,39344]]},"MX45":{"vae":[21777,27203,32616],"ct":[[null,123626,131541,140086,123591,131200,139522,148462,131017,139119,147844,157184,120359,128381,136403,145029,127526,136026,144526,153517,135193,144072,152951,161830,129651,131732,139747,148381,130929,139424,147920,156940,138623,147513,156403,165264],[111898,119560,127223,135488,119703,126883,134955,143592,126706,134552,143010,152005,116242,123997,131752,140032,123208,131402,139596,148240,130575,139156,147738,156731,125828,127284,134831,143157,126440,134587,142733,151410,133798,142356,150914,159938],[107765,115157,122549,130472,115463,122209,130007,138285,122095,129589,137772,146383,111742,119221,126701,134661,118578,126414,134251,142576,125599,133847,142095,150734,121657,125593,129528,137551,121688,129415,137141,145490,128599,136804,145008,153658],[103308,110408,117509,125072,109682,117174,124666,132552,117224,124268,132096,140303,112220,114221,121275,128895,113566,121042,128518,136450,120450,128229,136007,144255,117154,120508,123863,131539,122707,124032,131143,139135,123201,130932,138662,146935],[98665,105382,112099,119295,104674,111801,118928,126447,111144,118580,126017,133838,107733,108997,115498,122758,108233,115321,122409,129961,114743,122148,129553,137389,112325,115087,117849,125156,117714,121248,124782,132388,123148,124782,131928,139819],[97309,99994,106364,113199,99528,106192,112856,119982,105546,112563,119580,126986,102940,106181,109423,116294,107874,109424,115973,123109,108777,115751,122724,130136,107170,109341,111512,118464,112397,115241,118086,125302,117652,118923,124838,132324]],"cs":[[null,103707,90059,76415,117614,105024,91380,77798,119656,106174,92595,79059,120359,115270,98298,81472,127526,116708,99925,83185,135193,118140,101389,84639,129651,124765,105901,85702,130929,127289,107755,87734,138623,129482,109445,90572],[111898,101789,88160,74544,115382,103131,89521,75952,117382,104334,90759,77231,116242,113138,96359,79533,123208,114850,98038,81274,130575,116262,99510,82862,125828,122358,103957,83748,126440,125000,105840,85781,133798,127469,107554,87683],[107765,99732,86091,72478,113729,101080,87499,73923,114982,102341,88766,75236,111742,110697,94302,77425,118578,112851,95969,79210,125599,114274,97470,80827,121657,111783,101910,81646,121688,122556,103803,83709,128599,125087,105538,85631],[103308,97585,83933,70306,109682,98922,85358,71772,112497,100197,86617,73090,112220,107973,92092,75201,113566,110378,93768,76981,120450,112327,95289,78630,117154,108431,99708,79403,122707,119660,101635,81500,123201,122303,103396,83455],[98665,95312,81598,67991,104674,96712,83043,69479,111144,97929,84326,70829,107733,105191,89749,72827,108233,107593,91444,74637,114743,109771,92998,76319,112325,104856,97387,77041,117714,108534,99354,79172,123148,119544,101159,81169],[97309,92511,79173,65555,99528,94440,80621,67063,105546,95601,81927,68442,102940,95125,87310,70346,107874,104780,89032,72182,108777,106903,90602,73897,107170,101098,95027,74590,112397,104681,96965,76756,117652,114825,98819,78789]],"pf":[[null,29437,30077,30763,29442,30064,30737,31471,30059,30726,31445,32223,29193,29842,30491,31191,29793,30485,31178,31918,30401,31153,31905,32657,29959,30132,30786,31488,30076,30783,31490,32229,30711,31472,32234,32980],[31149,31800,32451,33150,31817,32437,33123,33871,32433,33109,33843,34635,31541,32200,32859,33570,32145,32853,33561,34308,32801,33549,34297,35092,32371,32500,33150,33858,32444,33151,33858,34612,33101,33858,34616,35413],[33769,34435,35101,35811,36406,35084,35789,36544,35086,35771,36524,37317,34148,34825,35503,36222,34781,35497,36212,36970,35446,36203,36960,37767,35065,35424,35784,36511,35079,35795,36511,37268,35755,36513,37271,38075],[36689,37363,38037,38759,37299,38019,38739,39496,38035,38720,39476,40274,37554,37749,38429,39153,37707,38426,39144,39911,38387,39145,39902,40704,38053,38379,38705,39434,38610,38742,39432,40200,38684,39442,40199,41006],[39915,40593,41270,41991,40536,41253,41971,42725,41205,41956,42706,43496,40854,40985,41642,42369,40922,41641,42360,43114,41613,42360,43107,43900,41345,41627,41908,42635,41912,42273,42634,43391,42490,42662,43389,44182],[43778,44066,44739,45447,44043,44735,45428,46168,44686,45417,46148,46921,44407,44748,45089,45798,44939,45104,45790,46530,45059,45791,46524,47289,44880,45108,45336,46051,45447,45746,46045,46790,46024,46163,46784,47558]],"pi":[[null,27966,28573,29225,27970,28561,29200,29898,28556,29190,29872,30612,27733,28350,28967,29632,28303,28961,29619,30322,28881,29595,30310,31024,28461,28626,29247,29914,28572,29244,29916,30618,29175,29899,30622,31331],[29592,30210,30828,31492,30226,30816,31467,32177,30811,31453,32151,32903,29964,30590,31216,31891,30538,31210,31883,32593,31161,31872,32583,33337,30753,30875,31493,32165,30822,31494,32165,32881,31446,32165,32885,33642],[32081,32713,33346,34021,34586,33330,33999,34717,33331,33982,34698,35451,32440,33084,33728,34411,33042,33722,34402,35121,33674,34393,35112,35878,33311,33653,33995,34685,33325,34005,34685,35405,33967,34687,35408,36171],[34855,35495,36135,36821,35434,36118,36802,37521,36133,36784,37502,38260,35676,35862,36508,37196,35822,36504,37187,37915,36468,37188,37907,38669,36150,36460,36770,37462,36679,36805,37460,38190,36750,37470,38189,38956],[37920,38563,39206,39891,38509,39191,39873,40589,39145,39858,40570,41322,38811,38936,39560,40250,38876,39559,40242,40959,39533,40242,40952,41705,39278,39545,39813,40504,39816,40159,40502,41221,40365,40529,41220,41973],[41589,41863,42502,43175,41841,42499,43157,43860,42452,43146,43841,44575,42186,42510,42835,43508,42692,42849,43501,44204,42806,43502,44197,44925,42636,42853,43069,43749,43175,43459,43743,44451,43723,43855,44445,45180]]},"MX50":{"vae":[21750,27173,32587],"ct":[[null,136832,145571,154975,136690,145172,154349,164257,144820,153908,163548,173843,137477,142471,151401,160888,143176,151011,160385,170325,151006,159917,169745,180066,143139,146501,155447,165033,149620,155106,164559,174545,156039,164013,173999,184330],[124865,132278,140763,149870,132035,140369,149276,158781,140081,148853,158153,168104,132353,137546,146186,155339,138233,145820,154895,164443,145886,154446,163924,173892,138874,141375,149944,159184,145228,149696,158742,168388,151524,158280,167869,177868],[120673,127333,135489,144267,127306,135135,143742,152911,134921,143326,152345,161878,128048,132281,140528,149332,133816,140138,148932,158123,140728,148500,157662,167190,134199,135950,143995,152925,140392,143696,152497,161757,146666,152122,161261,170871],[116665,122035,129885,138292,122103,129553,137801,146548,129277,137404,146034,155169,123413,126592,134507,142915,129075,134203,142539,151315,135152,142147,150882,159990,129201,130137,137659,146197,135234,137537,145775,154669,141347,145423,154175,163359],[111367,116327,123870,131907,116979,123580,131458,139769,123489,131081,139313,147977,118439,120544,128058,136114,123935,127829,135754,144119,129480,135367,143693,152397,123819,124178,130941,139081,129706,130955,138651,147157,135607,138393,146648,155490],[106569,110442,117566,125088,111471,117283,124747,132633,117390,124414,132228,140411,113182,114350,121305,128966,118507,121041,128599,136576,123907,128298,136128,144452,118146,118511,123898,131719,123829,124556,131229,139366,129565,131140,138744,147272]],"cs":[[null,112030,97906,83752,127083,113345,99264,85092,128375,114536,100416,86331,133920,124167,106779,89251,140402,125842,108366,90941,143507,127216,109778,92448,143139,135333,114871,93872,149395,137409,116720,95869,156039,139117,118382,97683],[122295,109769,95673,81561,124588,111170,97066,82969,126158,112338,98231,84200,132323,121828,104506,86988,138233,123555,106126,88699,140828,124982,107561,90252,138874,132822,112600,91584,145004,135075,114476,93621,151518,136815,116177,95487],[118626,107336,93308,79234,121962,108765,94691,80644,123687,109961,95904,81898,128048,119301,102063,84548,133772,121087,103720,86303,137540,122563,105200,87884,134199,129986,110168,89148,140392,132455,112094,91215,146443,134375,113826,93121],[114206,104745,90768,76718,118933,106228,92169,78138,120922,107446,93400,79429,123413,116653,99490,81971,129014,118459,101164,83745,133633,120001,102672,85358,129201,126769,107601,86559,135234,129601,109551,88671,141126,131689,111332,90611],[111229,102038,88073,74054,115160,103558,89507,75488,117982,104793,90764,76807,118439,113672,96770,79257,123935,115659,98487,81065,129480,117265,100024,82730,123819,122599,104912,83840,129706,126363,106889,85996,135607,128747,108710,88008],[106569,99198,85286,71217,111471,100717,86728,72722,114643,102039,88022,74072,113182,110418,93951,76439,118507,112621,95697,78294,123732,114413,97274,80012,118146,116853,102143,81080,123829,121861,104156,83277,129565,125511,105999,85336]],"pf":[[null,31279,31909,32575,31266,31888,32546,33250,31870,32525,33218,33953,33250,31714,32357,33034,33684,32342,33016,33721,32345,33001,33702,34437,31770,32030,32673,33353,32252,32666,33343,34054,32733,33329,34045,34778],[33544,34146,34806,35496,34126,34784,35466,36192,34766,35445,36162,36919,34162,34589,35257,35956,34630,35239,35940,36663,35240,35924,36646,37409,34701,34911,35575,36277,35205,35569,36267,36999,35710,36256,36989,37750],[36718,37314,38000,38721,37303,37979,38692,39451,37962,38672,39421,40198,37386,37764,38458,39184,37881,38440,39168,39919,38470,39150,39904,40688,37938,38096,38778,39515,38470,38764,39502,40253,39011,39494,40242,41027],[42193,40814,41524,42273,40800,41502,42243,43017,41477,42222,42986,43788,40952,41260,41985,42728,41475,41971,42711,43487,42032,42693,43469,44262,41515,41598,42301,43054,42075,42297,43040,43815,42638,43026,43801,44600],[44123,44655,45384,46146,46599,45362,46115,46889,45346,46092,46860,47656,44878,45099,45829,46587,45416,45814,46568,47335,45961,46552,47317,48108,45436,45461,46142,46893,46014,46138,46877,47651,46589,46868,47637,48431],[48338,48767,49503,50244,48849,49478,50214,50986,49468,50193,50955,51730,49072,49197,49918,50664,49625,49896,50643,51412,50168,50627,51388,52168,49622,49645,50207,50982,50192,50262,50943,51721,50774,50938,51676,52489]],"pi":null},"MX60":{"vae":[21750,27173,32587],"ct":[[null,null,171867,182508,null,171372,181721,192726,170920,181151,191980,203358,null,169435,179565,190362,169079,179054,189557,200805,178631,188979,199944,211596,168326,174646,184878,195733,175602,184349,195005,206283,184261,194384,205458,217137],[null,156350,165896,176072,155938,165422,175382,185977,164988,174836,185252,196200,null,163271,173006,183410,163127,172494,182656,193457,172144,182092,192649,203824,162455,168083,177915,188344,170222,177421,187669,198483,177486,187069,197713,208891],[null,150339,159506,169350,149993,159055,168597,178839,158637,168088,178036,188633,150074,156744,166026,175944,156671,165558,175265,185582,165149,174721,184819,195459,156732,161189,170522,180479,163364,170002,179847,190147,170716,179251,189426,200033],[null,143916,152692,162064,143651,152242,161350,171089,151799,160862,170329,180414,144421,149737,158610,168032,150218,158156,167403,177174,157951,166877,176458,186529,150643,153753,162684,172103,157084,162239,171527,181270,163440,170912,180594,190617],[129584,137095,145419,154299,136787,145002,153656,162877,144638,153186,162169,171671,137627,142331,150776,159690,144095,150339,159096,168305,150339,158575,167634,177121,144154,146081,154423,163326,150342,154004,162777,171927,156548,162246,171292,180712],[123354,129904,137788,146137,129770,137394,145546,154201,137050,145090,153532,162479,131291,134624,142538,150895,137094,142122,150350,159000,143033,149859,158358,167218,137301,138102,145756,154144,143236,145428,153588,162264,149226,153098,161574,170617]],"cs":[[null,null,113925,99022,null,129648,115146,100321,145115,130760,116237,101299,null,141786,124228,106577,160131,143384,125810,108163,161976,144785,127131,109512,164555,154135,133779,113196,172485,156193,135665,115116,176826,157880,137320,116836],[null,125382,111012,96331,140842,126713,112248,97543,142147,127849,113370,98623,null,138697,121184,103612,156758,140383,122827,105256,158858,141779,124187,106642,162251,150906,130676,110154,166562,153031,132603,112117,172920,154788,134309,113876],[null,122263,107925,93429,137652,123608,109250,94720,138984,124776,110317,95787,147193,135470,118051,100532,152904,137166,119654,102154,155351,138585,121054,103571,156732,147461,127398,106929,163164,149672,129365,108920,167818,151484,131109,110713],[null,118961,104669,90258,134264,120389,106016,91589,135670,121519,107104,92681,141637,131964,114680,97216,148085,133761,116313,98861,151579,135219,117737,100307,150643,143822,123951,103510,156881,146083,125945,105541,163440,147969,127724,107374],[127841,115499,101300,86967,130516,116948,102620,88275,132148,118106,103743,89386,137627,128360,111152,93738,141838,130166,112816,95407,147248,131678,114269,96892,144154,139799,120344,99957,150342,142258,122379,102004,156481,144286,124188,103876],[123354,111880,97747,83470,126511,113370,99084,84797,128393,114553,100228,85945,131291,124527,107479,90103,136454,126392,109169,91814,141110,127974,110662,93331,137301,135256,116580,96268,143236,138143,118655,98382,149030,140345,120520,100366]],"pf":[[null,null,41926,42928,null,41891,42873,43925,41861,42838,43880,44970,null,41725,42684,43705,41701,42658,43658,44728,42637,43631,44683,45802,44012,42247,43215,44242,42348,43194,44213,45289,43210,44192,45259,46375],[null,44716,45689,46720,44681,45654,46674,47751,45622,46637,47705,48825,null,45456,46450,47503,45449,46420,47457,48559,46402,47429,48515,49661,45391,45977,46982,48043,48172,46960,48015,49110,46987,47993,49081,50218],[null,48825,49836,50900,48794,49800,50844,51954,49767,50808,51898,53052,48802,49575,50586,51665,49568,50558,51622,52743,50529,51595,52698,53846,49594,50092,51121,52192,50343,51097,52164,53277,53156,52140,53250,54394],[null,53323,54363,55447,53295,54324,55388,56525,54287,55352,56468,57620,55348,54056,55100,56198,54102,55070,56154,57277,55059,56126,57232,58391,54188,54571,55617,56708,54974,55597,56683,57793,55754,56656,57765,58899],[57223,58213,59240,60326,58177,59203,60268,61367,59171,60230,61309,62446,58307,58909,59948,61020,59108,59917,60977,62077,59920,60947,62032,63144,59159,59406,60441,61495,59950,60418,61469,62552,60743,61448,62528,63610],[62473,63353,64378,65433,63327,64343,65376,66463,64305,65339,66401,67500,63567,64016,65038,66083,64338,65011,66041,67115,65117,66010,67071,68134,64398,64498,65486,66528,65183,65470,66500,67552,65974,66478,67516,68626]],"pi":null},"RT10":{"vae":[6854,8500,10197],"ct":[[null,27968,29758,31715,27987,29712,31591,33649,29687,31535,33506,35656,29152,30254,32138,34116,30979,32080,34057,36129,32217,33978,36055,38201,31465,31980,33857,35927,32953,33784,35833,37979,34398,35731,37867,40103],[null,27184,28942,30837,27274,28903,30741,32739,28882,30691,32623,34720,28447,29380,31226,33165,30250,31173,33115,35142,31392,33043,35077,37191,30680,31085,32870,34904,32111,32845,34818,36933,33594,34732,36826,39016],[25108,26337,28051,29889,26457,28017,29821,31751,28006,29776,31663,33694,27671,28441,30231,32130,28918,30186,32088,34064,30209,32021,34009,36067,29823,30048,31803,33783,31253,31817,33708,35774,32726,33736,35674,37815],[24046,25365,27023,28779,25525,26990,28738,30590,27029,28700,30533,32464,26701,27375,29075,30897,28011,29039,30867,32773,29275,30809,32731,34702,28818,29028,30545,32448,30227,30617,32380,34362,31649,32348,34275,36337],[22715,24311,25906,27580,24659,25882,27570,29326,25970,27541,29298,31141,25729,26205,27823,29573,27018,27821,29555,31376,28267,29506,31341,33243,27726,27721,29189,31014,29104,29476,30954,32857,30495,31152,32775,34751],[22368,23178,24702,26295,23385,24692,26302,27986,24842,26274,27972,29723,24675,24984,26472,28164,25897,26490,28140,29893,27174,28110,29857,31678,26549,26802,27738,29480,27898,28124,29430,31253,29252,29483,31172,33069]],"cs":[[null,22149,19342,16559,25194,22453,19653,16905,25522,22727,19941,17222,28870,26352,22662,18977,29461,26774,23064,19406,30506,27141,23439,19802,31465,30227,25835,21168,32796,30863,26342,21694,34367,31406,26807,22194],[null,21794,19007,16254,24980,22111,19328,16605,25158,22396,19627,16932,28130,25940,22286,18619,28714,26387,22702,19058,29859,26775,23089,19470,30680,29674,25433,20781,32110,30453,25956,21324,33556,30985,26438,21836],[23705,21409,18641,15916,24493,21738,18975,16274,24763,22037,19285,16610,27362,25491,21876,18228,28849,25961,22308,18678,30209,26372,22707,19100,29823,29082,24997,20357,31253,29909,25534,20915,32615,30314,26048,21447],[23991,20970,18218,15512,23934,21310,18560,15878,24338,21620,18881,16218,26701,24953,21401,17762,27900,25461,21840,18221,29275,25892,22249,18649,28818,28051,24481,19852,30227,29217,25028,20417,31593,29972,25541,20949],[22715,20489,17759,15068,23119,20845,18113,15441,23905,21165,18441,15790,25729,24424,20887,17261,26869,24927,21338,17727,28238,25372,21754,18167,27726,27721,23922,19311,29104,28124,24493,19889,30495,29772,24997,20430],[22009,19966,17262,14583,23339,20342,17624,14972,23275,20678,17964,15327,24675,23714,20334,16725,25896,24374,20798,17200,27073,24796,21225,17643,26549,25743,23336,18739,27898,27166,23881,19312,29252,28420,24432,19877]],"pf":[[null,6677,6815,6969,6674,6813,6962,7127,6810,6960,7119,7296,6765,6858,7011,7174,7308,7009,7173,7345,7017,7170,7345,7529,6957,7000,7160,7333,7083,7156,7332,7517,7211,7329,7516,7714],[null,7293,7429,7577,7294,7427,7570,7729,7423,7567,7722,7892,7385,7464,7613,7769,7511,7609,7768,7935,7620,7765,7934,8112,7567,7600,7752,7920,7688,7751,7917,8096,7814,7913,8093,8284],[7886,7994,8126,8269,7997,8122,8263,8414,8118,8260,8407,8571,8089,8153,8298,8449,8188,8294,8446,8607,8293,8443,8605,8776,8263,8271,8427,8589,8378,8426,8585,8756,8501,8588,8753,8935],[8693,8807,8941,9084,8810,8937,9078,9230,8932,9074,9223,9386,8908,8959,9108,9259,9013,9102,9255,9418,9118,9250,9414,9582,9082,9091,9231,9394,9199,9231,9389,9558,9321,9387,9553,9735],[9571,9709,9846,9988,9729,9841,9982,10131,9842,9977,10125,10282,9823,9865,10005,10154,9929,9998,10149,10305,10035,10142,10301,10466,9991,9991,10121,10278,10108,10139,10271,10438,10228,10248,10432,10604],[10613,10687,10823,10957,10700,10818,10953,11097,10821,10948,11091,11242,10813,10836,10968,11114,10915,10967,11108,11258,11019,11100,11253,11409,10970,10971,11073,11228,11084,11085,11219,11377,11201,11212,11369,11536]],"pi":[[null,6343,6475,6621,6340,6472,6614,6771,6470,6612,6763,6931,6427,6515,6661,6815,6943,6658,6814,6978,6667,6812,6978,7152,6609,6650,6802,6967,6729,6798,6965,7141,6851,6962,7140,7328],[null,6928,7058,7198,6930,7055,7191,7343,7052,7189,7336,7497,7016,7091,7232,7381,7135,7229,7379,7538,7239,7377,7537,7706,7189,7220,7364,7524,7303,7364,7521,7691,7423,7517,7689,7870],[7492,7595,7720,7856,7597,7716,7850,7994,7712,7847,7987,8143,7684,7746,7883,8027,7778,7879,8024,8177,7878,8021,8175,8337,7850,7858,8005,8159,7959,8005,8156,8319,8076,8159,8315,8489],[8258,8366,8494,8630,8369,8490,8624,8769,8486,8620,8762,8917,8462,8511,8652,8796,8562,8647,8792,8947,8662,8788,8944,9103,8627,8636,8769,8924,8739,8769,8919,9080,8855,8918,9075,9249],[9093,9223,9354,9488,9242,9349,9483,9625,9350,9479,9619,9768,9332,9372,9505,9647,9432,9498,9642,9790,9533,9635,9785,9942,9492,9491,9615,9764,9603,9632,9757,9916,9716,9736,9910,10074],[10082,10153,10281,10409,10165,10277,10405,10542,10279,10401,10536,10680,10272,10294,10420,10559,10369,10419,10552,10695,10468,10545,10690,10838,10421,10422,10520,10667,10530,10531,10658,10808,10641,10651,10801,10959]]},"RT15":{"vae":[10198,12672,15143],"ct":[[44599,46004,48840,51814,46317,48702,51664,54747,48813,51505,54561,57766,47845,48344,51106,54166,49980,50979,53961,57135,52116,53786,56900,60169,50263,51345,52427,55558,52532,52740,55295,58537,54811,55264,58223,61578],[43258,44657,47410,50318,45190,47285,50180,53193,47488,50021,53021,56141,46612,46976,49572,52559,48721,49446,52364,55473,50846,52224,55239,58452,48934,49880,50827,53888,51187,51400,53625,56806,53428,53683,56497,59781],[42042,43191,45853,48676,43975,45743,48545,51481,45884,48399,51325,54366,45258,45473,47891,50813,47347,47877,50616,53658,49440,50484,53411,56571,47482,47722,49076,52058,49695,49887,51799,54915,51918,52098,54597,57814],[40637,41498,44029,46752,42529,43943,46620,49463,44394,46505,49288,52256,43668,43847,45908,48743,45706,46023,48535,51477,47756,48438,51217,54271,45750,45747,47019,49883,47919,48008,49618,52623,50081,50277,52298,55416],[39092,39641,42046,44695,40932,41995,44540,47298,42775,44427,47098,49969,41934,42858,43783,46509,43928,44120,46289,49143,45919,46329,48864,51812,43883,43880,44807,47557,45983,45991,47308,50176,48092,48319,49849,52844],[37416,37744,39923,42479,39208,39915,42303,44968,41014,42229,44744,47516,40060,40783,41506,44122,41997,42208,43893,46628,43939,44106,46339,49183,41863,41858,42415,45055,43903,43900,44825,47566,45946,45956,47255,50093]],"cs":[[44518,40990,35247,29464,46317,41577,35795,30026,47150,42070,36302,30566,47845,46657,40037,32611,49980,47772,40746,33354,52093,48596,41390,34042,50263,47206,44150,35156,52532,51620,45010,36067,54811,53517,45795,36917],[43258,40363,34627,28856,45190,40944,35193,29458,46259,41488,35725,29999,46612,45768,39401,31988,48721,46969,40127,32755,50846,47913,40793,33464,48934,46218,43502,34532,51187,50243,44386,35463,53428,52526,45198,36335],[42042,39626,33955,28194,43909,40254,34559,28817,45884,40826,35092,29384,45258,44566,38707,31316,47347,46070,39453,32104,49440,47111,40139,32834,47482,46512,42788,33852,49695,48881,43701,34809,51918,51128,44542,35700],[40637,38760,33173,27422,42463,39465,33794,28077,44394,40066,34338,28657,43668,43050,37892,30522,45706,44926,38655,31325,47756,46081,39353,32069,45750,45747,41947,33050,47919,47491,42872,34021,50081,49209,43744,34932],[39092,37770,32353,26639,40932,38580,32973,27283,42775,39232,33532,27875,41934,39476,37018,29674,43928,43260,37799,30497,45919,44923,38518,31257,43883,43880,40990,32198,45983,45897,42000,33186,48092,47121,42893,34116],[37416,36600,31459,25774,39208,37575,32094,26434,41014,38280,32670,27039,40060,38066,36073,28773,41997,41252,36884,29609,43939,43339,37626,30390,41863,41858,39912,31288,43903,43900,40994,32301,45946,45863,41957,33246]],"pf":[[10439,10588,10869,11162,10620,10862,11157,11467,10875,11152,11462,11791,10779,10828,11108,11415,11002,11106,11410,11736,11234,11409,11732,12072,11034,11145,11256,11571,11281,11301,11566,11898,11534,11584,11892,12243],[11343,11489,11757,12046,11537,11749,12040,12342,12408,12033,12336,12655,11684,11718,11986,12284,11903,11978,12278,12595,12131,12278,12589,12924,11929,12027,12124,12434,12171,12188,12424,12749,12419,12445,12741,13085],[12376,12497,12761,13042,12569,12752,13034,13331,12765,13026,13324,13637,12704,12716,12975,13270,12922,12974,13260,13570,13143,13256,13560,13890,12941,12956,13105,13411,13176,13188,13397,13716,13421,13435,13702,14040],[13550,13645,13913,14200,13748,13909,14190,14491,13949,14181,14478,14798,13875,13886,14119,14422,14097,14127,14405,14724,14325,14398,14705,15038,14110,14109,14255,14558,14349,14355,14535,14863,14596,14608,14840,15184],[14839,14899,15171,15467,15043,15166,15447,15756,15246,15446,15735,16058,15158,15263,15367,15678,15383,15391,15652,15975,15613,15656,15946,16285,15387,15386,15496,15807,15630,15630,15786,16107,15874,15886,16079,16419],[16215,16247,16512,16815,16422,16508,16783,17103,16633,16780,17067,17397,16529,16612,16695,17014,16753,16761,16974,17306,16984,16991,17265,17605,16747,16747,16811,17135,16989,16988,17100,17426,17237,17237,17395,17732]],"pi":[[9917,10059,10326,10604,10089,10319,10599,10894,10331,10594,10889,11202,10240,10287,10553,10844,10452,10551,10840,11149,10672,10838,11145,11468,10482,10588,10693,10993,10717,10736,10987,11303,10957,11004,11298,11631],[10776,10915,11170,11444,10960,11162,11438,11724,11788,11431,11719,12022,11100,11132,11386,11670,11308,11379,11664,11965,11525,11664,11960,12277,11333,11425,11518,11812,11562,11579,11803,12112,11798,11822,12104,12430],[11758,11873,12123,12390,11941,12114,12382,12664,12127,12375,12658,12955,12069,12080,12326,12606,12276,12325,12597,12892,12486,12593,12882,13195,12294,12308,12449,12740,12517,12529,12727,13031,12750,12763,13017,13338],[12872,12963,13217,13490,13061,13214,13480,13766,13251,13472,13754,14058,13181,13192,13413,13701,13392,13421,13685,13988,13609,13678,13970,14286,13404,13404,13542,13830,13632,13637,13808,14119,13866,13878,14098,14425],[14097,14154,14412,14693,14291,14407,14675,14968,14484,14673,14948,15255,14400,14500,14599,14894,14614,14622,14870,15176,14833,14873,15149,15471,14618,14617,14721,15017,14848,14848,14996,15301,15080,15092,15275,15598],[15404,15434,15687,15974,15601,15682,15944,16248,15801,15941,16214,16527,15702,15781,15860,16163,15915,15923,16126,16441,16135,16142,16402,16725,15910,15910,15971,16278,16140,16139,16245,16555,16375,16375,16525,16846]]},"RT20":{"vae":[10878,13554,16895],"ct":[[52263,54517,57925,61576,54720,57772,61340,65129,57687,61179,64871,68802,56560,57700,61212,64897,59075,61030,64692,68519,60671,64476,68280,72242,59844,60194,62983,66735,62552,63081,66485,70386,65266,66293,70088,73883],[50476,52873,56202,59752,53200,56069,59551,63241,56052,59387,63023,66837,55073,55951,59331,62944,57567,59185,62750,66478,60089,62540,66256,70114,58222,58275,61013,64680,60911,61218,64445,68238,63602,64385,67944,71879],[49055,51090,54337,57761,51261,54211,57602,61175,54289,57443,60976,64682,53446,54086,57280,60799,55916,57141,60611,64245,58403,60420,64031,67779,56449,56441,58855,62435,59101,59388,62205,65903,61766,62291,65619,69454],[47387,49055,52174,55471,49584,52056,55333,58758,52326,55189,58578,62137,51568,51964,54910,58291,53983,54823,58114,61624,56408,57976,61409,65053,54393,54396,56366,59818,56990,57237,59573,63176,59585,59821,62869,66592],[45619,47115,49860,53012,47787,49762,52886,56175,49928,52744,56005,59438,49541,49933,52370,55639,51902,52423,55443,58846,54261,55353,58598,62137,52180,52272,53688,57032,54704,54787,56784,60256,57243,57451,59927,63535],[43714,44561,47385,50489,45795,47298,50278,53478,47914,50163,53257,56595,47361,47521,49673,52837,49662,49878,52607,55905,51969,52592,55619,59038,49808,49806,51022,54095,52267,52258,53811,57162,54725,55001,56818,60286]],"cs":[[50778,46717,40385,34083,52827,47359,41020,34716,53886,47889,41565,35290,56560,54053,46183,37952,59061,55039,46952,38762,60671,55804,47644,39507,59844,58718,51244,40959,62552,61125,52194,41981,65266,62530,53064,43598],[50442,45965,39662,33354,51736,46602,40283,34028,53019,47148,40836,34597,55073,53083,45397,37186,57567,54183,46194,38015,59997,54996,46907,38780,58222,57959,50463,40189,60911,59907,51439,41232,63602,61508,52328,42205],[48976,45108,38846,32583,51261,45782,39473,33246,52020,46349,40055,33855,53446,51999,44546,36350,55916,53211,45365,37203,58312,54124,46103,37988,56449,56441,49609,39352,59101,58089,50616,40422,61766,60349,51533,41423],[47387,44125,37906,31653,49584,44827,38565,32329,50750,45428,39175,32971,51568,50652,43564,35377,53983,52025,44402,36253,56408,53059,45162,37072,54393,54341,48620,38386,56990,56077,49652,39486,59585,58706,50601,40507],[45619,43590,36910,30664,47711,43808,37580,31382,49928,44459,38219,32039,49541,48650,42520,34358,51902,50667,43376,35260,54261,51842,44159,36096,52180,52146,47563,37370,54704,54317,48637,38492,57243,56439,49604,39540],[43714,41880,35855,29725,45794,42724,36573,30396,47914,43413,37206,31070,47361,46835,41419,33291,49662,49001,42295,34214,51969,50442,43100,35072,49808,49806,47017,36307,52267,52258,47549,37449,54725,53650,48557,38518]],"pf":[[12772,12980,13301,13649,13007,13297,13642,14020,13299,13641,14012,14420,13190,13299,13643,14009,13447,13640,14012,14403,13634,14023,14413,14834,13512,13561,13835,14214,13818,13873,14221,14623,14131,14229,14632,15034],[13674,13898,14210,14551,13934,14207,14545,14912,14215,14542,14907,15301,14118,14205,14535,14893,14373,14535,14895,15279,14642,14891,15282,15697,14440,14447,14718,15087,14728,14761,15090,15484,15031,15116,15490,15917],[14748,14941,15246,15576,14959,15243,15573,15925,15256,15570,15923,16305,15174,15235,15551,15897,15426,15549,15900,16275,15689,15898,16278,16680,15483,15483,15724,16082,15767,15795,16085,16469,16063,16122,16473,16889],[15905,16064,16370,16695,16119,16366,16692,17043,16395,16689,17039,17416,16321,16358,16657,17004,16572,16659,17003,17372,16837,17007,17373,17773,16621,16621,16823,17180,16906,16930,17179,17564,17202,17226,17563,17971],[17192,17321,17622,17944,17413,17616,17941,18284,17638,17936,18280,18654,17597,17635,17894,18235,17853,17906,18230,18600,18115,18235,18593,18987,17891,17895,18051,18405,18172,18179,18396,18777,18469,18492,18767,19177],[18597,18685,18980,19304,18818,18980,19289,19638,19044,19284,19622,19993,18985,18996,19229,19574,19236,19252,19558,19924,19501,19570,19908,20305,19262,19261,19367,19730,19544,19543,19717,20089,19835,19860,20071,20478]],"pi":[[12134,12331,12636,12966,12357,12632,12960,13319,12634,12959,13311,13699,12531,12634,12961,13309,12775,12958,13311,13683,12952,13322,13692,14092,12836,12883,13144,13503,13127,13179,13510,13892,13425,13518,13900,14282],[12990,13203,13500,13824,13237,13496,13818,14166,13504,13815,14162,14536,13413,13494,13808,14148,13655,13808,14150,14515,13910,14146,14518,14913,13718,13724,13982,14333,13992,14023,14335,14710,14280,14360,14715,15121],[14011,14193,14483,14797,14211,14481,14794,15129,14493,14791,15127,15490,14415,14474,14773,15102,14655,14772,15105,15461,14905,15103,15464,15846,14709,14709,14937,15278,14978,15005,15281,15646,15260,15316,15649,16044],[15110,15261,15552,15861,15313,15548,15857,16191,15576,15854,16187,16546,15505,15540,15825,16153,15743,15826,16153,16503,15995,16157,16505,16884,15790,15790,15982,16321,16061,16084,16320,16686,16342,16365,16684,17073],[16333,16455,16741,17047,16542,16735,17044,17370,16756,17039,17366,17721,16717,16753,17000,17324,16961,17011,17318,17670,17210,17324,17663,18038,16997,17000,17148,17484,17263,17270,17476,17838,17546,17568,17828,18219],[17667,17751,18031,18338,17877,18031,18324,18656,18092,18320,18641,18994,18036,18046,18267,18596,18274,18290,18581,18928,18526,18591,18913,19289,18299,18298,18399,18744,18567,18566,18732,19085,18843,18867,19067,19454]]},"RT25":{"vae":[13595,16938,21004],"ct":[[66929,71444,75959,80790,71894,75770,80463,85495,75591,80227,85138,90349,72708,74305,78915,83784,73832,78655,83478,88550,79633,83191,88196,93441,76706,77043,81106,86030,80198,81005,85694,90806,83723,85441,90410,95694],[64830,69249,73667,78396,69597,73445,78068,83002,73396,77839,82645,87771,70778,71998,76444,81211,74110,76152,80918,85868,77228,80632,85535,90669,74601,74892,78476,83310,78072,78539,82987,87993,81553,82741,87608,92790],[64521,66862,71131,75750,67634,70902,75432,80252,70922,75209,79897,84254,68635,69394,73730,78372,71825,73497,78100,82915,75590,77829,82600,87578,72296,73952,75609,80328,75710,76020,79990,84881,79156,79908,84504,89563],[62130,64574,68175,72609,63640,67974,72308,76934,68248,72048,76599,81347,66143,66486,70556,74991,69254,70423,74729,79358,72492,74436,79043,83827,69563,70903,72243,76770,72911,73205,76455,81141,76265,76611,80751,85606],[59712,61020,65018,69200,62677,64829,68982,73332,64363,68720,73077,77595,63459,63713,67157,71407,66495,67077,71153,75567,69544,70952,75263,79838,66637,66614,68691,73000,69886,69961,72683,77177,73159,73444,76792,81438],[57141,57983,61695,65656,59860,61454,65462,69582,61207,65278,69349,73625,60610,60832,63577,67632,63560,63795,67382,71588,66521,67243,71289,75634,63532,63520,64965,69050,66674,66691,68753,73014,69832,70108,72645,77051]],"cs":[[66929,61667,53374,44999,68657,62595,54188,45855,70606,63363,54970,46621,72708,68701,59053,48483,73832,70140,60064,49547,77528,71347,60981,50520,76706,75276,65175,51878,80198,77526,66389,53188,83723,79354,67497,54408],[64830,60696,52428,44045,67817,61598,53311,44948,69663,62473,54088,45750,70778,67658,58108,47526,74110,69002,59148,48617,77228,70402,60101,49627,74601,73071,64192,50922,78072,76264,65494,52271,81553,78165,66644,53534],[64406,59633,51367,43030,65958,60553,52293,43946,68225,61468,53098,45811,68635,66258,57050,46456,71825,67744,58132,47581,73247,69199,59115,48619,72296,67707,63117,49865,75710,74361,64434,51246,79156,76811,65672,52547],[62130,57399,50169,41791,63640,59322,51079,42722,66542,60175,51903,43532,66143,64456,55808,45179,69254,66366,56895,46332,72492,67631,57898,47392,69563,65704,61845,48599,72911,71556,63201,50010,76265,74744,64442,51331],[59712,56554,48862,40416,62569,57935,49792,41367,64363,58853,50636,42237,63459,62505,54463,43830,66495,64564,55582,44999,69544,66145,56602,46089,66637,66614,60485,47262,69886,69438,61917,48703,73159,71803,63141,50053],[57141,55040,47496,39024,59860,56236,48438,39992,61207,57588,49296,40885,60610,59716,52988,42416,63560,62425,54196,43612,66521,64332,55253,44724,63532,63520,58844,45875,66674,66547,60423,47342,69832,68488,61834,48721]],"pf":[[15744,16101,16459,16837,16145,16449,16823,17217,16442,16812,17202,17612,16210,16343,16709,17092,16314,16697,17079,17479,16782,17068,17466,17884,16546,16569,16900,17288,16836,16905,17278,17680,17132,17273,17671,18089],[17128,17485,17843,18214,17514,17829,18198,18589,17830,18186,18573,18981,17617,17720,18078,18461,17891,18064,18446,18840,18152,18433,18826,19240,17945,17970,18261,18645,18234,18272,18635,19034,18529,18630,19023,19436],[18830,19039,19391,19765,19106,19377,19747,20133,19387,19735,20114,20469,19199,19270,19620,19997,19465,19610,19982,20373,19776,19969,20358,20760,19516,19656,19795,20174,19807,19827,20159,20554,20098,20163,20542,20947],[20646,20867,21191,21576,20797,21176,21555,21957,21203,21538,21935,22348,21022,21063,21418,21807,21302,21409,21791,22190,21586,21775,22172,22587,21346,21466,21587,21981,21650,21671,21964,22368,21954,21984,22350,22764],[22652,22786,23157,23546,22909,23139,23525,23925,23108,23506,23903,24312,23023,23039,23377,23765,23315,23377,23747,24148,23600,23734,24128,24535,23347,23347,23538,23931,23651,23655,23911,24313,23962,23985,24293,24705],[24795,24884,25249,25638,25066,25229,25616,26006,25212,25598,25985,26384,25156,25169,25452,25845,25447,25473,25823,26212,25740,25819,26191,26593,25469,25469,25613,25997,25781,25781,25975,26370,26082,26091,26346,26750]],"pi":[[14957,15296,15636,15995,15338,15627,15981,16356,15620,15971,16342,16731,15400,15526,15874,16237,15498,15862,16225,16605,15943,16214,16593,16990,15719,15741,16055,16424,15994,16060,16415,16796,16275,16409,16787,17185],[16272,16611,16951,17303,16639,16937,17288,17659,16939,17277,17644,18032,16737,16834,17174,17538,16996,17161,17524,17898,17245,17511,17885,18278,17048,17072,17348,17713,17322,17358,17703,18082,17602,17698,18072,18464],[17888,18087,18422,18777,18151,18408,18760,19126,18417,18748,19108,19445,18239,18307,18639,18997,18491,18629,18983,19354,18788,18970,19341,19722,18541,18673,18805,19165,18817,18836,19152,19527,19093,19155,19515,19900],[19614,19824,20131,20497,19757,20117,20477,20859,20143,20462,20838,21230,19971,20010,20347,20717,20237,20339,20701,21080,20507,20686,21063,21458,20278,20393,20507,20882,20567,20588,20866,21249,20857,20885,21233,21626],[21520,21647,21999,22369,21763,21982,22349,22728,21953,22330,22708,23096,21872,21887,22208,22577,22149,22208,22559,22940,22420,22547,22922,23308,22180,22180,22361,22734,22469,22472,22716,23098,22764,22786,23079,23469],[23555,23640,23987,24356,23813,23968,24335,24706,23951,24318,24685,25065,23898,23911,24179,24552,24174,24200,24532,24902,24453,24528,24881,25263,24196,24195,24332,24697,24492,24492,24676,25052,24778,24787,25029,25413]]},"RT30":{"vae":[14160,17691,21215],"ct":[[80179,84545,89455,94657,84394,89201,94309,99743,88987,94002,99339,104945,85116,87593,92545,97822,87918,92256,97451,102929,92220,97108,102517,108155,88255,89738,94678,100019,91866,94393,99624,105138,95504,99272,104684,110352],[77562,81936,86750,91839,81866,86502,91496,96778,86307,91205,96401,101861,82243,84826,89669,94816,85602,89400,94461,99795,89547,94121,99387,104888,85821,86926,91674,96883,89402,91396,96492,101872,92990,96161,101426,106950],[75299,79111,83787,88721,79083,83533,88405,92868,83327,88123,93173,98451,79734,81833,86510,91518,83075,86263,91172,96349,86827,90859,95952,101279,83160,83834,88386,93440,86682,88191,93060,98282,90236,93366,97837,103198],[73020,75717,80176,84886,76224,79930,84588,89470,79839,84306,89133,94156,76717,78198,82661,87433,79980,82441,87103,92027,83188,86801,91642,96712,79915,80199,84345,89180,83335,84178,88799,93763,86757,88527,93330,98434],[69550,72130,76367,80851,72482,76132,80561,85194,76119,80279,84860,89624,73510,74456,78604,83139,76652,78371,82816,87493,79806,82535,87116,91908,76473,76689,80118,84697,79781,80221,84314,89041,83083,84100,88608,93431],[66468,68364,72347,76600,69311,72143,76315,80687,72261,76042,80363,84846,70112,70553,74334,78628,73138,74214,78310,82710,76169,78031,82338,86860,72828,73139,75704,79986,76017,76274,79638,84064,79189,79647,83635,88212]],"cs":[[78301,70382,61016,51645,79797,71030,61640,52309,80648,71575,62218,52927,82473,77780,66375,54833,87878,78610,67227,55755,89293,79373,67945,56546,88255,84405,71349,57567,91866,85662,72335,58658,95470,86627,73210,59653],[77121,69096,59782,50444,78383,69792,60481,51178,79338,70387,61058,51800,82124,76455,65136,53664,85557,77393,66032,54584,87423,78152,66779,55410,85821,82905,70130,56363,89402,84331,71153,57489,92949,85389,72065,58520],[74809,67705,58443,49119,76672,68475,59183,51051,77837,69086,59793,50564,79734,75001,63840,52352,82959,76013,64729,53304,84866,76831,65509,54162,83160,81106,68803,55048,86682,82778,69865,56212,90089,82453,70815,57277],[70919,66050,56864,47560,73933,66841,57593,48326,76016,67486,58225,48995,76717,73172,62222,50737,79862,74328,63132,51710,83182,75181,63934,52593,79915,78615,67182,53432,83335,80788,68275,54614,86757,82156,69255,55715],[69550,64305,55188,45904,72463,65132,55938,46686,73886,65805,56584,47376,73510,71183,60532,49052,76652,72470,61468,50052,79690,73454,62299,50958,76473,75276,65499,51748,79781,78315,66614,52966,83083,80142,67635,54089],[66468,62513,53440,44174,69222,63347,54213,44974,71597,64044,54880,45684,70112,68810,58766,47299,73138,70431,59732,48319,76169,71546,60589,49258,72828,71196,63757,50000,76017,74660,64899,51249,79189,77644,65946,52415]],"pf":[[20569,21049,21571,22125,21035,21555,22104,22686,21541,22087,22664,23269,21115,21392,21925,22489,21432,21910,22472,23056,21915,22456,23039,23643,21476,21640,22175,22742,21885,22163,22729,23316,22302,22717,23303,23909],[22207,22695,23214,23758,22687,23198,23737,24305,23182,23721,24285,24873,22739,23026,23554,24106,23114,23539,24088,24658,23557,24072,24640,25229,23148,23272,23792,24347,23555,23777,24332,24907,23967,24320,24892,25478],[24112,24545,25060,25593,24535,25041,25571,26056,25022,25554,26105,26673,24625,24864,25382,25924,25005,25366,25904,26459,25426,25888,26439,27013,25027,25100,25608,26151,25427,25597,26135,26694,25838,26189,26676,27247],[26434,26790,27311,27859,26837,27289,27835,28395,27276,27815,28371,28941,26918,27098,27634,28178,27310,27614,28158,28719,27705,28138,28697,29262,27319,27339,27852,28404,27738,27836,28382,28939,28151,28365,28919,29487],[28871,29205,29729,30267,29237,29707,30241,30793,29693,30216,30766,31321,29393,29512,30029,30572,29786,30004,30549,31092,30180,30524,31068,31629,29782,29796,30235,30782,30195,30242,30754,31303,30613,30736,31276,31836],[31495,31755,32267,32803,31866,32243,32774,33305,32242,32748,33275,33831,31997,32045,32552,33082,32390,32532,33055,33591,32785,33028,33563,34113,32372,32388,32751,33272,32788,32802,33242,33789,33192,33242,33756,34302]],"pi":[[19541,19996,20493,21018,19983,20477,20999,21552,20463,20983,21531,22105,20060,20322,20829,21365,20360,20815,21348,21903,20820,21333,21888,22461,20402,20558,21066,21605,20790,21055,21593,22151,21186,21582,22138,22713],[21097,21561,22053,22570,21552,22038,22551,23090,22023,22535,23071,23630,21602,21875,22376,22901,21958,22362,22884,23425,22379,22868,23408,23968,21990,22108,22603,23130,22377,22588,23116,23662,22769,23104,23648,24205],[22907,23318,23807,24313,23308,23789,24293,24753,23771,24276,24799,25340,23394,23621,24113,24627,23755,24097,24609,25136,24155,24594,25117,25662,23776,23845,24327,24844,24156,24317,24828,25359,24546,24880,25343,25885],[25112,25450,25945,26466,25495,25925,26444,26975,25913,26425,26952,27494,25572,25744,26253,26770,25945,26233,26750,27283,26320,26731,27262,27798,25953,25973,26460,26984,26351,26444,26963,27492,26744,26946,27473,28012],[27427,27744,28243,28753,27776,28222,28729,29253,28208,28705,29227,29755,27923,28036,28527,29043,28296,28504,29021,29537,28671,28998,29514,30047,28293,28306,28723,29243,28685,28730,29216,29738,29082,29200,29712,30244],[29920,30167,30653,31163,30273,30631,31135,31640,30630,31111,31612,32139,30397,30443,30924,31428,30771,30905,31402,31912,31146,31377,31885,32407,30754,30769,31113,31608,31149,31162,31580,32100,31533,31580,32068,32587]]},"RT40":{"vae":[14160,17691,21215],"ct":[[null,101971,108531,115751,101777,108216,115121,122626,107989,114776,122006,129818,100845,106750,113473,120697,106660,113189,120221,127772,113041,119900,127291,135148,106183,110156,116943,124151,110696,116710,123825,131327,116702,123514,130975,138823],[null,99050,105469,112551,98899,105189,111909,119290,104981,111613,118649,126323,98173,103603,110127,117185,103585,109888,116762,124070,109774,116452,123653,131269,102292,106816,113425,120450,107721,113197,120149,127460,113349,119866,127106,134704],[null,95914,102118,108942,95795,101874,108412,115536,101665,108132,114990,122393,95278,100178,106526,113329,100305,106302,112966,120050,106250,112684,119671,127054,99440,103238,109606,116428,103825,109395,116146,123248,109633,115870,122910,130266],[86855,92281,98297,104800,92224,98069,104374,111136,97838,104104,110700,117775,92081,96236,102366,108918,96497,102155,108581,115358,102045,108314,115003,122074,96045,99114,105217,111763,100380,105034,111479,118310,105677,111214,117987,125062],[83255,88415,94160,100360,88367,93943,99998,106486,93799,99750,106072,112839,88795,92036,97893,104087,92652,97697,103837,110323,97781,103585,110015,116732,92388,94622,100497,106780,96645,100375,106508,113026,100922,106252,112714,119481],[79607,84224,89725,95628,84236,89522,95304,101470,89434,95048,101090,107515,84372,87555,93109,99014,88247,92928,98775,104919,93169,98572,104650,111029,88475,89990,95451,101426,92632,95394,101179,107391,96781,100983,107091,113528]],"cs":[[null,79271,69982,60307,89306,80170,70823,61238,90126,80876,71565,62035,97456,87233,75719,64225,99158,88197,76723,65271,100255,88978,77558,66225,102641,94451,80806,67071,107265,95581,81889,68311,109346,96498,82873,69398],[null,77813,68533,59102,87791,78704,69436,60023,88645,79440,70153,60815,95461,85702,74251,62789,97511,86697,75254,63887,98705,87533,76117,64806,102292,92901,79288,65633,104960,94052,80427,66851,107585,95028,81471,67999],[null,76215,66995,57636,86149,77114,67876,58574,87056,77875,68628,59385,92907,84045,72632,61259,95656,85081,73657,62315,97011,85948,74554,63271,99262,91203,77655,64015,103825,92396,78823,65270,105559,93426,79923,66468],[82987,74384,65193,55925,84281,75311,66080,56898,85158,76086,66858,57693,89919,82177,70779,59429,93382,83226,71830,60494,94972,84130,72793,61524,95910,89269,75793,62151,100380,90517,77030,63488,102899,91634,78124,64684],[80722,72456,63256,54099,82235,73380,64181,55044,83211,74178,65007,55845,86383,80140,68810,57422,90563,81246,69920,58597,92747,82234,70890,59628,92388,87134,73823,60179,96626,88491,75106,61557,100922,89688,76220,62785],[77981,70389,61222,52082,79961,71340,62157,53036,81115,72188,63014,53922,84372,77991,66729,55352,88247,79132,67875,56554,90165,80212,68867,57618,88475,84809,71803,58145,92525,86389,73070,59514,96781,87594,74214,60776]],"pf":[[null,25412,26007,26680,25399,25987,26632,27359,25979,26617,27313,28090,25319,25856,26475,27160,25860,26469,27137,27864,26467,27128,27843,28634,25827,26182,26816,27494,26254,26813,27494,28232,26836,27498,28237,29027],[null,27284,27874,28535,27274,27855,28488,29199,27845,28470,29151,29923,27211,27715,28322,28988,27720,28311,28969,29681,28318,28962,29667,30440,27604,28026,28648,29314,28133,28646,29317,30033,28681,29314,30037,30814],[null,29410,29982,30627,29402,29968,30588,31279,29958,30575,31243,31985,29352,29821,30414,31063,29838,30408,31046,31748,30417,31039,31738,32483,29761,30121,30725,31377,30186,30725,31378,32084,30766,31379,32087,32839],[31146,31668,32247,32878,31662,32233,32849,33528,32218,32835,33502,34234,31645,32067,32662,33310,32092,32655,33298,33982,32654,33290,33974,34717,32059,32363,32963,33614,32494,32963,33612,34313,33046,33612,34313,35063],[33651,34181,34757,35386,34173,34743,35362,36038,34734,35349,36012,36738,34212,34564,35162,35795,34620,35155,35788,36475,35170,35780,36468,37193,34609,34843,35448,36098,35060,35451,36095,36786,35520,36093,36787,37526],[36432,36931,37501,38119,36926,37486,38097,38757,37480,38083,38733,39439,36957,37298,37881,38509,37368,37871,38501,39160,37898,38497,39155,39870,37407,37567,38154,38785,37856,38158,38783,39459,38321,38785,39459,40181]],"pi":[[null,24141,24706,25346,24129,24687,25300,25991,24680,25286,25947,26686,24053,24563,25151,25802,24567,25146,25780,26471,25144,25771,26451,27202,24536,24873,25476,26120,24941,25472,26119,26820,26836,27498,28237,29027],[null,25920,26480,27108,25910,26463,27063,27739,26453,27046,27693,28427,25851,26329,26905,27538,26334,26895,27520,28197,26902,27514,28184,28918,26224,26625,27216,27848,26726,27214,27852,28531,28681,29314,30037,30814],[null,27940,28483,29095,27932,28470,29059,29715,28460,29046,29681,30386,27885,28330,28893,29510,28346,28887,29494,30160,28896,29488,30151,30859,28273,28615,29188,29809,28677,29189,29809,30480,30766,31379,32087,32839],[29589,30084,30635,31234,30079,30621,31207,31852,30607,31194,31827,32522,30063,30464,31029,31645,30487,31022,31633,32283,31021,31626,32276,32981,30456,30745,31315,31933,30869,31314,31932,32598,33046,33612,34313,35063],[31969,32472,33019,33617,32464,33006,33594,34236,32997,33581,34211,34901,32501,32836,33404,34005,32889,33397,33999,34651,33411,33991,34645,35334,32879,33101,33676,34293,33307,33678,34290,34947,35520,36093,36787,37526],[34611,35084,35626,36213,35080,35612,36192,36819,35606,36179,36796,37467,35109,35433,35987,36583,35500,35978,36576,37202,36003,36572,37198,37877,35537,35689,36247,36846,35964,36250,36844,37486,38321,38785,39459,40181]]}};
+
+/* ======== Dados de catálogo (seleção) ======== */
+const OUT=[20,25,30,35,40,45];
+const TBSG=[22,24.35,26.7];
+const TBUG=[[12,14,16,18],[14,16,18,20],[16,18,20,22]];
+const KCAL_CV=702.7;
+
+const MXS=[10,15,20,25,30,40,45,50,60];
+const LINES={
+  MX:{
+    name:'40MX', sizes:MXS, filters:['G4','G4+M5','G4+F8'], tbsIn:[17,32],
+    range:{min:[6731,7718,8704,12039,13616,18125,21777,21750,21750], max:[9988,10971,12734,17691,20400,27156,32616,32587,32587]},
+    f8max:{low:[9988,10971,12734,17691,19784,25000,30600,31046,31046],high:[9988,10971,10170,17000,19784,25000,30600,31046,31046]},
+    ped:{
+      'G4':{low:[10,10,10,20,20,20,20,20,20],high:[20,20,20,30,30,30,30,30,30]},
+      'G4+M5':{low:[10,10,10,20,20,20,20,20,20],high:[20,20,20,30,30,30,30,30,30]},
+      'G4+F8':{low:[10,10,10,10,10,10,10,10,10],high:[20,15,15,15,15,12,15,15,15]}
+    },
+    motor:{
+      'G4':{low:[2,2,3,5,7.5,10,10,12.5,12.5],high:[2,2,4,7.5,10,10,12.5,15,15]},
+      'G4+M5':{low:[2,4,4,10,10,12.5,15,20,20],high:[3,4,7.5,10,12.5,15,20,20,20]},
+      'G4+F8':{low:[3,5,7.5,10,12.5,15,20,20,20],high:[4,5,7.5,10,12.5,15,20,20,20]}
+    },
+    condF:['38EX10','38EX15','38EX20','38EX25','38EX30','38EX20 + 38EX20','38EX20 + 38EX25','38EX25 + 38EX25','38EX30 + 38EX30'],
+    condI:['38EV10','38EV15','38EV10 + 38EV10','38EV10 + 38EV15','38EV15 + 38EV15','38EV10 + 38EV15 + 38EV15','38EV15 + 38EV15 + 38EV15',null,null],
+    ieerF:[12.9,12.8,12.8,12.8,11.6,12.5,12.5,12.9,11.6], eerF:[11.6,11.4,11.7,11.6,10.8,11.6,11.3,11.6,10.4],
+    ieerI:[21.0,19.4,18.1,15.5,15.2,15.1,14.8,null,null], eerI:[12.3,12.2,12.1,11.5,11.2,10.9,10.7,null,null]
+  },
+  RT:{
+    name:'40RT', sizes:[10,15,20,25,30,40], filters:['G4'], tbsIn:null,
+    range:{min:[6854,10198,10878,13595,14160,14160], max:[10197,15143,16895,21004,21215,21215]},
+    ped:{'G4':{low:[10,10,10,20,20,20],high:[20,20,20,30,30,30]}},
+    motor:{'G4':{low:[3,5,6,10,10,10],high:[10,12.5,15,15,15,15]}},
+    condF:['38EX10','38EX15','38EX20','38EX25','38EX30','38EX20 + 38EX20'],
+    condI:['38EV10','38EV15','38EV10 + 38EV10','38EV10 + 38EV15','38EV15 + 38EV15','38EV10 + 38EV15 + 38EV15'],
+    ieerF:[12.9,12.8,12.8,13.0,11.9,11.6], eerF:[11.9,11.7,11.9,11.7,10.8,11.0],
+    ieerI:[21.0,19.4,18.1,16.8,14.9,14.5], eerI:[12.8,12.6,12.5,11.8,11.1,11.0]
+  }
+};
+
+const EXAMPLE={ct:'49000',unit:'kcal',cs:'38000',tbs:'26,7',tbu:'18',text:'35',vae:'8704',ped:'20',motor:'4',filter:'G4+M5',line:'MX'};
+const DEFAULTS={ct:'',unit:'kcal',cs:'',tbs:'',tbu:'',text:'',vae:'',ped:'',motor:'',filter:'G4',line:'MX'};
+
+/* ======== Utilidades ======== */
+const $=id=>document.getElementById(id);
+const nf0=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:0});
+const nf1=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1,minimumFractionDigits:1});
+const nf2=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:2});
+const f0=x=>x==null||!isFinite(x)?'—':nf0.format(Math.round(x));
+const f1=x=>x==null||!isFinite(x)?'—':nf1.format(x);
+const f2=x=>x==null||!isFinite(x)?'—':nf2.format(x);
+const num=s=>{if(s==null)return NaN;s=String(s).trim().replace(/\s/g,'');if(!s)return NaN;
+  if(s.includes(',')){s=s.replace(/\./g,'').replace(',','.');}
+  return Number(s);};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TO_KCAL={kcal:1,tr:3024,btu:0.252,kw:1/0.001163};
+const UNIT_LABEL={kcal:'kcal/h',tr:'TR',btu:'BTU/h',kw:'kW'};
+
+/* ======== Interpolação ======== */
+function bracket(xs,x){
+  const n=xs.length;let i;
+  if(x<=xs[0])i=0;else if(x>=xs[n-1])i=n-2;else{i=0;while(x>xs[i+1])i++;}
+  const x1=xs[i],x2=xs[i+1],t=(x-x1)/(x2-x1);
+  const ext=x<xs[0]-1e-9||x>xs[n-1]+1e-9;
+  if(!ext&&Math.abs(t)<1e-9)return{pts:[i],w:[1],ext:false,exact:true};
+  if(!ext&&Math.abs(t-1)<1e-9)return{pts:[i+1],w:[1],ext:false,exact:true};
+  return{pts:[i,i+1],w:[1-t,t],ext,exact:false};
+}
+function comb(b,ys){ // ys alinhado com b.pts
+  if(ys.some(v=>v==null))return null;
+  let s=0;for(let k=0;k<ys.length;k++)s+=b.w[k]*ys[k];return s;
+}
+/* Interpola uma grandeza (ct|cs|pec) e registra cada etapa */
+function interp(tab,key,inp,inverter){
+  const arr=key==='ct'?tab.ct:key==='cs'?tab.cs:(inverter?tab.pi:tab.pf);
+  const bR=bracket(OUT,inp.text),bV=bracket(tab.vae,inp.vae),bS=bracket(TBSG,inp.tbs);
+  const log={tbu:[],tbs:[],vae:[],out:[]};const ext=new Set();
+  if(bR.ext)ext.add('TBS externo');if(bV.ext)ext.add('vazão');if(bS.ext)ext.add('TBS de entrada');
+  const byR=[];
+  for(const r of bR.pts){
+    const byV=[];
+    for(const v of bV.pts){
+      const byS=[];
+      for(const s of bS.pts){
+        const bU=bracket(TBUG[s],inp.tbu);if(bU.ext)ext.add('TBU');
+        const ys=bU.pts.map(u=>arr[r][v*12+s*4+u]);
+        const y=comb(bU,ys);
+        log.tbu.push({o:OUT[r],v:tab.vae[v],s:TBSG[s],xs:bU.pts.map(u=>TBUG[s][u]),ys,x:inp.tbu,y});
+        byS.push(y);
+      }
+      const y=comb(bS,byS);
+      log.tbs.push({o:OUT[r],v:tab.vae[v],xs:bS.pts.map(s=>TBSG[s]),ys:byS,x:inp.tbs,y});
+      byV.push(y);
+    }
+    const y=comb(bV,byV);
+    log.vae.push({o:OUT[r],xs:bV.pts.map(v=>tab.vae[v]),ys:byV,x:inp.vae,y});
+    byR.push(y);
+  }
+  const y=comb(bR,byR);
+  log.out.push({xs:bR.pts.map(r=>OUT[r]),ys:byR,x:inp.text,y});
+  return{y,log,ext:[...ext]};
+}
+
+/* ======== Seleção ======== */
+function evaluate(inp){
+  const lines=inp.line==='ALL'?['MX','RT']:[inp.line];
+  const rows=[];
+  for(const L of lines){
+    const D=LINES[L];
+    D.sizes.forEach((sz,i)=>{
+      const tab=TAB[L+sz];
+      for(const inv of [false,true]){
+        const base={L,line:D.name,size:sz,i,inv,model:`${D.name}${sz}`,
+          cond:inv?D.condI[i]:D.condF[i],ieer:inv?D.ieerI[i]:D.ieerF[i],eer:inv?D.eerI[i]:D.eerF[i]};
+        if(inv&&!tab.pi){continue;}
+        const reasons=[];
+        if(!D.filters.includes(inp.filter)){reasons.push(`Filtragem ${inp.filter} não disponível na ${D.name}`);rows.push({...base,ok:false,reasons});continue;}
+        // faixa de vazão
+        const ped=D.ped[inp.filter];
+        let lvl=null;
+        if(inp.ped<=ped.low[i])lvl='low';else if(inp.ped<=ped.high[i])lvl='high';
+        const vmin=D.range.min[i];
+        let vmax=D.range.max[i];
+        if(inp.filter==='G4+F8'&&D.f8max)vmax=D.f8max[lvl||'high'][i];
+        if(inp.vae<vmin||inp.vae>vmax)reasons.push(`Vazão fora da faixa do modelo (${f0(vmin)} a ${f0(vmax)} m³/h)`);
+        if(!lvl)reasons.push(`PED de ${f1(inp.ped)} mmca acima do máximo do modelo (${ped.high[i]} mmca)`);
+        const motorTab=lvl?D.motor[inp.filter][lvl][i]:null;
+        const motor=isFinite(inp.motor)&&inp.motor>0?inp.motor:motorTab;
+        const rc=interp(tab,'ct',inp,inv),rs=interp(tab,'cs',inp,inv),rp=interp(tab,'pec',inp,inv);
+        if(rc.y==null||rs.y==null)reasons.push('Ponto sem dado na tabela do catálogo (célula “---”)');
+        const ct=rc.y,cs=rs.y==null?null:Math.min(rs.y,ct??Infinity),pec=rp.y;
+        const heat=motor!=null?motor*KCAL_CV:null;
+        const ctf=ct!=null&&heat!=null?ct-heat:null,csf=cs!=null&&heat!=null?cs-heat:null;
+        if(ctf!=null&&ctf<inp.ctReq)reasons.push(`CT final ${f0(ctf)} < ${f0(inp.ctReq)} kcal/h necessários`);
+        if(csf!=null&&isFinite(inp.csReq)&&csf<inp.csReq)reasons.push(`CS final ${f0(csf)} < ${f0(inp.csReq)} kcal/h necessários`);
+        rows.push({...base,ok:reasons.length===0,reasons,lvl,motor,motorTab,heat,ct,cs,pec,ctf,csf,
+          mct:ctf!=null?ctf/inp.ctReq-1:null,mcs:csf!=null&&isFinite(inp.csReq)?csf/inp.csReq-1:null,
+          ext:[...new Set([...rc.ext,...rs.ext])],logs:{ct:rc.log,cs:rs.log,pec:rp.log},tab});
+      }
+    });
+  }
+  const pickBest=inv=>{
+    const c=rows.filter(r=>r.ok&&r.inv===inv);
+    c.sort((a,b)=>a.size-b.size||(a.pec-b.pec)||(b.ctf-a.ctf));
+    return c[0]||null;
+  };
+  return{rows,bestF:pickBest(false),bestI:pickBest(true)};
+}
+
+/* ======== Estado / formulário ======== */
+let state={...DEFAULTS};
+let calcSel=null, calcKey='ct', lastEval=null;
+const FIELDS=['ct','cs','tbs','tbu','text','vae','ped','motor'];
+function load(){try{const s=JSON.parse(localStorage.getItem('selecaoSplitao.v1')||'null');if(s)state={...DEFAULTS,...s};}catch(e){}}
+function save(){try{localStorage.setItem('selecaoSplitao.v1',JSON.stringify(state));}catch(e){}}
+function toForm(){
+  FIELDS.forEach(k=>$(k).value=state[k]??'');
+  $('unit').value=state.unit;
+  setSeg('filterSeg',state.filter);setSeg('lineSeg',state.line);
+}
+function setSeg(id,v){[...$(id).querySelectorAll('button')].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));}
+function fromForm(){FIELDS.forEach(k=>state[k]=$(k).value);state.unit=$('unit').value;}
+
+function readInputs(){
+  const errs={};const k=TO_KCAL[state.unit];
+  const ctRaw=num(state.ct),csRaw=num(state.cs);
+  const inp={ctReq:ctRaw*k,csReq:csRaw*k,tbs:num(state.tbs),tbu:num(state.tbu),text:num(state.text),vae:num(state.vae),ped:num(state.ped),motor:num(state.motor),filter:state.filter,line:state.line};
+  const warn=[];
+  if(!(inp.ctReq>0))errs.ct=state.ct?'Informe um número maior que zero.':'';
+  if(state.cs&&!(inp.csReq>0))errs.cs='Número inválido.';
+  if(inp.csReq>inp.ctReq)errs.cs='A CS não pode ser maior que a CT.';
+  if(!isFinite(inp.tbs))errs.tbs=state.tbs?'Número inválido.':'';
+  if(!isFinite(inp.tbu))errs.tbu=state.tbu?'Número inválido.':'';
+  else if(isFinite(inp.tbs)&&inp.tbu>=inp.tbs)errs.tbu='O TBU precisa ser menor que o TBS.';
+  if(!isFinite(inp.text))errs.text=state.text?'Número inválido.':'';
+  else if(inp.text<18||inp.text>48)errs.text='Fora do limite de operação da condensadora (18 a 48 °C).';
+  if(!(inp.vae>0))errs.vae=state.vae?'Informe a vazão em m³/h.':'';
+  if(!(inp.ped>=0))errs.ped=state.ped?'Número inválido.':'';
+  if(state.motor&&!(inp.motor>0))errs.motor='Número inválido (ou deixe vazio).';
+  // avisos de extrapolação
+  if(isFinite(inp.text)&&!errs.text&&(inp.text<20||inp.text>45))warn.push(['w',`TBS externo de ${f1(inp.text)} °C está fora da tabela (20–45 °C): valores extrapolados.`]);
+  if(isFinite(inp.tbs)&&(inp.tbs<22||inp.tbs>26.7))warn.push(['w',`TBS de entrada de ${f1(inp.tbs)} °C está fora da tabela (22–26,7 °C): valores extrapolados.`]);
+  if(isFinite(inp.tbs)&&(inp.tbs<17||inp.tbs>32))warn.push(['e','TBS de entrada fora do limite de aplicação da 40MX (17 a 32 °C).']);
+  if(isFinite(inp.tbs)&&isFinite(inp.tbu)&&!errs.tbu){
+    const b=bracket(TBSG,inp.tbs);const lo=Math.min(...b.pts.map(s=>TBUG[s][0])),hi=Math.max(...b.pts.map(s=>TBUG[s][3]));
+    if(inp.tbu<lo||inp.tbu>hi)warn.push(['w',`TBU de ${f1(inp.tbu)} °C fora da faixa tabelada para esse TBS (${lo}–${hi} °C): valores extrapolados.`]);
+  }
+  return{inp,errs,warn};
+}
+
+/* ======== Render ======== */
+function showConv(){
+  const k=TO_KCAL[state.unit];const c=num(state.ct)*k,s=num(state.cs)*k;
+  const txt=v=>v>0?`= ${f0(v)} kcal/h · ${f2(v/3024)} TR · ${f1(v*0.001163)} kW`:'';
+  $('ctConv').textContent=txt(c);$('csConv').textContent=txt(s);$('csUnit').textContent=UNIT_LABEL[state.unit];
+}
+function lineInfo(){
+  const L=state.line;
+  const t={MX:'<b>40MX</b>: 10, 15, 20, 25, 30, 40, 45, 50 e 60 TR. Inverter disponível de 10 a 45 TR (50 e 60 TR só fixa). Filtros G4, G4+M5 ou G4+F8.',
+    RT:'<b>40RT</b>: 10, 15, 20, 25, 30 e 40 TR, fixa ou inverter. Somente filtragem G4.',
+    ALL:'Comparando <b>40MX</b> (10 a 60 TR) e <b>40RT</b> (10 a 40 TR). A 40RT só aceita filtro G4.'};
+  $('lineInfo').innerHTML=t[L];
+  const f8=$('filterSeg').querySelectorAll('button');
+  $('filterHint').textContent=L==='RT'?'A 40RT só tem filtragem G4.':'Filtros mais finos exigem motor maior (mais calor descontado).';
+  f8.forEach(b=>{b.disabled=L==='RT'&&b.dataset.v!=='G4';});
+  if(L==='RT'&&state.filter!=='G4'){state.filter='G4';setSeg('filterSeg','G4');}
+}
+
+function render(){
+  showConv();lineInfo();
+  const {inp,errs,warn}=readInputs();
+  ['ct','cs','tbs','tbu','text','vae','ped','motor'].forEach(k=>{const e=$(k+'Err');if(e)e.textContent=errs[k]||'';});
+  const missing=[];
+  if(!(inp.ctReq>0))missing.push('CT necessária');
+  if(!isFinite(inp.tbs))missing.push('TBS de entrada');
+  if(!isFinite(inp.tbu))missing.push('TBU de entrada');
+  if(!isFinite(inp.text))missing.push('TBS externo');
+  if(!(inp.vae>0))missing.push('vazão');
+  if(!(inp.ped>=0))missing.push('PED');
+  const blocking=Object.values(errs).some(Boolean);
+  const al=$('alerts');al.innerHTML='';
+  if(missing.length||blocking){
+    $('reqLine').innerHTML='';
+    $('summary').innerHTML=`<div class="pick none" style="grid-column:1/-1"><div class="tag">Aguardando dados</div><div class="sub" style="margin-top:4px">${missing.length?'Falta preencher: <b>'+missing.join(', ')+'</b>.':'Corrija os campos marcados em vermelho.'}<br>Ou clique em <b>Carregar exemplo do catálogo</b> no topo.</div></div>`;
+    $('resultsSec').classList.add('hide');$('calcSec').classList.add('hide');lastEval=null;
+    warn.forEach(([c,t])=>al.insertAdjacentHTML('beforeend',`<div class="al ${c}">${esc(t)}</div>`));
+    return;
+  }
+  $('resultsSec').classList.remove('hide');$('calcSec').classList.remove('hide');
+  const ev=evaluate(inp);lastEval={ev,inp};
+  $('reqLine').innerHTML=`<span>CT necessária <b>${f0(inp.ctReq)}</b> kcal/h (${f2(inp.ctReq/3024)} TR)</span>`+(isFinite(inp.csReq)?`<span>CS necessária <b>${f0(inp.csReq)}</b> kcal/h</span>`:'<span>CS não informada</span>');
+  const card=(r,inv)=>{
+    if(!r){
+      const near=ev.rows.filter(x=>x.inv===inv&&x.ctf!=null&&!x.reasons.some(t=>/Vazão|PED|Filtragem/.test(t))).sort((a,b)=>b.ctf-a.ctf)[0];
+      const tip=near?`Mais próxima: <b>${near.model}</b> — ${esc(near.reasons[0])}.`:'Nenhum modelo aceita essa vazão/PED. Revise a vazão (≈ 600–680 m³/h por TR) ou a pressão estática.';
+      return`<div class="pick ${inv?'inv':'fix'} none"><div class="tag">${inv?'Inverter':'Fixa'}</div><div class="big">Nenhuma atende</div><div class="sub">${tip}<br>Detalhes em “Máquinas que não atendem”.</div></div>`;}
+    return`<div class="pick ${inv?'inv':'fix'}"><div class="tag">${inv?'Inverter · 38EV':'Fixa · 38EX'} — recomendada</div><div class="big">${r.model} · ${r.size} TR</div>
+      <div class="sub">${esc(r.cond)}</div>
+      <div class="sub" style="margin-top:6px">CTF <b>${f0(r.ctf)}</b> kcal/h <span class="pos">(+${f1(r.mct*100)}%)</span><br>CSF <b>${f0(r.csf)}</b> kcal/h${r.mcs!=null?` <span class="${r.mcs>=0?'pos':'neg'}">(${r.mcs>=0?'+':''}${f1(r.mcs*100)}%)</span>`:''}<br>Consumo condensadora ${f1(r.pec/1000)} kW · IEER ${f1(r.ieer)}</div>
+      <button type="button" class="linkbtn" data-calc="${r.L}|${r.size}|${r.inv?1:0}">ver cálculo</button></div>`;
+  };
+  $('summary').innerHTML=card(ev.bestF,false)+card(ev.bestI,true);
+  warn.forEach(([c,t])=>al.insertAdjacentHTML('beforeend',`<div class="al ${c}">${esc(t)}</div>`));
+  if(ev.bestF&&ev.bestI){
+    const e=(1-ev.bestI.pec/ev.bestF.pec)*100;
+    al.insertAdjacentHTML('beforeend',`<div class="al i"><b>Fixa ou inverter?</b> Mesma capacidade a 100%. A inverter consome ${f1(e)}% menos na carga máxima e tem IEER ${f1(ev.bestI.ieer)} contra ${f1(ev.bestF.ieer)} — em uso real (carga parcial) a economia costuma ser bem maior.</div>`);
+  }
+  const big=[ev.bestF,ev.bestI].filter(r=>r&&r.mct>0.3);
+  if(big.length)al.insertAdjacentHTML('beforeend',`<div class="al w">A menor máquina que atende ainda sobra mais de 30% de CT. Confira a vazão e a carga — superdimensionar piora o controle de umidade.</div>`);
+  if(isFinite(inp.motor)&&inp.motor>0)al.insertAdjacentHTML('beforeend',`<div class="al i">Usando motor informado manualmente: <b>${f1(inp.motor)} CV</b> = ${f0(inp.motor*KCAL_CV)} kcal/h descontados em todas as máquinas.</div>`);
+
+  const head=`<thead><tr><th>Modelo</th><th class="l">Condensadora(s)</th><th>CT tab.</th><th>CS tab.</th><th>Motor</th><th>CTF</th><th>CSF</th><th>Folga CT</th><th>Folga CS</th><th>PEC kW</th><th>EER / IEER</th><th></th></tr></thead>`;
+  const tr=r=>{
+    const best=r===ev.bestF||r===ev.bestI;
+    return`<tr class="${best?'best':''}"><td><b>${r.model}</b> · ${r.size} TR ${best?'<span class="pill rec">recomendada</span>':''}${r.ext.length?' <span class="pill w" title="Extrapolado: '+esc(r.ext.join(', '))+'">extrap.</span>':''}</td>
+      <td class="l">${esc(r.cond)}</td><td class="mono">${f0(r.ct)}</td><td class="mono">${f0(r.cs)}</td>
+      <td class="mono">${f1(r.motor)} CV${r.lvl?` <span style="color:var(--muted)">${r.lvl==='low'?'Low':'High'}</span>`:''}</td>
+      <td class="mono"><b>${f0(r.ctf)}</b></td><td class="mono"><b>${f0(r.csf)}</b></td>
+      <td class="mono pos">+${f1(r.mct*100)}%</td><td class="mono">${r.mcs!=null?`<span class="pos">+${f1(r.mcs*100)}%</span>`:'—'}</td>
+      <td class="mono">${f1(r.pec/1000)}</td><td class="mono">${f1(r.eer)} / ${f1(r.ieer)}</td>
+      <td><button type="button" class="linkbtn" data-calc="${r.L}|${r.size}|${r.inv?1:0}">ver cálculo</button></td></tr>`;
+  };
+  const okF=ev.rows.filter(r=>r.ok&&!r.inv),okI=ev.rows.filter(r=>r.ok&&r.inv);
+  const empty=t=>`<tbody><tr><td colspan="12" style="text-align:left;padding:14px;color:var(--muted)">${t}</td></tr></tbody>`;
+  $('tFix').innerHTML=head+(okF.length?'<tbody>'+okF.map(tr).join('')+'</tbody>':empty('Nenhuma máquina fixa atende a essas condições.'));
+  $('tInv').innerHTML=head+(okI.length?'<tbody>'+okI.map(tr).join('')+'</tbody>':empty('Nenhuma máquina inverter atende a essas condições.'));
+  const bad=ev.rows.filter(r=>!r.ok);
+  $('tBad').innerHTML=`<thead><tr><th>Modelo</th><th class="l">Tipo</th><th>CTF</th><th>CSF</th><th class="l">Motivo</th><th></th></tr></thead><tbody>`+
+    bad.map(r=>`<tr><td><b>${r.model}</b> · ${r.size} TR</td><td class="l">${r.inv?'<span class="pill iv">Inverter</span>':'<span class="pill fx">Fixa</span>'}</td><td class="mono">${f0(r.ctf)}</td><td class="mono">${f0(r.csf)}</td><td class="l" style="white-space:normal;min-width:260px">${r.reasons.map(esc).join('<br>')}</td><td>${r.ct!=null?`<button type="button" class="linkbtn" data-calc="${r.L}|${r.size}|${r.inv?1:0}">ver cálculo</button>`:''}</td></tr>`).join('')+'</tbody>';
+  $('notOk').querySelector('summary').textContent=`Máquinas que não atendem e o motivo (${bad.length})`;
+  // cálculo
+  let sel=calcSel&&ev.rows.find(r=>r.L===calcSel.L&&r.size===calcSel.size&&r.inv===calcSel.inv&&r.ct!=null);
+  if(!sel)sel=ev.bestF||ev.bestI||ev.rows.find(r=>r.ct!=null);
+  renderCalc(sel,inp);
+}
+
+function lerpTxt(x,xs,ys,y,ux,dec){
+  const fx=v=>dec?f2(v):f0(v);
+  if(xs.length===1)return`x = ${fx(x)}${ux} coincide com o ponto da tabela → <b>${f0(y)}</b>`;
+  if(ys.some(v=>v==null))return'ponto sem dado (“---”) → não disponível';
+  return`${f0(ys[0])} + (${fx(x)} − ${fx(xs[0])}) × (${f0(ys[1])} − ${f0(ys[0])}) ÷ (${fx(xs[1])} − ${fx(xs[0])}) = <b>${f0(y)}</b>`;
+}
+function stepTable(cols,rows){
+  return`<div class="tw"><table><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td class="mono">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+const pts=(xs,ys,dec)=>xs.map((x,k)=>`${dec?f2(x):f0(x)} → ${f0(ys[k])}`).join('<br>');
+function renderCalc(r,inp){
+  const who=$('calcWho'),body=$('calcBody');
+  if(!r){who.textContent='';body.innerHTML='<p class="lead">Sem máquina para mostrar.</p>';return;}
+  calcSel={L:r.L,size:r.size,inv:r.inv};
+  who.className='pill '+(r.inv?'iv':'fx');who.textContent=`${r.model} · ${r.size} TR · ${r.inv?'Inverter':'Fixa'}`;
+  [...$('calcTabs').querySelectorAll('button')].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===calcKey)));
+  const log=r.logs[calcKey];const nm={ct:'CT',cs:'CS',pec:'PEC'}[calcKey];const un=calcKey==='pec'?'W':'kcal/h';
+  let h='';
+  h+=`<div class="calc-step"><h3>Etapa 1 — Interpolar no TBU (${f1(inp.tbu)} °C)</h3><p>Para cada combinação de TBS externo, vazão e TBS de entrada vizinhos, lemos a tabela nos dois TBU que cercam o valor do projeto.</p>`;
+  const e1=log.tbu.find(s=>s.xs.length===2)||log.tbu[0];
+  h+=`<div class="ex">Exemplo (TBS ext ${e1.o} °C · ${f0(e1.v)} m³/h · TBS ${f2(e1.s)} °C): ${lerpTxt(e1.x,e1.xs,e1.ys,e1.y,' °C',true)}</div>`;
+  h+=stepTable(['TBS ext','Vazão','TBS entr.','Pontos TBU → '+nm,nm+' no TBU '+f1(inp.tbu)],log.tbu.map(s=>[s.o+' °C',f0(s.v),f2(s.s)+' °C',pts(s.xs,s.ys,true),`<b>${f0(s.y)}</b>`]))+'</div>';
+  const e2=log.tbs[0];
+  h+=`<div class="calc-step"><h3>Etapa 2 — Interpolar no TBS de entrada (${f2(inp.tbs)} °C)</h3><p>Com os valores da etapa 1, interpolamos entre os TBS de entrada da tabela (22 · 24,35 · 26,7 °C).</p>`;
+  h+=`<div class="ex">Exemplo: ${lerpTxt(e2.x,e2.xs,e2.ys,e2.y,' °C',true)}</div>`;
+  h+=stepTable(['TBS ext','Vazão','Pontos TBS → '+nm,nm+' no TBS '+f2(inp.tbs)],log.tbs.map(s=>[s.o+' °C',f0(s.v),pts(s.xs,s.ys,true),`<b>${f0(s.y)}</b>`]))+'</div>';
+  const e3=log.vae[0];
+  h+=`<div class="calc-step"><h3>Etapa 3 — Interpolar na vazão (${f0(inp.vae)} m³/h)</h3><p>Pontos de vazão desta máquina na tabela: ${r.tab.vae.map(f0).join(' · ')} m³/h.</p>`;
+  h+=`<div class="ex">Exemplo: ${lerpTxt(e3.x,e3.xs,e3.ys,e3.y,' m³/h',false)}</div>`;
+  h+=stepTable(['TBS ext','Pontos vazão → '+nm,nm+' em '+f0(inp.vae)+' m³/h'],log.vae.map(s=>[s.o+' °C',pts(s.xs,s.ys,false),`<b>${f0(s.y)}</b>`]))+'</div>';
+  const e4=log.out[0];
+  h+=`<div class="calc-step"><h3>Etapa 4 — Interpolar no TBS externo (${f1(inp.text)} °C)</h3><p>Por fim, entre as linhas de temperatura externa da tabela (20 a 45 °C).</p>`;
+  h+=`<div class="ex">${lerpTxt(e4.x,e4.xs,e4.ys,e4.y,' °C',true)}</div>`;
+  h+=`<div class="formula">${nm} tabelado = ${f0(e4.y)} ${un}${calcKey!=='pec'?` = ${f2(e4.y/3024)} TR`:` = ${f2(e4.y/1000)} kW`}</div></div>`;
+  if(calcKey!=='pec'){
+    h+=`<div class="calc-step"><h3>Etapa 5 — Descontar o calor do motor e comparar</h3>`;
+    h+=`<p>Motor ${r.motorTab!=null&&(!isFinite(inp.motor)||!(inp.motor>0))?`da tabela de motores (filtro ${esc(inp.filter)}, PED ${f1(inp.ped)} mmca → faixa ${r.lvl==='low'?'Low':'High'})`:'informado manualmente'}: ${f1(r.motor)} CV.</p>`;
+    if(r.heat!=null){
+      const tabV=calcKey==='ct'?r.ct:r.cs,fin=calcKey==='ct'?r.ctf:r.csf,req=calcKey==='ct'?inp.ctReq:inp.csReq;
+      h+=`<div class="formula">Calor do motor = ${f1(r.motor)} CV × 702,7 = ${f0(r.heat)} kcal/h<br>${nm}F = ${f0(tabV)} − ${f0(r.heat)} = <b>${f0(fin)}</b> kcal/h</div>`;
+      if(calcKey==='cs'&&r.cs<e4.y)h+=`<p>Obs.: a CS interpolada passou da CT e foi limitada a ela (CS nunca é maior que CT).</p>`;
+      if(isFinite(req))h+=`<div class="al ${fin>=req?'i':'e'}">${nm}F ${f0(fin)} ${fin>=req?'≥':'<'} ${f0(req)} kcal/h necessários → <b>${fin>=req?'atende':'não atende'}</b> (folga ${fin>=req?'+':''}${f1((fin/req-1)*100)}%).</div>`;
+      else h+=`<div class="al i">CS necessária não informada — sem comparação.</div>`;
+    } else h+=`<div class="al e">Sem motor definido (PED acima do máximo do modelo).</div>`;
+    h+='</div>';
+  } else {
+    h+=`<div class="calc-step"><p>O PEC é o consumo da condensadora a 100% de carga. Some o motor da evaporadora (${f1(r.motor)} CV ≈ ${f2(r.motor*0.7355)} kW no eixo) para ter o consumo total aproximado.</p></div>`;
+  }
+  body.innerHTML=h;
+}
+
+/* ======== Eventos ======== */
+$('form').addEventListener('input',()=>{calcSel=null;fromForm();save();render();});
+$('form').addEventListener('submit',e=>{e.preventDefault();});
+$('filterSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;calcSel=null;state.filter=b.dataset.v;setSeg('filterSeg',state.filter);save();render();});
+$('lineSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;calcSel=null;state.line=b.dataset.v;setSeg('lineSeg',state.line);save();render();});
+$('calcTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;calcKey=b.dataset.k;render();});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-calc]');if(!b)return;const[L,s,i]=b.dataset.calc.split('|');calcSel={L,size:+s,inv:i==='1'};render();$('calcSec').scrollIntoView({behavior:'smooth',block:'start'});});
+$('btnExample').addEventListener('click',()=>{state={...EXAMPLE};toForm();save();calcSel={L:'MX',size:20,inv:false};render();
+  $('alerts').insertAdjacentHTML('afterbegin','<div class="al i"><b>Exemplo do catálogo:</b> 40MX, 49.000 kcal/h total, 38.000 sensível, 8.704 m³/h, 26,7/18 °C, 35 °C externo, PED 20 mmca, G4+M5. O exemplo do catálogo desconta um motor de 4 CV (2.811 kcal/h) — por isso o campo de motor vem preenchido. Resultado esperado: 40MX20 com CT 52.346, CS 41.152, CTF 49.535 e CSF 38.341 kcal/h.</div>');});
+$('btnReset').addEventListener('click',()=>{state={...DEFAULTS};toForm();save();calcSel=null;render();});
+$('btnTheme').addEventListener('click',()=>{const r=document.documentElement;const cur=r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');r.dataset.theme=cur==='dark'?'light':'dark';try{localStorage.setItem('selecaoSplitao.theme',r.dataset.theme);}catch(e){}});
+try{const t=localStorage.getItem('selecaoSplitao.theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}
+
+load();toForm();render();
+}
+</script>
+</body>
+</html>
