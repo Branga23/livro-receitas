@@ -122,6 +122,8 @@ MATHTML = '''
     <div class="f"><label for="m_quadro">Distância até o quadro elétrico</label><div class="in"><input id="m_quadro" inputmode="decimal"><span class="u">m</span></div></div>
     <div class="f"><label for="m_dreno">Comprimento do dreno</label><div class="in"><input id="m_dreno" inputmode="decimal"><span class="u">m</span></div></div>
     <div class="f"><label for="m_perda">Perdas e sobras</label><div class="in"><input id="m_perda" inputmode="decimal"><span class="u">%</span></div></div>
+    <div class="f"><label for="m_ps">Parede do tubo – sucção</label><div class="in"><select id="m_ps"><option value="auto">Automática (típica R-410A)</option><option value="0.79">0,79 mm (1/32")</option><option value="1.00">1,00 mm</option><option value="1.27">1,27 mm (0,050")</option><option value="1.59">1,59 mm (1/16")</option></select></div><span class="hint">Automática: 1,27 mm (sucção é 1 1/8" ou maior)</span></div>
+    <div class="f"><label for="m_pl">Parede do tubo – líquido</label><div class="in"><select id="m_pl"><option value="auto">Automática (típica R-410A)</option><option value="0.79">0,79 mm (1/32")</option><option value="1.00">1,00 mm</option><option value="1.27">1,27 mm (0,050")</option><option value="1.59">1,59 mm (1/16")</option></select></div><span class="hint">Automática: 0,79 mm até 1/2"; 1,00 mm de 5/8" a 7/8"</span></div>
   </div>
   <div class="zone" id="matSum"></div>
   <div class="tw" style="margin-top:12px"><table id="matTab"></table></div>
@@ -130,6 +132,7 @@ MATHTML = '''
     <ul style="margin:8px 0 0;padding-left:18px;font-size:13.5px;color:var(--muted)">
       <li><b>Circuitos:</b> um par de linhas (sucção + líquido) por condensadora. Diâmetros típicos para R-410A por capacidade do circuito: 10 TR 1 1/8" + 1/2"; 15 e 20 TR 1 3/8" + 5/8"; 25 e 30 TR 1 5/8" + 7/8".</li>
       <li><b>Cobre:</b> (distância + |desnível|) × (1 + perdas), em varas de 5 m. Curvas: 4 por linha + 2 a cada 10 m. Juntas: emendas + 2 por curva + 2 conexões.</li>
+      <li><b>Parede do cobre:</b> escolha por linha ou deixe automática (típica para R-410A: até 1/2" 0,79 mm; 5/8" a 7/8" 1,00 mm; 1 1/8" ou mais 1,27 mm). O peso é π × (D − e) × e × 8,94 kg/dm³, e a parede escolhida também muda o volume interno usado no cálculo do refrigerante. O app avisa quando a parede escolhida é mais fina que a típica.</li>
       <li><b>Isolamento:</b> elastomérico, 19 mm na sucção e 13 mm no líquido, em tubos de 2 m.</li>
       <li><b>Refrigerante nas linhas:</b> volume interno da linha de líquido × 1,05 kg/L (R-410A líquido).</li>
       <li><b>Elétrica:</b> corrente estimada pela potência da condensadora na condição calculada (FP 0,85) × 1,5 para cobrir a corrente máxima; motor da evaporadora pelos CV (rendimento 0,85) × 1,25. Cabo pela NBR 5410 (método B1, 3 condutores carregados, PVC 70 °C) com queda de tensão ≤ 3%; terra pela tabela 58.</li>

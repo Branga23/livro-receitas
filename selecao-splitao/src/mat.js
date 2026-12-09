@@ -1,11 +1,15 @@
 
 /* ---------- material para a instalação ---------- */
 const MAT_KEY='clemar.material.v1';
-const MDEF={dist:'15',desn:'3',volt:'380',quadro:'20',dreno:'5',perda:'10'};
+const MDEF={dist:'15',desn:'3',volt:'380',quadro:'20',dreno:'5',perda:'10',ps:'auto',pl:'auto'};
 let mat={...MDEF};try{Object.assign(mat,JSON.parse(localStorage.getItem(MAT_KEY)||'{}'))}catch(e){}
 // diâmetros típicos por circuito (R-410A), pré-dimensionamento: confirmar no manual de instalação
 const PIPE={10:{s:'1 1/8"',l:'1/2"'},15:{s:'1 3/8"',l:'5/8"'},20:{s:'1 3/8"',l:'5/8"'},25:{s:'1 5/8"',l:'7/8"'},30:{s:'1 5/8"',l:'7/8"'}};
-const LIQ_ID={'1/2"':11.1,'5/8"':13.9,'7/8"':19.9}; // mm, diâmetro interno
+const OD={'1/2"':12.7,'5/8"':15.88,'7/8"':22.23,'1 1/8"':28.58,'1 3/8"':34.93,'1 5/8"':41.28}; // mm, diâmetro externo
+// parede típica para R-410A (automática): até 1/2" 0,79 mm; 5/8" a 7/8" 1,00 mm; 1 1/8" ou mais 1,27 mm
+const wallAuto=d=>OD[d]<=12.7?0.79:OD[d]<=22.23?1.0:1.27;
+const wallOf=(d,v)=>v&&v!=='auto'?mnum(v):wallAuto(d);
+const kgm=(d,t)=>Math.PI*(OD[d]-t)*t*8.94/1000; // kg/m de cobre
 const CAB=[[1.5,15.5],[2.5,21],[4,28],[6,36],[10,50],[16,68],[25,89],[35,110],[50,134],[70,171],[95,207],[120,239]]; // NBR 5410, B1, 3 condutores, PVC
 const DJ=[10,16,20,25,32,40,50,63,70,80,100,125,160,200];
 const mnum=s=>{const v=parseFloat(String(s??'').replace(',','.'));return isFinite(v)?v:NaN};
@@ -29,13 +33,15 @@ function matCalc(r,inp){
   const sumTR=mods.reduce((t,m)=>t+m.tr,0);
   const Lr=dist+Math.abs(desn);
   const items=[],add=(g,item,spec,qt,un,obs)=>{const k=g+'|'+item+'|'+spec+'|'+un;const o=items.find(x=>x.k===k);if(o){o.q+=qt;return}items.push({k,g,item,spec,q:qt,un,obs:obs||''})};
-  let juntas=0,carga=0;const bars={};
+  let juntas=0,carga=0,kgCu=0;const bars={},warnW=new Set();
   mods.forEach(m=>{
     const pp=PIPE[m.tr]||PIPE[10];
     const Lc=Lr*(1+p);
     const curv=4+2*Math.floor(Lr/10);
-    [[pp.s,'sucção','19 mm'],[pp.l,'líquido','13 mm']].forEach(([d,lin,iso])=>{
-      add('Linha frigorífica','Tubo de cobre rígido',`${d} (linha de ${lin})`,Lc*q,'m','Espessura de parede para R-410A');
+    [[pp.s,'sucção','19 mm',mat.ps],[pp.l,'líquido','13 mm',mat.pl]].forEach(([d,lin,iso,wv])=>{
+      const t=wallOf(d,wv),wa=wallAuto(d),kg=kgm(d,t)*Lc*q;kgCu+=kg;
+      if(t<wa-1e-6)warnW.add(`${d} (${lin}): parede ${fS(t.toFixed(2))} mm abaixo da típica de ${fS(wa.toFixed(2))} mm para R-410A`);
+      add('Linha frigorífica','Tubo de cobre rígido',`${d} × ${fS(t.toFixed(2))} mm (linha de ${lin})`,Lc*q,'m',`≈ ${f2(kgm(d,t))} kg/m · ${f1(kg)} kg${wv&&wv!=='auto'?'':' · parede automática'}`);
       bars[d]=(bars[d]||0)+Lc*q;
       add('Linha frigorífica','Curva 90° de cobre (raio longo)',d,curv*q,'un','Estimativa: 4 + 2 a cada 10 m');
       add('Linha frigorífica','Isolamento elastomérico tubular',`${d} × ${iso}`,Math.ceil(Lc/2)*q,'tubo de 2 m',lin==='sucção'?'Sucção sempre isolada':'Líquido isolado (clima quente / trecho externo)');
@@ -43,7 +49,7 @@ function matCalc(r,inp){
     });
     if(desn>0)add('Linha frigorífica','Sifão de óleo na sucção',pp.s,(1+Math.floor(desn/6))*q,'un','Condensadora acima: 1 na base da subida + 1 a cada 6 m');
     add('Fixação e serviços','Suporte / abraçadeira para o par de linhas','perfilado + abraçadeira com isolamento',(Math.ceil(Lr/1.5)+1)*q,'un','1 a cada 1,5 m');
-    carga+=Lr*(Math.PI/4*LIQ_ID[pp.l]**2)*1.05/1000*q;
+    {const di=OD[pp.l]-2*wallOf(pp.l,mat.pl);carga+=Lr*(Math.PI/4*di*di)*1.05/1000*q;}
     // elétrica da condensadora
     const P=r.pec*(m.tr/sumTR),Iop=P/(Math.sqrt(3)*V*0.85),Ib=1.5*Iop;
     const c=cabo(Ib,Lq,V);
@@ -79,7 +85,7 @@ function matCalc(r,inp){
   add('Fixação e serviços','Nitrogênio seco','solda com purga + teste de estanqueidade',1,'cilindro','Teste com a pressão indicada no manual (R-410A)');
   add('Fixação e serviços','Fita de acabamento e cola para elastomérico','',Math.max(1,Math.ceil(Object.values(bars).reduce((a,b)=>a+b,0)/40)),'kit','≈ 1 kit a cada 40 m de tubo isolado');
   const varas=Object.entries(bars).map(([d,m])=>`${d}: ${Math.ceil(m/5)} varas de 5 m`);
-  return{items,mods,Lr,q,carga,varas,V,inv:r.inv};
+  return{items,mods,Lr,q,carga,varas,V,inv:r.inv,kgCu,warnW:[...warnW]};
 }
 function renderMat(r,inp){
   const sec=$('matSec');if(!sec)return;
@@ -92,8 +98,8 @@ function renderMat(r,inp){
   LASTMAT=o;
   const nc=o.mods.length*o.q;
   $('matSum').innerHTML=`<b>${nc} circuito${nc>1?'s':''} frigorífico${nc>1?'s':''}</b> (${esc(r.cond.replace(/\(.*\)/,'').trim())}${o.q>1?' em cada uma das '+o.q+' máquinas':''}) · trajeto de ${f1(o.Lr)} m · alimentação ${o.V} V trifásico.<br>
-    Cobre: ${o.varas.join(' · ')}.<br>
-    Refrigerante contido nas linhas de líquido: <b>≈ ${f1(o.carga)} kg</b>${o.inv?' (valor para R-410A; com R-32 fica ≈ 10% menor)':' de R-410A'}. Use como referência para a carga adicional; a carga de fábrica e a regra de complemento estão no manual da condensadora.`;
+    Cobre: ${o.varas.join(' · ')} · <b>≈ ${f1(o.kgCu)} kg</b> de tubo.<br>
+    Refrigerante contido nas linhas de líquido: <b>≈ ${f1(o.carga)} kg</b>${o.inv?' (valor para R-410A; com R-32 fica ≈ 10% menor)':' de R-410A'}. Use como referência para a carga adicional; a carga de fábrica e a regra de complemento estão no manual da condensadora.`+(o.warnW.length?`<div class="al w" style="margin-top:8px"><b>Parede fina para R-410A:</b> ${o.warnW.map(esc).join('; ')}. Confirme a pressão de trabalho com o fabricante do tubo.</div>`:'');
   const G=['Linha frigorífica','Elétrica','Dreno','Fixação e serviços'];
   const qf=(x,un)=>un==='m'?f1(x):f0(Math.ceil(x-1e-9));
   $('matTab').innerHTML=`<thead><tr><th class="l">Item</th><th class="l">Especificação</th><th>Qtd.</th><th class="l">Un.</th><th class="l">Observação</th></tr></thead>`+
@@ -101,7 +107,7 @@ function renderMat(r,inp){
       L.map(i=>`<tr><td class="l">${esc(i.item)}</td><td class="l">${esc(i.spec)}</td><td class="mono"><b>${qf(i.q,i.un)}</b></td><td class="l">${esc(i.un)}</td><td class="l" style="white-space:normal;color:var(--muted);font-size:12.5px;min-width:200px">${esc(i.obs)}</td></tr>`).join('')+'</tbody>'}).join('');
 }
 let LASTMAT=null;
-function matToForm(){['dist','desn','volt','quadro','dreno','perda'].forEach(k=>{const e=$('m_'+k);if(e)e.value=mat[k]})}
+function matToForm(){['dist','desn','volt','quadro','dreno','perda','ps','pl'].forEach(k=>{const e=$('m_'+k);if(e)e.value=mat[k]})}
 function matInit(){
   if(!$('matSec'))return;
   matToForm();
