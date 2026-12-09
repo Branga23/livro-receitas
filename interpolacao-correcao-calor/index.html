@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interpolação Carrier 25TR</title>
+<meta name="claude:search" content="Calculadora de interpolação e correção de calor sensível para o splitão Carrier Ecosplit 25 TR (40DX25 + 38EX). O usuário informa vazão, bulbo úmido, bulbo seco e temperatura externa e obtém capacidade total, sensível corrigida e potência em kcal/h, W e TR. Layout em tipografia suíça, com memória de cálculo passo a passo e conferência com a planilha original.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clínico, técnico, de engenharia de aplicação — sem enfeites.
+   IDEA: folha de seleção de catálogo técnico / tabela de horários suíça.
+   PICTURE: o resultado (CS corrigida em TR e kcal/h) em numerais grandes ao lado das entradas.
+   COLOUR and TYPE: branco, preto, vermelho sinal #e4002b em um elemento; Archivo larga 800 + Archivo.
+   LAYOUT: borda esquerda rígida, régua superior grossa, entradas | resultado, depois memória de cálculo. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mut:light-dark(#666,#9a9a9a);--line:light-dark(#d9d9d9,#2c2c2c);--soft:light-dark(#f4f4f4,#181818);--red:#e4002b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+header.band{border-top:10px solid var(--ink);padding-bottom:8px}
+h1{font-stretch:112%;font-weight:800;font-size:clamp(30px,4.4vw,48px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+h2{font-stretch:112%;font-weight:800;font-size:24px;line-height:1.1;margin:0 0 14px}
+.sub{color:var(--mut);margin:0;max-width:70ch}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+fieldset{border:0;border-top:3px solid var(--ink);margin:0 0 18px;padding:12px 0 0}
+legend{font-weight:700;padding:0 8px 0 0}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut)}
+label b{color:var(--ink);font-weight:600}
+input,select{font:16px Archivo,sans-serif;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-bottom:2px solid var(--ink);border-radius:0;min-height:44px;padding:8px 10px;width:100%}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--red);outline-offset:1px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+button{font:600 15px Archivo,sans-serif;min-height:44px;padding:8px 16px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--ink);color:var(--bg)}
+.res{border-top:10px solid var(--red);padding-top:14px;position:sticky;top:12px}
+@media(max-width:860px){.res{position:static}}
+.big{font-stretch:112%;font-weight:800;font-size:clamp(52px,9vw,104px);line-height:.95;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big small{font-size:.35em;font-weight:600;margin-left:8px}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);margin-top:16px}
+.kv div{padding:10px 10px 10px 0;border-bottom:1px solid var(--line)}
+.kv span{display:block;font-size:13px;color:var(--mut)}
+.kv strong{font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:520px){.kv{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.msg{margin:12px 0 0;padding:10px 12px;background:var(--soft);border-left:4px solid var(--red);font-size:14px}
+.msg:empty{display:none}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-size:13px;color:var(--mut);font-weight:600;border-bottom:2px solid var(--ink)}
+td:first-child,th:first-child{text-align:left}
+tr.d td{font-weight:700;background:var(--soft)}
+.blocks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+@media(max-width:1000px){.blocks{grid-template-columns:minmax(0,1fr)}}
+.blk h3{font-size:16px;margin:0 0 6px}
+.scroll{overflow-x:auto}
+td.use{outline:2px solid var(--red);outline-offset:-2px;font-weight:700}
+.note{font-size:14px;color:var(--mut);max-width:80ch}
+code{font-size:14px;overflow-wrap:anywhere}
+.ok{color:light-dark(#0a7a2f,#5fd17f);font-weight:700}.bad{color:var(--red);font-weight:700}
+footer{color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>Interpolação e correção de calor — Splitão Carrier 25 TR</h1>
+  <p class="sub">Ecosplit 25 TR Fixa (40DX25 + 38EX_15 + 38EX_10), R-410A. Dados de performance do catálogo CT Ecosplit 40DX/40MX/40RT rev. B, pág. 63. Mesma lógica da aba “Carrier 25TR” da planilha de interpolação.</p>
+</header>
+
+<main class="band grid">
+  <form id="frm" autocomplete="off">
+    <fieldset><legend>Condição do ar no evaporador</legend>
+      <div class="f">
+        <label><b>Vazão tabelada (m³/h)</b><select id="vaz"></select></label>
+        <label><b>TBS entrada evap. (°C)</b><select id="tbs"></select></label>
+        <label><b>TBU desejado (°C)</b><input id="tbu" type="number" step="0.1" inputmode="decimal"></label>
+        <label><b>Faixa de TBU disponível</b><input id="tburng" readonly tabindex="-1"></label>
+      </div>
+    </fieldset>
+    <fieldset><legend>Temperatura externa (TBS na condensadora)</legend>
+      <div class="f">
+        <label><b>T externa desejada (°C)</b><input id="text" type="number" step="0.1" inputmode="decimal"></label>
+        <span></span>
+        <label><b>T externa menor (°C)</b><select id="extLo"></select></label>
+        <label><b>T externa maior (°C)</b><select id="extHi"></select></label>
+      </div>
+    </fieldset>
+    <fieldset><legend>Correção do calor sensível (C.S.C.)</legend>
+      <div class="f">
+        <label><b>Fator de by-pass (B.F.)</b><input id="bf" type="number" step="0.01" min="0" max="1" inputmode="decimal"></label>
+        <label><b>T.B.S.E. real (°C)</b><input id="tbse" type="number" step="0.01" inputmode="decimal"></label>
+        <label><b>Motor do ventilador (CV)</b><input id="cv" type="number" step="0.5" min="0" inputmode="decimal"></label>
+        <label><b>Nº de equipamentos</b><input id="n" type="number" step="1" min="1" inputmode="numeric"></label>
+      </div>
+      <p class="note">Motor = 0 reproduz a planilha. Informe a potência (ex.: 4 CV Sirocco G4 Low) para descontar o efeito do motor, como no procedimento de seleção do catálogo (702,7 kcal/h por CV).</p>
+    </fieldset>
+    <div class="btns">
+      <button type="button" class="pri" id="bSheet">Carregar caso da planilha</button>
+      <button type="button" id="bAuto">Faixa externa automática</button>
+      <button type="button" id="bCopy">Copiar resultado</button>
+    </div>
+  </form>
+
+  <section class="res" aria-live="polite">
+    <div class="note">Capacidade sensível corrigida (C.S.C.)</div>
+    <div class="big" id="rTR">–</div>
+    <div class="kv" id="kv"></div>
+    <p class="msg" id="msg"></p>
+  </section>
+</main>
+
+<section class="band">
+  <h2>Memória de cálculo</h2>
+  <p class="note">Passo 1: interpola no TBU para cada temperatura externa da faixa. Passo 2: interpola entre as temperaturas externas. Fórmula: <code>y = (y₂ − y₁)·(x − x₁)/(x₂ − x₁) + y₁</code>.</p>
+  <div class="blocks" id="blocks"></div>
+  <h3 style="margin:28px 0 6px">Correção do calor sensível</h3>
+  <div class="scroll"><table id="corr"></table></div>
+</section>
+
+<section class="band">
+  <h2>Tabela do catálogo usada</h2>
+  <p class="note" id="tblCap"></p>
+  <div class="scroll"><table id="cat"></table></div>
+</section>
+
+<section class="band">
+  <h2>Conferência com a planilha</h2>
+  <p class="note">Caso da aba “Carrier 25TR”: vazão 14.629 m³/h, TBS 24,35 °C, TBU 17 °C, T externa 30 °C entre 20 e 35 °C, B.F. 0,48. Valores esperados recalculados das fórmulas da planilha.</p>
+  <div class="scroll"><table id="chk"></table></div>
+  <p class="note" id="obs"></p>
+</section>
+
+<footer class="band">Teste com uma única aba (Carrier 25TR). Valores de catálogo para operação a 100% de carga, sem o calor do motor do evaporador. Conversões: 1 W = 0,86 kcal/h; 1 TR = 3.517 W.</footer>
+<script>{
+const D={"20":{"CT":[null,72845,77356,82230,72856,77275,82057,87160,77263,81926,86940,92296,null,75148,79747,84644,75640,79658,84503,89630,79782,84385,89467,94846,74700,76967,81512,86484,78079,81473,86330,91551,81568,86189,91359,96798],"CS":[null,60073,52711,45385,67969,60909,53515,46160,68920,61671,54255,46907,null,65058,56565,48003,73430,66101,57541,48975,75023,67002,58397,49851,74239,69678,60205,50514,77597,70897,61306,51626,79308,71962,62318,52649],"PEC":[null,18497,18750,19017,18484,18743,19010,19292,18734,19004,19284,19582,null,18643,18905,19179,18634,18896,19170,19459,18885,19163,19450,19756,18608,18754,19022,19300,18796,19012,19291,19586,19036,19288,19577,19887]},"25":{"CT":[null,70515,74881,79609,70588,74806,79432,84414,74827,79320,84215,89412,69212,72695,77111,81885,72848,77042,81753,86745,77248,81649,86592,91799,72569,74358,78788,83613,75879,78773,83457,88523,79238,83356,88340,93636],"CS":[null,58873,51539,44238,66650,59717,52384,45080,67682,60500,53128,45820,68439,63800,55391,46864,71257,64859,56367,47849,73585,65809,57252,48740,72121,68322,58993,49344,75411,69621,60109,50471,78749,70721,61143,51524],"PEC":[null,20483,20741,21017,20466,20734,21008,21300,20722,21001,21292,21594,20434,20629,20895,21180,20646,20885,21169,21465,20880,21162,21456,21767,20615,20724,21014,21300,20807,21001,21291,21590,21006,21281,21578,21896]},"30":{"CT":[null,67933,72210,76738,68148,72131,76627,81423,72113,76522,81238,86281,67583,70161,74298,78901,70650,74230,78782,83609,74554,78658,83460,88509,70223,71607,75841,80526,73496,75865,80381,85260,76796,80294,85085,90200],"CS":[null,57537,50285,42986,65201,58465,51153,43886,66295,59250,51907,44654,67092,62741,54115,45638,70214,63533,55107,46630,71944,64486,56010,47545,69789,66838,57687,48089,73042,68241,58834,49230,76322,69378,59882,50304],"PEC":[null,22601,22877,23166,22589,22868,23154,23445,22870,23146,23436,23747,22571,22743,23032,23324,22765,23022,23312,23611,23004,23297,23599,23916,22760,22860,23149,23443,22965,23135,23433,23733,23172,23416,23722,24041]},"35":{"CT":[null,65204,69306,73689,65502,69240,73595,78185,69279,73494,78068,82890,65193,67159,71241,75708,68119,71214,75600,80253,71298,75484,80110,84996,67718,68691,72692,77193,70917,72665,77059,81791,74160,77018,81615,86555],"CS":[null,56136,48962,41715,63483,57085,49833,42578,64802,57905,50614,43380,64790,60972,52739,44318,67356,62103,53765,45330,69525,63092,54689,46275,67300,65201,56296,46740,70479,66700,57464,47916,73702,67939,58545,49015],"PEC":[null,24849,25136,25438,24835,25125,25422,25730,25111,25413,25717,26034,24844,24996,25293,25595,25071,25278,25580,25888,25304,25574,25875,26191,25038,25109,25409,25711,25255,25392,25697,26006,25474,25683,25995,26310]},"40":{"CT":[59686,62273,66234,70443,62639,66165,70348,74779,66327,70251,74664,79287,62634,64035,68010,72307,65644,68006,72191,76692,68245,72111,76552,81234,65014,65598,69338,73677,68161,69415,73551,78084,71362,73481,77915,82662],"CS":[59233,54633,47545,40343,61706,55620,48429,41229,63183,56471,49241,42038,62247,59371,51292,42919,65152,60585,52336,43959,66960,61605,53295,44922,64613,63320,54814,45322,67740,65004,56018,46519,70824,66340,57125,47645],"PEC":[26984,27200,27497,27795,27211,27480,27781,28088,27469,27771,28075,28385,27226,27344,27648,27946,27438,27627,27933,28239,27694,27919,28225,28534,27421,27454,27753,28057,27641,27738,28044,28347,27865,28037,28335,28643]},"45":{"CT":[57137,59181,62962,67016,59853,62904,66929,71156,63200,66833,71049,75485,59920,60872,64598,68701,62839,64576,68593,72892,65785,68550,72759,77251,62150,62040,65802,69942,65223,65989,69825,74172,68321,69822,74016,78524],"CS":[56784,53091,46050,38904,59484,54069,46966,39803,61270,54961,47793,40640,59550,57620,49772,41443,62451,58915,50836,42506,65379,60044,51819,43500,61766,60573,53252,43824,64820,63075,54483,45051,67900,64616,55630,46195],"PEC":[29404,29582,29882,30190,29617,29871,30175,30476,29864,30164,30461,30768,29647,29723,30028,30332,29868,30021,30319,30613,30090,30300,30600,30910,29837,29870,30132,30435,30069,30133,30421,30719,30292,30405,30705,31007]}};
+const EXT=[20,25,30,35,40,45],VAZ=[12191,14629,17067],TBS=[22,24.35,26.7],TBU={22:[12,14,16,18],24.35:[14,16,18,20],26.7:[16,18,20,22]};
+const SHEET={vaz:14629,tbs:24.35,tbu:17,text:30,extLo:20,extHi:35,bf:0.48,tbse:24.35,cv:0,n:1};
+const K_CV=702.7,K_W=0.86,K_TR=3517;
+const $=id=>document.getElementById(id);
+const nf=(v,d=0)=>v==null||!isFinite(v)?'–':v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const lerp=(y1,y2,x1,x2,x)=>x2===x1?y1:(y2-y1)*((x-x1)/(x2-x1))+y1;
+function bracket(a,x){if(!(x>=a[0]&&x<=a[a.length-1]))return null;for(let i=0;i<a.length;i++){if(a[i]===x)return[x,x];if(a[i]>x)return[a[i-1],a[i]]}return null}
+const col=(vaz,tbs,tbu)=>VAZ.indexOf(vaz)*12+TBS.indexOf(tbs)*4+TBU[tbs].indexOf(tbu);
+const pick=(ext,k,c)=>D[ext][k][c];
+
+function calc(p){
+  const err=[],warn=[];
+  const tb=bracket(TBU[p.tbs],p.tbu);
+  if(!tb)err.push(`TBU ${nf(p.tbu,1)} °C fora da faixa tabelada para TBS ${nf(p.tbs,2)} °C (${TBU[p.tbs][0]} a ${TBU[p.tbs][3]} °C).`);
+  if(!(p.extLo<=p.text&&p.text<=p.extHi))err.push(`T externa ${nf(p.text,1)} °C fora da faixa escolhida (${p.extLo} a ${p.extHi} °C).`);
+  if(p.extLo>p.extHi)err.push('T externa menor maior que a maior.');
+  if(!(p.bf>=0&&p.bf<=1))err.push('B.F. deve estar entre 0 e 1.');
+  if(err.length)return{err,warn};
+  const blk=[p.extLo,p.extHi].map(ext=>{
+    const lo={},hi={},d={};
+    for(const k of['CT','CS','PEC']){
+      lo[k]=pick(ext,k,col(p.vaz,p.tbs,tb[0]));hi[k]=pick(ext,k,col(p.vaz,p.tbs,tb[1]));
+      if(lo[k]==null||hi[k]==null){err.push(`Catálogo sem valor (“---”) em ${ext} °C para essa combinação de TBS/TBU.`);d[k]=null}
+      else d[k]=lerp(lo[k],hi[k],tb[0],tb[1],p.tbu);
+    }
+    return{ext,lo,hi,d};
+  });
+  if(err.length)return{err:[...new Set(err)],warn};
+  const m={};for(const k of['CT','CS','PEC'])m[k]=lerp(blk[0].d[k],blk[1].d[k],p.extLo,p.extHi,p.text);
+  const dCS=0.29*p.vaz*(1-p.bf)*(p.tbse-26.71);
+  const csc=m.CS+dCS,mot=p.cv*K_CV,csf=csc-mot,ctf=m.CT-mot;
+  if(csf>ctf)warn.push('C.S. corrigida maior que a C.T.: fator de calor sensível acima de 1. Confira B.F. e T.B.S.E.');
+  if(p.text<18||p.text>48)warn.push('T externa fora do limite de operação da 38EX (18 a 48 °C).');
+  if(EXT.includes(p.text)&&p.extLo!==p.extHi)warn.push(`O catálogo tem a linha exata de ${p.text} °C; use “Faixa externa automática” para o valor direto.`);
+  return{err,warn,tb,blk,m,dCS,csc,mot,csf,ctf,n:p.n};
+}
+
+const opts=(el,a,f=v=>v)=>{el.innerHTML=a.map(v=>`<option value="${v}">${f(v)}</option>`).join('')};
+opts($('vaz'),VAZ,v=>nf(v));opts($('tbs'),TBS,v=>nf(v,2));opts($('extLo'),EXT);opts($('extHi'),EXT);
+const F=['vaz','tbs','tbu','text','extLo','extHi','bf','tbse','cv','n'];
+const read=()=>{const p={};for(const k of F)p[k]=parseFloat(String($(k).value).replace(',','.'));p.n=Math.max(1,Math.round(p.n||1));p.cv=p.cv||0;return p};
+const write=p=>{for(const k of F)$(k).value=p[k]};
+function autoExt(){const t=read().text,b=bracket(EXT,t);if(b){$('extLo').value=b[0];$('extHi').value=b[1]}run()}
+
+function run(){
+  const p=read();
+  $('tburng').value=`${TBU[p.tbs].join(' · ')} °C`;
+  const r=calc(p);
+  try{localStorage.setItem('interp25tr',JSON.stringify(p))}catch(e){}
+  $('msg').textContent=[...r.err,...r.warn].join(' ');
+  if(r.err.length){$('rTR').textContent='–';$('kv').innerHTML='';$('blocks').innerHTML='';$('corr').innerHTML='';drawCat(p,null);return}
+  const W=v=>v/K_W*r.n,TR=v=>v/K_W/K_TR*r.n;
+  $('rTR').innerHTML=`${nf(TR(r.csf),2)}<small>TR</small>`;
+  const kv=[['C.S.C. (kcal/h)',nf(r.csf*r.n)],['C.S.C. (kW)',nf(W(r.csf)/1000,2)],['C.T. (kcal/h)',nf(r.ctf*r.n)],
+    ['C.T. (kW)',nf(W(r.ctf)/1000,2)],['C.T. (TR)',nf(TR(r.ctf),2)],['FCS (CS/CT)',nf(r.csf/r.ctf,3)],
+    ['C.S. sem correção (kcal/h)',nf(r.m.CS*r.n)],['PEC condens. (W)',nf(r.m.PEC*r.n)],['EER (BTU/Wh)',nf(r.ctf*3.968/r.m.PEC,2)]];
+  $('kv').innerHTML=kv.map(([a,b])=>`<div><span>${a}</span><strong>${b}</strong></div>`).join('');
+  const hd='<tr><th></th><th>Temp. (°C)</th><th>CT (kcal/h)</th><th>CS (kcal/h)</th><th>PEC (W)</th></tr>';
+  const row=(lab,t,o,cls='')=>`<tr class="${cls}"><td>${lab}</td><td>${nf(t,2)}</td><td>${nf(o.CT,1)}</td><td>${nf(o.CS,1)}</td><td>${nf(o.PEC,1)}</td></tr>`;
+  const b0=r.blk[0],b1=r.blk[1];
+  $('blocks').innerHTML=[
+    `<div class="blk"><h3>T externa menor: ${b0.ext} °C (interp. no TBU)</h3><div class="scroll"><table>${hd}${row('Menor',r.tb[0],b0.lo)}${row('Desejado',p.tbu,b0.d,'d')}${row('Maior',r.tb[1],b0.hi)}</table></div></div>`,
+    `<div class="blk"><h3>T externa desejada: ${nf(p.text,1)} °C</h3><div class="scroll"><table>${hd}${row('Menor',b0.ext,b0.d)}${row('Desejado',p.text,r.m,'d')}${row('Maior',b1.ext,b1.d)}</table></div></div>`,
+    `<div class="blk"><h3>T externa maior: ${b1.ext} °C (interp. no TBU)</h3><div class="scroll"><table>${hd}${row('Menor',r.tb[0],b1.lo)}${row('Desejado',p.tbu,b1.d,'d')}${row('Maior',r.tb[1],b1.hi)}</table></div></div>`].join('');
+  $('corr').innerHTML=`<tr><th>Etapa</th><th>Expressão</th><th>kcal/h</th><th>W</th><th>TR</th></tr>
+   <tr><td>C.S. interpolada</td><td>—</td><td>${nf(r.m.CS,1)}</td><td>${nf(r.m.CS/K_W,1)}</td><td>${nf(r.m.CS/K_W/K_TR,3)}</td></tr>
+   <tr><td>Correção TBS</td><td>0,29 × ${nf(p.vaz)} × (1 − ${nf(p.bf,2)}) × (${nf(p.tbse,2)} − 26,71)</td><td>${nf(r.dCS,1)}</td><td>${nf(r.dCS/K_W,1)}</td><td>${nf(r.dCS/K_W/K_TR,3)}</td></tr>
+   <tr><td>Efeito do motor</td><td>${nf(p.cv,1)} CV × 702,7</td><td>${nf(r.mot?-r.mot:0,1)}</td><td>${nf(r.mot?-r.mot/K_W:0,1)}</td><td>${nf(r.mot?-r.mot/K_W/K_TR:0,3)}</td></tr>
+   <tr class="d"><td>C.S.C. (1 equip.)</td><td>—</td><td>${nf(r.csf,1)}</td><td>${nf(r.csf/K_W,1)}</td><td>${nf(r.csf/K_W/K_TR,3)}</td></tr>
+   ${r.n>1?`<tr class="d"><td>C.S.C. × ${r.n} equip.</td><td>—</td><td>${nf(r.csf*r.n,1)}</td><td>${nf(W(r.csf),1)}</td><td>${nf(TR(r.csf),3)}</td></tr>`:''}`;
+  drawCat(p,r);
+}
+
+function drawCat(p,r){
+  const tl=TBU[p.tbs],vi=VAZ.indexOf(p.vaz);
+  $('tblCap').textContent=`Vazão ${nf(p.vaz)} m³/h, TBS entrada ${nf(p.tbs,2)} °C. Células destacadas: pontos usados na interpolação.`;
+  const used=(ext,tbu)=>r&&[r.blk[0].ext,r.blk[1].ext].includes(ext)&&r.tb.includes(tbu);
+  let h=`<tr><th>T ext. (°C)</th>${['CT','CS','PEC'].map(k=>tl.map(t=>`<th>${k} TBU ${t}</th>`).join('')).join('')}</tr>`;
+  for(const e of EXT)h+=`<tr><td>${e}</td>${['CT','CS','PEC'].map(k=>tl.map(t=>`<td class="${used(e,t)?'use':''}">${nf(pick(e,k,col(p.vaz,p.tbs,t)))}</td>`).join('')).join('')}</tr>`;
+  $('cat').innerHTML=h;
+}
+
+function check(){
+  const r=calc(SHEET);
+  const exp=[['CT a 20 °C / TBU 17',82080.5,r.blk[0].d.CT],['CS a 20 °C / TBU 17',61821,r.blk[0].d.CS],['CT a 35 °C / TBU 17',73407,r.blk[1].d.CT],['CS a 35 °C / TBU 17',57934,r.blk[1].d.CS],
+    ['CT a 30 °C (D9)',76298.1667,r.m.CT],['CS a 30 °C (E9)',59229.6667,r.m.CS],['C.S.C. kcal/h (C21)',54023.3924,r.csc],['C.S.C. W (E21)',62817.9,r.csc/K_W],['C.S.C. TR (F23)',17.8612,r.csc/K_W/K_TR]];
+  $('chk').innerHTML='<tr><th>Grandeza</th><th>Planilha</th><th>App</th><th>Situação</th></tr>'+exp.map(([a,e,v])=>{const ok=Math.abs(v-e)<=Math.max(0.05,Math.abs(e)*1e-5);return`<tr><td>${a}</td><td>${nf(e,e<100?4:1)}</td><td>${nf(v,e<100?4:1)}</td><td class="${ok?'ok':'bad'}">${ok?'confere':'diverge'}</td></tr>`}).join('');
+  const a=calc({...SHEET,extLo:30,extHi:30});
+  $('obs').textContent=`Observação: a planilha interpola entre 20 e 35 °C, mas o catálogo tem a linha de 30 °C. Lida direto, a C.T. é ${nf(a.m.CT,1)} kcal/h (planilha: ${nf(r.m.CT,1)}) e a C.S.C. é ${nf(a.csc/K_W/K_TR,2)} TR (planilha: ${nf(r.csc/K_W/K_TR,2)}).`;
+}
+
+$('frm').addEventListener('input',run);
+$('frm').addEventListener('submit',e=>e.preventDefault());
+$('bSheet').addEventListener('click',()=>{write(SHEET);run()});
+$('bAuto').addEventListener('click',autoExt);
+$('bCopy').addEventListener('click',async()=>{
+  const p=read(),r=calc(p);if(r.err.length)return;
+  const t=`Carrier 25TR (40DX25+38EX15+38EX10) | Vazão ${p.vaz} m³/h | TBS ${p.tbs} °C | TBU ${p.tbu} °C | T ext ${p.text} °C (${p.extLo}–${p.extHi}) | BF ${p.bf}\nCT = ${nf(r.ctf*r.n)} kcal/h | CSC = ${nf(r.csf*r.n)} kcal/h = ${nf(r.csf/K_W*r.n/1000,2)} kW = ${nf(r.csf/K_W/K_TR*r.n,2)} TR`;
+  try{await navigator.clipboard.writeText(t);$('bCopy').textContent='Copiado'}catch(e){$('bCopy').textContent='Cópia bloqueada'}
+  setTimeout(()=>$('bCopy').textContent='Copiar resultado',1600);
+});
+let saved=null;try{saved=JSON.parse(localStorage.getItem('interp25tr'))}catch(e){}
+write(saved&&F.every(k=>k in saved)?saved:SHEET);
+check();run();
+}</script>
+</body>
+</html>
