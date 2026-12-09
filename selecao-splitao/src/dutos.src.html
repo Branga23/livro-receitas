@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dutos – Leitura de Projeto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ferramenta de engenharia, precisa e calma, como uma memória de cálculo bem feita
+   IDEA: a prancha do projeto entra, sai a folha de cálculo de trechos (ASHRAE cap. 21) e o levantamento de material
+   PICTURE: área de soltar a planta com um desenho de rede de dutos; depois o total grande e a barra empilhada por trecho
+   COLOUR and TYPE: gelo #dff1f7, tinta #06222e, rosa #ff2e7e para o resultado; Space Grotesk + Inter
+   LAYOUT: abas Ler projeto → Projeto → Quantitativos → Dimensionar → Ferramentas → Relatório → Referência */
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--card:light-dark(#fff,#0c3242);--ink:light-dark(#06222e,#e6f4f9);--mut:light-dark(#4a6773,#9cbcc8);--line:light-dark(#c3dfe9,#1d4a5c);--acc:#ff2e7e;--ok:light-dark(#0f7a55,#4fd1a0);--warn:light-dark(#b25b00,#ffb257);--soft:light-dark(#eef8fb,#0a2b39)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:22px;margin:0 0 12px}h3{font-size:17px;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px)}
+header{padding:22px 0 8px}
+.sub{color:var(--mut);margin:6px 0 0;font-size:15px}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:14px 0 10px;position:sticky;top:0;background:var(--bg);z-index:5}
+nav.tabs button{flex:none}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:500}
+button:hover{border-color:var(--ink)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.on,button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.acc{background:var(--acc);border-color:var(--acc);color:#fff}
+button.sm{min-height:36px;padding:0 10px;font-size:14px}
+button.ghost{background:transparent;border-color:transparent;color:var(--mut)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:9px;background:var(--soft);padding:0 10px;width:100%}
+label{display:block;font-size:13px;color:var(--mut);font-weight:500}
+label>input,label>select{margin-top:3px;color:var(--ink)}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:16px;margin-top:6px}
+.big{font-size:clamp(44px,8vw,76px);line-height:1;color:var(--acc);font-weight:700;white-space:nowrap}
+.big small{font-size:.38em;color:var(--ink);margin-left:6px}
+.kv{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:14px;color:var(--mut)}
+.kv b{color:var(--ink);font-weight:600;white-space:nowrap}
+.stackbar{display:flex;height:34px;border-radius:9px;overflow:hidden;background:var(--soft);margin:10px 0 14px}
+.stackbar i{display:block;height:100%;border-right:2px solid var(--card)}
+.rows{display:grid;gap:7px}
+.row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:14px}
+.row .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{display:flex;height:14px;border-radius:5px;overflow:hidden;background:var(--soft)}
+.bar i{height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mut);margin-top:10px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--c)}
+.cond{margin-top:16px}
+.cond .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.derived{font-size:13px;color:var(--mut);margin-top:10px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 10px;align-items:center}
+.toolbar .sp{flex:1}
+.sec{margin-bottom:12px;border-left:6px solid var(--c)}
+.sechead{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sechead input.nm{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:600;font-size:18px;max-width:220px;background:transparent;border-color:transparent}
+.sechead input.nm:hover,.sechead input.nm:focus{border-color:var(--line);background:var(--soft)}
+.sechead .tot{margin-left:auto;font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-size:22px;font-weight:700;white-space:nowrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;margin-top:3px}
+.seg button{border:0;border-radius:0;min-height:42px;padding:0 12px;background:var(--soft)}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.body{margin-top:12px;display:grid;gap:14px}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.res div{background:var(--soft);border-radius:10px;padding:8px 10px}
+.res span{display:block;font-size:12px;color:var(--mut)}
+.res b{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;padding:3px 10px;border-radius:99px;background:var(--soft);border:1px solid var(--line);white-space:nowrap}
+.chip.w{color:var(--warn);border-color:currentColor}.chip.g{color:var(--ok);border-color:currentColor}.chip.a{color:var(--acc);border-color:currentColor}
+.items{display:grid;gap:6px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) 5.5em 4.5em 5.5em 40px;gap:6px;align-items:center}
+.item .pa{text-align:right;font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
+.item button{min-height:40px;padding:0}
+.ttl{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.ttl h3{font-size:15px}
+.hint{font-size:13px;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-size:12px;color:var(--mut);font-weight:600}
+th:first-child,td:first-child{text-align:left}
+tr.best td{background:color-mix(in srgb,var(--acc) 14%,transparent);font-weight:600}
+.scroll{overflow-x:auto}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.out{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-size:40px;color:var(--acc);font-weight:700;margin:8px 0}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);max-width:min(560px,92vw);width:100%}
+dialog::backdrop{background:#06222e88}
+textarea{width:100%;min-height:180px;font:13px/1.4 ui-monospace,monospace;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:8px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:20}
+.toast.show{opacity:1}
+.ref td,.ref th{white-space:normal}
+footer{color:var(--mut);font-size:13px;padding:30px 0}
+[hidden]{display:none!important}
+/* leitura */
+.ler{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;margin-top:6px}
+.drop{border:2px dashed var(--line);border-radius:16px;padding:20px;display:grid;place-items:center;text-align:center;min-height:330px;background:var(--card);cursor:pointer;transition:border-color .2s,background .2s}
+.drop:hover,.drop.over{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 6%,var(--card))}
+.drop svg{width:min(100%,420px);height:auto}
+.drop b{font-family:"Space Grotesk",Inter,sans-serif;font-size:21px;display:block;margin-top:8px}
+.files{display:grid;gap:6px;margin-top:10px}
+.file{display:flex;gap:8px;align-items:center;background:var(--soft);border-radius:10px;padding:4px 4px 4px 12px;font-size:14px}
+.file span:first-child{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.steps{margin:0;padding-left:20px;font-size:15px}.steps li{margin:4px 0}
+.prog{margin-top:12px;font-size:14px;padding:10px 12px;border-radius:10px;background:var(--soft);border-left:4px solid var(--acc)}
+.prog.err{border-color:var(--warn);color:var(--warn)}
+.thumbs{display:flex;gap:8px;overflow-x:auto;margin-top:10px}.thumbs img{height:110px;border-radius:8px;border:1px solid var(--line);background:#fff;flex:none}
+.rvt td{padding:4px;vertical-align:middle}
+.rvt input,.rvt select{min-height:38px;font-size:15px;padding:0 6px}
+.rvt input.ex{width:6.2em}.rvt input.n{width:7em}.rvt select{width:6.5em}
+.rvt td.tx{white-space:normal;text-align:left;font-size:12px;color:var(--mut);min-width:9em;max-width:16em}
+.pend{margin:8px 0 0;padding-left:18px;font-size:14px}
+.qhero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:6px}
+.qbig{font-family:"Space Grotesk",Inter,sans-serif;font-size:clamp(30px,5vw,46px);font-weight:700;line-height:1.05;color:var(--acc);white-space:nowrap}
+.qbig small{font-size:.45em;color:var(--ink);margin-left:4px}
+@media print{body{background:#fff}.wrap>header,nav.tabs,footer,.noprint,.toast,dialog,section:not(#v-rel){display:none!important}#v-rel{display:block!important}.report{padding:0;border-radius:0;margin:0}.wrap{padding:0;max-width:none}@page{size:A4 landscape;margin:12mm}.report h2{break-after:avoid}.report tr{break-inside:avoid}}
+@media(max-width:760px){.hero,.ler{grid-template-columns:1fr}.drop{min-height:240px}}
+@media(max-width:600px){.item{grid-template-columns:minmax(0,1fr) 4.6em 3.6em 40px}.item .pa{display:none}.row{grid-template-columns:5.5em minmax(0,1fr) 4.8em}.sechead .tot{font-size:19px}table{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Perda de carga em dutos</h1>
+  <p class="sub">Solte o projeto: o Claude lê a planta, você confere os trechos e o app calcula a perda de carga (ASHRAE cap. 21) e o levantamento de material.</p>
+</header>
+<nav class="tabs" id="tabs">
+  <button data-t="ler">Ler projeto</button>
+  <button data-t="projeto">Projeto</button>
+  <button data-t="quant">Quantitativos</button>
+  <button data-t="dim">Dimensionar duto</button>
+  <button data-t="tools">Ferramentas</button>
+  <button data-t="rel">Relatório</button>
+  <button data-t="ref">Referência</button>
+</nav>
+
+<!-- LER PROJETO -->
+<section id="v-ler">
+  <div class="ler">
+    <label class="drop" id="drop" for="fin">
+      <span>
+        <svg viewBox="0 0 420 200" aria-hidden="true">
+          <rect x="6" y="6" width="408" height="188" rx="10" fill="var(--soft)" stroke="var(--line)"/>
+          <g stroke="var(--line)" stroke-width="1">
+            <path d="M6 50H414M6 100H414M6 150H414M110 6V194M220 6V194M330 6V194"/>
+          </g>
+          <rect x="24" y="78" width="56" height="44" rx="5" fill="var(--ink)"/>
+          <text x="52" y="105" text-anchor="middle" font-size="12" fill="var(--bg)" font-family="Inter">AHU</text>
+          <g fill="none" stroke="#06a3c4" stroke-width="16" stroke-linejoin="round">
+            <path d="M80 100H300"/><path d="M160 100V40H210"/><path d="M240 100V160H290"/><path d="M300 100V52"/>
+          </g>
+          <g fill="#ff2e7e">
+            <rect x="206" y="30" width="22" height="20" rx="3"/><rect x="286" y="150" width="22" height="20" rx="3"/><rect x="290" y="34" width="22" height="20" rx="3"/><rect x="306" y="90" width="22" height="20" rx="3"/>
+          </g>
+          <g font-family="Inter" font-size="11" fill="var(--ink)">
+            <text x="98" y="88">600×500</text><text x="168" y="70">400×300</text><text x="248" y="140">350×300</text>
+          </g>
+        </svg>
+        <b>Solte aqui a planta do projeto</b>
+        <span class="hint">PDF, imagem (PNG/JPG), DXF, planilha (.xlsx/.csv) ou projeto salvo (.json). Ou toque para escolher.</span>
+      </span>
+      <input type="file" id="fin" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.dxf,.xlsx,.xls,.xlsm,.csv,.json,.dwg" hidden>
+    </label>
+    <div class="card">
+      <h3>Como funciona</h3>
+      <ol class="steps">
+        <li>Solte uma ou mais pranchas do sistema de dutos.</li>
+        <li>O Claude lê vazões, medidas, comprimentos, conexões e terminais.</li>
+        <li>Você confere a tabela e corrige o que precisar.</li>
+        <li>O app calcula a perda de carga e os quantitativos.</li>
+      </ol>
+      <h3 style="margin-top:14px">Observações sobre a importação</h3>
+      <ul class="pend hint" style="font-size:14px">
+        <li><b>DWG</b> não abre no navegador: exporte a prancha como PDF ou DXF.</li>
+        <li><b>PDF:</b> por padrão são lidas até 6 páginas (máx. 10). Ajuste em "Páginas do PDF".</li>
+        <li><b>Sem cotas:</b> o Claude estima os comprimentos pela escala da prancha e marca o trecho como "estimado". Confira esses primeiro.</li>
+        <li><b>Fora do Claude</b> (arquivo .html aberto direto no navegador): só planilha (.xlsx/.csv) e projeto (.json) são importados. O cálculo, os quantitativos e o relatório funcionam normalmente.</li>
+        <li><b>Primeiro uso:</b> teste com um projeto cujo resultado você já conhece e sempre confira a tabela lida antes de calcular.</li>
+      </ul>
+      <div class="grid" style="margin-top:12px">
+        <label>Páginas do PDF (máx.)<select id="o-pg"><option>4</option><option selected>6</option><option>10</option></select></label>
+        <label>Duto sem medida vira<select id="o-shape"><option value="rect">Retangular</option><option value="round">Circular</option></select></label>
+        <label>Altura máx. (mm)<input type="number" id="o-hmax" placeholder="sem limite"></label>
+      </div>
+      <label style="margin-top:10px">Observações para a leitura (opcional)<textarea id="o-note" style="min-height:64px;font:15px/1.4 Inter,system-ui,sans-serif" placeholder="Ex.: ler só o sistema de insuflamento da AHU-01; escala 1:50"></textarea></label>
+      <div class="files" id="flist"></div>
+      <div class="toolbar"><button class="acc" id="go" disabled>Ler projeto</button><button class="sm ghost" id="fclr" hidden>Limpar arquivos</button></div>
+      <div class="prog" id="prog" hidden></div>
+      <p class="hint" id="capnote"></p>
+    </div>
+  </div>
+  <div class="thumbs" id="thumbs"></div>
+
+  <div class="card" id="rv" style="margin-top:16px" hidden>
+    <div class="ttl" style="flex-wrap:wrap"><h2 style="margin:0">Conferir o que foi lido</h2><span class="chips" id="rv-chips"></span></div>
+    <div id="rv-info" class="hint"></div>
+    <div class="scroll" style="margin-top:10px"><table class="rvt" id="rv-tab"></table></div>
+    <p class="hint">Crítico = trecho do caminho mais desfavorável; só ele entra na perda total. Os quantitativos usam todos os trechos. Campos vazios são dimensionados pelos critérios de velocidade e perda da aba Projeto.</p>
+    <div id="rv-pend"></div>
+    <div class="toolbar">
+      <button class="sm" id="rv-add">+ Trecho</button>
+      <button class="sm" id="rv-size">Dimensionar trechos sem medida</button>
+      <span class="sp"></span>
+      <button class="pri" id="rv-app">Adicionar ao projeto</button>
+      <button class="acc" id="rv-rep">Calcular (substituir projeto)</button>
+    </div>
+    <details>
+      <summary class="hint" style="font-weight:600;cursor:pointer;min-height:32px">Pedir correção ao Claude</summary>
+      <textarea id="rv-fix" style="min-height:70px;font:15px/1.4 Inter,system-ui,sans-serif" placeholder="Ex.: o trecho C tem 8 m, não 3 m; faltou a derivação para a sala 204"></textarea>
+      <div class="toolbar" style="margin-top:8px"><button class="sm pri" id="rv-ask">Reler com a correção</button></div>
+    </details>
+  </div>
+</section>
+
+<!-- PROJETO -->
+<section id="v-projeto" hidden>
+  <div class="hero">
+    <div class="card">
+      <label for="pname">Projeto</label>
+      <input id="pname" style="font-weight:600">
+      <div style="margin-top:14px" class="hint">Perda de carga total (trechos marcados)</div>
+      <div class="big num" id="total">0<small>Pa</small></div>
+      <div class="kv" id="totkv"></div>
+    </div>
+    <div class="card">
+      <h3>Quanto cada trecho pesa</h3>
+      <div class="stackbar" id="stack"></div>
+      <div class="rows" id="bars"></div>
+      <div class="legend"><span style="--c:#06a3c4">Atrito</span><span style="--c:#ff2e7e">Conexões</span><span style="--c:#8f6bff">Perdas fixas</span></div>
+    </div>
+  </div>
+  <div class="card cond">
+    <div class="ttl"><h3>Condições do ar e critérios</h3></div>
+    <div class="grid">
+      <label>Temperatura (°C)<input type="number" step="0.5" id="g-T"></label>
+      <label>Material predominante<select id="g-mat"></select></label>
+      <label>Rugosidade (mm)<input type="number" step="0.001" id="g-eps"></label>
+      <label>Velocidade máx. (m/s)<input type="number" step="0.5" id="g-vmax"></label>
+      <label>Perda máx. (Pa/m)<input type="number" step="0.1" id="g-pmax"></label>
+    </div>
+    <div class="derived" id="derived"></div>
+  </div>
+  <div class="toolbar">
+    <button class="acc" id="add">+ Novo trecho</button>
+    <button id="undo" class="sm">Desfazer</button>
+    <span class="sp"></span>
+    <button class="sm" id="copytsv">Copiar tabela p/ Excel</button>
+    <button class="sm" id="io">Salvar / abrir</button>
+    <button class="sm ghost" id="newp">Novo projeto</button>
+  </div>
+  <div id="secs"></div>
+  <p class="hint">Tudo é salvo automaticamente neste navegador.</p>
+</section>
+
+<!-- QUANTITATIVOS -->
+<section id="v-quant" hidden>
+  <div class="qhero">
+    <div class="card"><div class="hint">Ventilador (seleção)</div><div class="qbig" id="q-fan"></div><div class="kv" id="q-fankv"></div></div>
+    <div class="card"><div class="hint">Chapa galvanizada (com perdas)</div><div class="qbig" id="q-kg"></div><div class="kv" id="q-kgkv"></div></div>
+    <div class="card"><div class="hint">Isolamento térmico</div><div class="qbig" id="q-iso"></div><div class="kv" id="q-isokv"></div></div>
+  </div>
+  <div class="card cond">
+    <div class="ttl"><h3>Premissas do levantamento</h3><button class="sm" id="q-csv">Baixar quantitativos (.csv)</button></div>
+    <div class="grid">
+      <label>Perdas de chapa (%)<input type="number" id="q-perda"></label>
+      <label>Folga do ventilador (%)<input type="number" id="q-fs"></label>
+      <label>Espaço entre suportes (m)<input type="number" step="0.1" id="q-sup"></label>
+      <label>Peça de duto (m)<input type="number" step="0.1" id="q-pc"></label>
+      <label style="display:flex;gap:8px;align-items:center;min-height:44px;color:var(--ink);margin-top:16px"><input type="checkbox" id="q-isoall" style="width:22px;min-height:22px"> Isolar todos os dutos</label>
+    </div>
+  </div>
+  <div class="two" style="margin-top:16px">
+    <div class="card"><h2>Chapa por bitola</h2><div class="scroll"><table id="q-gauge"></table></div><p class="hint">Bitola pelo maior lado (baixa pressão). Confirme com a especificação da obra e a ABNT NBR 16401.</p></div>
+    <div class="card"><h2>Dutos circulares e flexíveis</h2><div class="scroll"><table id="q-round"></table></div></div>
+    <div class="card"><h2>Conexões e acessórios</h2><div class="scroll"><table id="q-fit"></table></div></div>
+    <div class="card"><h2>Terminais e perdas fixas</h2><div class="scroll"><table id="q-term"></table></div></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h2>Por trecho</h2><div class="scroll"><table id="q-sec"></table></div></div>
+  <div class="card" style="margin-top:16px" id="q-lidobox" hidden><h2>Lido na planta</h2><div id="q-lido"></div></div>
+</section>
+
+<!-- DIMENSIONAR -->
+<section id="v-dim" hidden>
+  <div class="two">
+    <div class="card">
+      <h2>Dimensionar pela vazão</h2>
+      <div class="grid">
+        <label>Vazão (m³/h)<input type="number" id="d-q" value="3000"></label>
+        <label>Critério<select id="d-crit"><option value="pa">Perda (Pa/m)</option><option value="v">Velocidade (m/s)</option></select></label>
+        <label id="d-lbl">Alvo<input type="number" step="0.1" id="d-alvo" value="1"></label>
+        <label>Passo (mm)<select id="d-step"><option>50</option><option>25</option><option>100</option></select></label>
+      </div>
+      <p class="hint">Mostra o menor duto que atende o alvo. Usa a temperatura e a rugosidade da aba Projeto.</p>
+      <div class="out num" id="d-round"></div>
+      <div class="hint" id="d-roundinfo"></div>
+    </div>
+    <div class="card">
+      <h2>Opções retangulares</h2>
+      <div class="scroll"><table id="d-tab"></table></div>
+      <p class="hint">Linha destacada: menor perímetro (menos chapa). Proporção acima de 4:1 é desaconselhada.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FERRAMENTAS -->
+<section id="v-tools" hidden>
+  <div class="two">
+    <div class="card">
+      <h2>Curva retangular de raio (CR3-1)</h2>
+      <div class="grid">
+        <label>Raio interno r (mm)<input type="number" id="c-r" value="730"></label>
+        <label>Largura W (mm)<input type="number" id="c-w" value="1250"></label>
+        <label>Altura H (mm)<input type="number" id="c-h" value="250"></label>
+        <label>Ângulo (°)<select id="c-a"></select></label>
+      </div>
+      <div class="out num" id="c-out"></div><div class="hint" id="c-info"></div>
+      <div class="toolbar"><select id="c-sec" style="max-width:220px"></select><button class="sm pri" data-apply="c">Adicionar ao trecho</button></div>
+    </div>
+    <div class="card">
+      <h2>Damper borboleta (CR9-1)</h2>
+      <div class="grid">
+        <label>W, paralelo ao eixo (mm)<input type="number" id="m-w" value="800"></label>
+        <label>H (mm)<input type="number" id="m-h" value="400"></label>
+        <label>Ângulo da lâmina (°)<select id="m-a"></select></label>
+      </div>
+      <div class="out num" id="m-out"></div><div class="hint" id="m-info"></div>
+      <div class="toolbar"><select id="m-sec" style="max-width:220px"></select><button class="sm pri" data-apply="m">Adicionar ao trecho</button></div>
+    </div>
+    <div class="card">
+      <h2>Fator do duto flexível</h2>
+      <div class="grid">
+        <label>Comprimento esticado (m)<input type="number" step="0.1" id="f-le" value="2"></label>
+        <label>Comprimento instalado (m)<input type="number" step="0.1" id="f-li" value="1.6"></label>
+        <label>Diâmetro (mm)<input type="number" id="f-d" value="315"></label>
+      </div>
+      <div class="out num" id="f-out"></div><div class="hint" id="f-info"></div>
+      <p class="hint">No trecho, ative "Duto flexível" para aplicar esse fator automaticamente ao atrito.</p>
+    </div>
+    <div class="card">
+      <h2>Conversor rápido</h2>
+      <div class="grid">
+        <label>Vazão (m³/h)<input type="number" id="u-q" value="3600"></label>
+        <label>Pressão (Pa)<input type="number" id="u-p" value="100"></label>
+      </div>
+      <div class="kv" id="u-out"></div>
+    </div>
+  </div>
+</section>
+
+<!-- RELATÓRIO -->
+<section id="v-rel" hidden>
+  <div class="card noprint">
+    <h2>Baixar relatório</h2>
+    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">
+      <label>Responsável técnico<input id="rp-resp" placeholder="Nome / CREA"></label>
+      <label>Cliente / obra<input id="rp-obra" placeholder="Ex.: Edifício X – Pav. 3"></label>
+      <label>Sistema<input id="rp-sis" placeholder="Ex.: Insuflamento AHU-01"></label>
+    </div>
+    <div class="toolbar">
+      <button class="acc" id="dl-pdf">Imprimir / salvar PDF</button>
+      <button class="pri" id="dl-html">Baixar relatório (.html)</button>
+      <button id="dl-csv">Baixar planilha (.csv)</button>
+      <button id="dl-json">Baixar projeto (.json)</button>
+    </div>
+    <p class="hint">O CSV abre direto no Excel (separador ";" e vírgula decimal). O .json reabre o projeto em "Salvar / abrir" ou soltando-o em Ler projeto.</p>
+  </div>
+  <div class="report" id="report"></div>
+</section>
+
+<!-- REFERÊNCIA -->
+<section id="v-ref" hidden>
+  <div class="two">
+    <div class="card ref">
+      <h2>Velocidades usuais (conforto)</h2>
+      <table><thead><tr><th>Aplicação</th><th>m/s</th></tr></thead><tbody id="r-vel"></tbody></table>
+      <p class="hint">Faixas típicas de projeto. Confirme os limites de ruído do ambiente na ABNT NBR 16401.</p>
+    </div>
+    <div class="card ref">
+      <h2>Coeficientes C usados nas listas</h2>
+      <table><thead><tr><th>Conexão</th><th>C</th></tr></thead><tbody id="r-fit"></tbody></table>
+      <p class="hint">Valores médios para pré-dimensionamento. Para o valor exato use as tabelas ASHRAE/SMACNA ou as ferramentas.</p>
+    </div>
+    <div class="card ref">
+      <h2>Bitolas usadas no levantamento</h2>
+      <table><thead><tr><th>Maior lado / diâmetro</th><th>Bitola</th><th>kg/m²</th></tr></thead><tbody id="r-ga"></tbody></table>
+      <p class="hint">Chapa galvanizada, baixa pressão. Peso = espessura × 7,85 + 0,275 kg/m² de zinco (Z275).</p>
+    </div>
+    <div class="card">
+      <h2>Como o app calcula</h2>
+      <ol class="hint" style="font-size:14px;padding-left:18px">
+        <li>Densidade e viscosidade do ar em função da temperatura (mesmas correlações da planilha).</li>
+        <li>Diâmetro equivalente: retangular 1,30·(ab)<sup>0,625</sup>/(a+b)<sup>0,25</sup>; oval 1,55·A<sup>0,625</sup>/P<sup>0,25</sup>.</li>
+        <li>Fator de atrito pela equação de Colebrook, resolvida por iteração até 10<sup>-12</sup>.</li>
+        <li>Perda distribuída Δp/L = f/D<sub>eq</sub> · ρV²/2 × comprimento × fator do flexível.</li>
+        <li>Conexões: ΣC · ρV²/2 com a velocidade na seção real do duto.</li>
+        <li>Perdas fixas (grelhas, difusores, filtros) somadas como informado pelo fabricante.</li>
+        <li>Quantitativos: área de chapa = perímetro × comprimento, com a bitola pelo maior lado.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<footer>Baseado na planilha "Press Drop Duct V1.4" (James e Thiago Mattos). A leitura automática pode errar: confira os dados lidos e os resultados críticos antes de emitir projeto.</footer>
+</div>
+
+<dialog id="dlg">
+  <h2 id="dlg-t">Salvar / abrir projeto</h2>
+  <p class="hint" id="dlg-h"></p>
+  <textarea id="dlg-x"></textarea>
+  <div class="toolbar"><button class="pri" id="dlg-ok">Abrir</button><button id="dlg-copy">Copiar</button><label style="flex:1"><input type="file" id="dlg-file" accept=".json,.txt" style="padding-top:9px"></label><button class="ghost" id="dlg-x-close">Fechar</button></div>
+</dialog>
+<dialog id="cnf">
+  <h2>Começar novo projeto?</h2><p class="hint">O projeto atual será apagado deste navegador. Salve antes se precisar.</p>
+  <div class="toolbar"><button class="acc" id="cnf-ok">Apagar e começar</button><button id="cnf-no">Cancelar</button></div>
+</dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(x,d=2)=>isFinite(x)?x.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
+const expr=s=>{s=String(s??'').replace(/\s+/g,'').replace(/,/g,'.').replace(/[x×]/gi,'*').replace(/÷/g,'/');if(!s||!/^[-+*/().0-9]+$/.test(s))return NaN;let i=0;const F=()=>{if(s[i]==='-'){i++;return -F()}if(s[i]==='+'){i++;return F()}if(s[i]==='('){i++;const v=E();return s[i++]===')'?v:NaN}const m=/^(\d+\.?\d*|\.\d+)/.exec(s.slice(i));if(!m)return NaN;i+=m[0].length;return parseFloat(m[0])},T=()=>{let v=F();while(s[i]==='*'||s[i]==='/'){const o=s[i++],r=F();v=o==='*'?v*r:v/r}return v},E=()=>{let v=T();while(s[i]==='+'||s[i]==='-'){const o=s[i++],r=T();v=o==='+'?v+r:v-r}return v};const v=E();return i===s.length?v:NaN};
+const num=v=>{const e=expr(v);if(isFinite(e))return e;const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:0};
+
+/* ---------- motor de cálculo ---------- */
+const rho=T=>Math.pow(Math.pow(T+273.15,5.26)*4/(Math.E*1e13),0.810248)-0.1;
+const nu=T=>Math.pow(T+273.15,2.0743124)/Math.pow(T+273.15+300,0.531)*3.3e-9;
+const deqRect=(a,b)=>1.3*Math.pow(a*b,0.625)/Math.pow(a+b,0.25);
+const ovA=(a,b)=>Math.PI*b*b/4+b*(a-b), ovP=(a,b)=>Math.PI*b+2*(a-b);
+const deqOval=(a,b)=>1.55*Math.pow(ovA(a,b),0.625)/Math.pow(ovP(a,b),0.25);
+function fric(Re,eps,D){if(!(Re>0))return 0;if(Re<2300)return 64/Re;
+  let f=0.25/Math.pow(Math.log10(eps/(3.7*D)+5.74/Math.pow(Re,0.9)),2);
+  for(let i=0;i<60;i++){const n=Math.pow(-2*Math.log10(eps/(3.7*D)+2.51/(Re*Math.sqrt(f))),-2);if(Math.abs(n-f)<1e-12){f=n;break}f=n}return f}
+const pdcf=(le,li,d)=>{const k=le>0?Math.max(0,(le-li)/le*100):0;return 1+0.58*k*Math.exp(-0.00496*d)};
+function geom(s){
+  const a=num(s.w),b=num(s.h),d=num(s.d);
+  if(s.shape==='round')return{deq:d,area:Math.PI*(d/1000)**2/4,per:Math.PI*d/1000,big:d};
+  if(s.shape==='oval'){const W=Math.max(a,b),H=Math.min(a,b);return{deq:deqOval(W,H),area:ovA(W,H)/1e6,per:ovP(W,H)/1000,big:W}}
+  return{deq:deqRect(a,b),area:a*b/1e6,per:2*(a+b)/1000,big:Math.max(a,b)};
+}
+const sumC=s=>s.fits.reduce((t,x)=>t+num(x.c)*num(x.n||1),0);
+const fixSum=s=>s.fixed.reduce((t,x)=>t+num(x.pa),0);
+function calc(s,G){
+  const r=rho(G.T),v=nu(G.T),eps=s.eps!==''&&s.eps!=null?num(s.eps):G.eps;
+  const q=num(s.q)/3600,{deq,area}=geom(s),D=deq/1000;
+  const out={deq,q:num(s.q)};
+  if(!(q>0&&D>0))return Object.assign(out,{V:0,Va:0,Pv:0,Pva:0,Re:0,f:0,pa:0,fr:0,ft:0,fx:fixSum(s),tot:fixSum(s),sumC:sumC(s),k:1});
+  const V=q/(Math.PI*D*D/4),Va=q/area,Re=D*V/v,f=fric(Re,eps,deq);
+  const Pv=r*V*V/2,Pva=r*Va*Va/2,pa=f/D*Pv;
+  const k=s.flex?pdcf(num(s.le),num(s.li),deq):1;
+  const fr=pa*num(s.L)*k,C=sumC(s),ft=C*Pva,fx=fixSum(s);
+  return Object.assign(out,{V,Va,Pv,Pva,Re,f,pa,fr,ft,fx,tot:fr+ft+fx,sumC:C,k,eps});
+}
+
+/* ---------- dados de referência ---------- */
+const MATS=[["Aço galvanizado (0,09 mm)",0.09],["Aço galv. espiral (0,05 mm)",0.05],["PVC / plástico liso (0,0015 mm)",0.0015],["Alumínio (0,03 mm)",0.03],["Painel de lã de vidro revestido (0,9 mm)",0.9],["Duto flexível metálico (3 mm)",3],["Concreto / alvenaria (1,3 mm)",1.3],["Personalizado",null]];
+const FITS=[["Curva 90° raio longo (r/W=1)",0.21],["Curva 90° raio curto (r/W=0,5)",1.2],["Curva 90° quina viva sem veios",1.3],["Curva 90° quina viva com veios",0.25],["Curva 45° raio longo",0.13],["Redução gradual (contração)",0.05],["Ampliação gradual (≤30°)",0.3],["Ampliação brusca",0.8],["Derivação T – passagem reta",0.15],["Derivação T – ramal 90°",1.0],["Derivação a 45° – ramal",0.5],["Damper aberto",0.08],["Entrada com boca de sino",0.03],["Saída livre para o ambiente",1.0],["Personalizado",1]];
+const FIXED=[["Grelha de insuflamento",30],["Difusor",25],["Grelha de retorno",20],["Veneziana de tomada de ar",30],["Filtro G4 (sujo)",150],["Filtro F7 (sujo)",250],["Damper corta-fogo",15],["Atenuador de ruído",40],["Outro",0]];
+const VEL=[["Duto principal de insuflamento (comercial)","6 – 8"],["Duto principal (residencial / quartos)","4 – 5"],["Ramais de insuflamento","3 – 5"],["Duto principal de retorno","5 – 6"],["Ramais de retorno","3 – 4"],["Tomada de ar externo (face)","2 – 2,5"],["Grelhas de insuflamento (face)","2 – 3"],["Grelhas de retorno (face)","1,5 – 2,5"]];
+const GA=[[300,'#26',0.50],[750,'#24',0.65],[1400,'#22',0.80],[2100,'#20',0.95],[1e9,'#18',1.25]];
+const GR=[[450,'#26',0.50],[750,'#24',0.65],[1150,'#22',0.80],[1e9,'#20',0.95]];
+const kgm2=t=>t*7.85+0.275;
+const COLORS=['#06a3c4','#ff2e7e','#8f6bff','#f4a300','#13b37a','#e8590c','#3b5bdb','#c2255c','#0ca678','#7048e8'];
+
+/* ---------- estado ---------- */
+const uid=()=>Math.random().toString(36).slice(2,9);
+const newSec=(o={})=>Object.assign({id:uid(),name:'Trecho',q:1000,shape:'rect',w:400,h:300,d:350,L:5,eps:'',flex:false,le:2,li:1.6,inc:true,iso:false,src:'',open:true,fits:[],fixed:[]},o);
+const sample=()=>({name:'Exemplo – Insuflamento',G:{T:20,mat:0,eps:0.09,vmax:8,pmax:1},Q:{perda:15,fs:15,sup:2.5,pc:1.2,isoall:false},secs:[
+  newSec({name:'A',q:5936.4,w:600,h:500,L:3.81,fits:[{id:uid(),t:'Damper aberto',c:0,n:1}],open:false}),
+  newSec({name:"A'",q:3441.6,w:400,h:400,L:2.76,fits:[{id:uid(),t:'Curva 90° quina viva sem veios',c:1.3,n:1}],open:false}),
+  newSec({name:'B',q:2494.8,w:350,h:400,L:2.13,fits:[{id:uid(),t:'Redução gradual (contração)',c:0.05,n:1}],fixed:[{id:uid(),t:'Grelha de insuflamento',pa:30,n:1}]})]});
+let P,hist=[];
+try{P=JSON.parse(localStorage.getItem('dutos-proj-v2')||'null')}catch(e){}
+if(!P||!P.secs)P=sample();
+const fixQ=()=>{P.Q=Object.assign({perda:15,fs:15,sup:2.5,pc:1.2,isoall:false},P.Q||{});P.secs.forEach(s=>{s.fits=s.fits||[];s.fixed=s.fixed||[]})};fixQ();
+const save=()=>{try{localStorage.setItem('dutos-proj-v2',JSON.stringify(P))}catch(e){}};
+const snap=()=>{hist.push(JSON.stringify(P));if(hist.length>60)hist.shift()};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2200)};
+
+/* ---------- condições globais ---------- */
+$('#g-mat').innerHTML=MATS.map((m,i)=>`<option value="${i}">${esc(m[0])}</option>`).join('');
+function syncGlobals(){const G=P.G;$('#pname').value=P.name;$('#g-T').value=G.T;$('#g-mat').value=G.mat;$('#g-eps').value=G.eps;$('#g-vmax').value=G.vmax;$('#g-pmax').value=G.pmax;
+  $('#q-perda').value=P.Q.perda;$('#q-fs').value=P.Q.fs;$('#q-sup').value=P.Q.sup;$('#q-pc').value=P.Q.pc;$('#q-isoall').checked=!!P.Q.isoall}
+$('#pname').addEventListener('input',e=>{P.name=e.target.value;save()});
+['T','eps','vmax','pmax'].forEach(k=>$('#g-'+k).addEventListener('input',e=>{P.G[k]=num(e.target.value);if(k==='eps'){P.G.mat=MATS.length-1;$('#g-mat').value=P.G.mat}save();refresh()}));
+$('#g-mat').addEventListener('change',e=>{const m=MATS[+e.target.value];P.G.mat=+e.target.value;if(m[1]!=null){P.G.eps=m[1];$('#g-eps').value=m[1]}save();refresh()});
+
+/* ---------- cartões de trecho ---------- */
+const opt=(arr,sel)=>arr.map(a=>`<option${a[0]===sel?' selected':''}>${esc(a[0])}</option>`).join('')+(sel&&!arr.some(a=>a[0]===sel)?`<option selected>${esc(sel)}</option>`:'');
+const ck=(k,on,l)=>`<label style="display:flex;gap:8px;align-items:center;min-height:44px;color:var(--ink)"><input type="checkbox" data-k="${k}" ${on?'checked':''} style="width:22px;min-height:22px"> ${l}</label>`;
+function secHTML(s,i){
+  const c=COLORS[i%COLORS.length];
+  const dims=s.shape==='round'?`<label>Diâmetro (mm)<input type="number" data-k="d" value="${esc(s.d)}"></label>`
+   :`<label>${s.shape==='oval'?'Eixo maior':'Largura W'} (mm)<input type="number" data-k="w" value="${esc(s.w)}"></label><label>${s.shape==='oval'?'Eixo menor':'Altura H'} (mm)<input type="number" data-k="h" value="${esc(s.h)}"></label>`;
+  return `<div class="card sec" style="--c:${c}" data-id="${s.id}">
+  <div class="sechead">
+    <button class="sm ghost" data-a="tog" aria-label="Abrir ou fechar">${s.open?'▾':'▸'}</button>
+    <input class="nm" data-k="name" value="${esc(s.name)}" aria-label="Nome do trecho">
+    <span class="chips" data-r="chips"></span>
+    <span class="tot" data-r="tot"></span>
+  </div>
+  <div class="body" ${s.open?'':'hidden'}>
+    <div class="grid">
+      <label>Vazão (m³/h)<input type="number" data-k="q" value="${esc(s.q)}"></label>
+      <label>Formato<span class="seg">${[['rect','Ret.'],['round','Circ.'],['oval','Oval']].map(([k,l])=>`<button data-a="shape" data-v="${k}" class="${s.shape===k?'on':''}">${l}</button>`).join('')}</span></label>
+      ${dims}
+      <label>Comprimento (m)<input type="number" step="0.01" data-k="L" value="${esc(s.L)}"></label>
+      <label>Rugosidade (mm)<input type="number" step="0.001" data-k="eps" value="${esc(s.eps)}" placeholder="${esc(P.G.eps)} (geral)"></label>
+    </div>
+    <div class="res" data-r="res"></div>
+    <div>
+      <div class="ttl"><h3>Conexões (coeficiente C)</h3><button class="sm" data-a="addfit">+ Conexão</button></div>
+      <div class="items">${s.fits.length?'<div class="item hint" style="font-size:12px"><span>Tipo</span><span>C</span><span>Qtd</span><span class="pa">Perda</span><span></span></div>':''}${s.fits.map(f=>`<div class="item" data-f="${f.id}"><select data-fk="t" aria-label="Tipo">${opt(FITS,f.t)}</select><input type="number" step="0.01" data-fk="c" value="${esc(f.c)}" aria-label="C"><input type="number" min="1" data-fk="n" value="${esc(f.n||1)}" aria-label="Qtd"><span class="pa" data-r="fp"></span><button class="ghost" data-a="delfit" aria-label="Remover">✕</button></div>`).join('')||'<span class="hint">Nenhuma conexão.</span>'}</div>
+    </div>
+    <div>
+      <div class="ttl"><h3>Perdas fixas (Pa)</h3><button class="sm" data-a="addfix">+ Item</button></div>
+      <div class="items">${s.fixed.length?'<div class="item hint" style="font-size:12px;grid-template-columns:minmax(0,1fr) 6em 4.5em 40px"><span>Item</span><span>Pa</span><span>Qtd</span><span></span></div>':''}${s.fixed.map(f=>`<div class="item" data-x="${f.id}" style="grid-template-columns:minmax(0,1fr) 6em 4.5em 40px"><select data-xk="t" aria-label="Item">${opt(FIXED,f.t)}</select><input type="number" data-xk="pa" value="${esc(f.pa)}" aria-label="Pa"><input type="number" min="1" data-xk="n" value="${esc(f.n||1)}" aria-label="Quantidade"><button class="ghost" data-a="delfix" aria-label="Remover">✕</button></div>`).join('')||'<span class="hint">Grelhas, difusores, filtros… valor do catálogo do fabricante.</span>'}</div>
+      ${s.fixed.length?'<p class="hint" style="margin:4px 0 0">A perda conta uma vez (terminais em paralelo); a quantidade vai para os quantitativos.</p>':''}
+    </div>
+    <div class="grid" style="align-items:end">
+      ${ck('flex',s.flex,'Duto flexível')}
+      ${s.flex?`<label>Esticado (m)<input type="number" step="0.1" data-k="le" value="${esc(s.le)}"></label><label>Instalado (m)<input type="number" step="0.1" data-k="li" value="${esc(s.li)}"></label>`:''}
+      ${ck('inc',s.inc,'Somar no total')}
+      ${ck('iso',s.iso,'Isolado')}
+    </div>
+    <div class="toolbar" style="margin:0"><button class="sm" data-a="up">↑</button><button class="sm" data-a="down">↓</button><button class="sm" data-a="dup">Duplicar</button><span class="sp"></span><button class="sm ghost" data-a="del">Excluir trecho</button></div>
+  </div></div>`;
+}
+function render(){$('#secs').innerHTML=P.secs.map(secHTML).join('')||'<div class="card hint">Nenhum trecho. Solte um projeto em "Ler projeto" ou toque em "+ Novo trecho".</div>';refresh();fillSecSelects()}
+function totals(){let T=0,F=0,C=0,X=0,Qmax=0;P.secs.forEach(s=>{const o=calc(s,P.G);Qmax=Math.max(Qmax,o.q);if(s.inc){T+=o.tot;F+=o.fr;C+=o.ft;X+=o.fx}});return{T,F,C,X,Qmax}}
+function refresh(){
+  const G=P.G,r=rho(G.T),v=nu(G.T);
+  $('#derived').textContent=`Densidade ${fmt(r,4)} kg/m³ · Viscosidade cinemática ${(v*1e6).toLocaleString('pt-BR',{maximumFractionDigits:3})}×10⁻⁶ m²/s`;
+  const R=[];
+  P.secs.forEach((s,i)=>{const o=calc(s,G);R.push([s,o,i]);const el=$(`.sec[data-id="${s.id}"]`);if(!el)return;
+    el.querySelector('[data-r=tot]').textContent=fmt(o.tot,1)+' Pa';
+    const ch=[];
+    if(o.V>G.vmax)ch.push(['w','V alta']);if(o.pa>G.pmax)ch.push(['w','Pa/m alto']);
+    if(s.shape!=='round'){const ar=Math.max(num(s.w),num(s.h))/Math.max(1,Math.min(num(s.w),num(s.h)));if(ar>4)ch.push(['w',`Proporção ${fmt(ar,1)}:1`])}
+    if(o.Re>0&&o.Re<4000)ch.push(['w','Transição/laminar']);
+    if(!(num(s.L)>0))ch.push(['w','sem comprimento']);
+    if(s.src)ch.push(['a',s.src]);
+    if(!s.inc)ch.push(['','fora do total']);if(!ch.length&&o.V>0)ch.push(['g','OK']);
+    el.querySelector('[data-r=chips]').innerHTML=ch.map(c=>`<span class="chip ${c[0]}">${esc(c[1])}</span>`).join('');
+    el.querySelector('[data-r=res]').innerHTML=[['D equivalente',fmt(o.deq,0)+' mm'],['Velocidade',fmt(o.V)+' m/s'],['Vel. na seção',fmt(o.Va)+' m/s'],['Pressão dinâmica',fmt(o.Pva,1)+' Pa'],['Reynolds',fmt(o.Re,0)],['Fator f',fmt(o.f,5)],['Perda unitária',fmt(o.pa,3)+' Pa/m'],['Atrito'+(o.k>1?` (×${fmt(o.k,2)})`:''),fmt(o.fr)+' Pa'],['Conexões ΣC='+fmt(o.sumC,2),fmt(o.ft)+' Pa'],['Perdas fixas',fmt(o.fx,1)+' Pa']].map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');
+    el.querySelectorAll('[data-f]').forEach(fe=>{const f=s.fits.find(z=>z.id===fe.dataset.f);if(f)fe.querySelector('[data-r=fp]').textContent=fmt(num(f.c)*num(f.n||1)*o.Pva,1)+' Pa'});
+  });
+  const {T,F,C,X,Qmax}=totals();
+  $('#total').innerHTML=`${fmt(T,1)}<small>Pa</small>`;
+  $('#totkv').innerHTML=`<span><b>${fmt(T/9.80665,2)} mmca</b></span><span><b>${fmt(T/249.089,3)} inH₂O</b></span><span>Atrito <b>${fmt(F,1)} Pa</b></span><span>Conexões <b>${fmt(C,1)} Pa</b></span><span>Fixas <b>${fmt(X,1)} Pa</b></span><span>Vazão máx. <b>${fmt(Qmax,0)} m³/h</b></span>`;
+  const inc=R.filter(x=>x[0].inc),mx=Math.max(1e-9,...inc.map(x=>x[1].tot));
+  $('#stack').innerHTML=T>0?inc.map(([s,o,i])=>`<i style="width:${o.tot/T*100}%;background:${COLORS[i%COLORS.length]}" title="${esc(s.name)}: ${fmt(o.tot,1)} Pa"></i>`).join(''):'';
+  $('#bars').innerHTML=inc.map(([s,o,i])=>`<div class="row"><span class="t" style="color:${COLORS[i%COLORS.length]};font-weight:600">${esc(s.name)}</span><span class="bar" style="width:${o.tot/mx*100}%"><i style="width:${o.tot?o.fr/o.tot*100:0}%;background:#06a3c4"></i><i style="width:${o.tot?o.ft/o.tot*100:0}%;background:#ff2e7e"></i><i style="width:${o.tot?o.fx/o.tot*100:0}%;background:#8f6bff"></i></span><span class="v">${fmt(o.tot,1)} Pa</span></div>`).join('')||'<span class="hint">Sem trechos no total.</span>';
+  save();if(!$('#v-rel').hidden)report();if(!$('#v-quant').hidden)renderQuant();
+}
+const secOf=el=>P.secs.find(s=>s.id===el.closest('.sec').dataset.id);
+$('#secs').addEventListener('input',e=>{const t=e.target,s=secOf(t);if(!s)return;
+  if(t.dataset.k){if(t.type==='checkbox')return;s[t.dataset.k]=t.dataset.k==='name'?t.value:(t.dataset.k==='eps'&&t.value===''?'':num(t.value));refresh();fillSecSelects()}
+  if(t.dataset.fk&&t.tagName==='INPUT'){const f=s.fits.find(z=>z.id===t.closest('[data-f]').dataset.f);f[t.dataset.fk]=num(t.value);refresh()}
+  if(t.dataset.xk&&t.tagName==='INPUT'){const f=s.fixed.find(z=>z.id===t.closest('[data-x]').dataset.x);f[t.dataset.xk]=num(t.value);refresh()}
+});
+$('#secs').addEventListener('focusin',e=>{if(e.target.matches('input,select'))snap()});
+$('#secs').addEventListener('change',e=>{const t=e.target,s=secOf(t);if(!s)return;
+  if(t.type==='checkbox'){snap();s[t.dataset.k]=t.checked;render();return}
+  if(t.dataset.fk==='t'){const f=s.fits.find(z=>z.id===t.closest('[data-f]').dataset.f),p=FITS.find(x=>x[0]===t.value);f.t=t.value;if(p&&p[0]!=='Personalizado')f.c=p[1];render()}
+  if(t.dataset.xk==='t'){const f=s.fixed.find(z=>z.id===t.closest('[data-x]').dataset.x),p=FIXED.find(x=>x[0]===t.value);f.t=t.value;if(p&&p[1])f.pa=p[1];render()}
+});
+$('#secs').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const s=secOf(b),i=P.secs.indexOf(s),a=b.dataset.a;
+  if(a!=='tog')snap();
+  if(a==='tog')s.open=!s.open;
+  if(a==='shape')s.shape=b.dataset.v;
+  if(a==='addfit')s.fits.push({id:uid(),t:FITS[0][0],c:FITS[0][1],n:1});
+  if(a==='delfit')s.fits=s.fits.filter(f=>f.id!==b.closest('[data-f]').dataset.f);
+  if(a==='addfix')s.fixed.push({id:uid(),t:FIXED[0][0],pa:FIXED[0][1],n:1});
+  if(a==='delfix')s.fixed=s.fixed.filter(f=>f.id!==b.closest('[data-x]').dataset.x);
+  if(a==='up'&&i>0)[P.secs[i-1],P.secs[i]]=[P.secs[i],P.secs[i-1]];
+  if(a==='down'&&i<P.secs.length-1)[P.secs[i+1],P.secs[i]]=[P.secs[i],P.secs[i+1]];
+  if(a==='dup'){const c=JSON.parse(JSON.stringify(s));c.id=uid();c.name=s.name+' (cópia)';c.fits.forEach(f=>f.id=uid());c.fixed.forEach(f=>f.id=uid());P.secs.splice(i+1,0,c)}
+  if(a==='del'){P.secs.splice(i,1);toast('Trecho excluído – use Desfazer se precisar')}
+  render();
+});
+$('#add').addEventListener('click',()=>{snap();const last=P.secs[P.secs.length-1];const n=String.fromCharCode(65+P.secs.length%26);P.secs.forEach(s=>s.open=false);P.secs.push(newSec({name:n,q:last?last.q:1000,w:last?last.w:400,h:last?last.h:300}));render();$(`.sec:last-child input[data-k=q]`)?.focus()});
+$('#undo').addEventListener('click',()=>{if(!hist.length){toast('Nada para desfazer');return}P=JSON.parse(hist.pop());fixQ();syncGlobals();render()});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!e.target.matches('input,textarea')){e.preventDefault();$('#undo').click()}});
+
+/* ---------- exportar / abrir ---------- */
+$('#copytsv').addEventListener('click',async()=>{const G=P.G;const h=['Trecho','Vazão m³/h','Formato','W/D mm','H mm','Deq mm','L m','V m/s','Pv Pa','Re','f','Pa/m','Atrito Pa','ΣC','Conexões Pa','Fixas Pa','Total Pa'];
+  const rows=P.secs.map(s=>{const o=calc(s,G);return[s.name,o.q,s.shape,s.shape==='round'?s.d:s.w,s.shape==='round'?'':s.h,o.deq.toFixed(1),s.L,o.V.toFixed(2),o.Pva.toFixed(2),Math.round(o.Re),o.f.toFixed(5),o.pa.toFixed(3),o.fr.toFixed(2),o.sumC.toFixed(2),o.ft.toFixed(2),o.fx.toFixed(2),o.tot.toFixed(2)].map(x=>String(x).replace('.',',')).join('\t')});
+  const txt=[h.join('\t'),...rows].join('\n');try{await navigator.clipboard.writeText(txt);toast('Tabela copiada – cole no Excel')}catch(e){openDlg(txt,'Copie a tabela','Selecione e copie o texto abaixo, depois cole no Excel.',false)}});
+function openDlg(txt,t,h,canOpen){$('#dlg-t').textContent=t;$('#dlg-h').textContent=h;$('#dlg-x').value=txt;$('#dlg-ok').hidden=!canOpen;$('#dlg-file').parentElement.hidden=!canOpen;$('#dlg').showModal()}
+$('#io').addEventListener('click',()=>openDlg(JSON.stringify(P,null,1),'Salvar / abrir projeto','Copie o texto abaixo para guardar o projeto, ou cole um texto salvo (ou escolha um arquivo) e toque em Abrir.',true));
+$('#dlg-copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#dlg-x').value);toast('Copiado')}catch(e){$('#dlg-x').select();toast('Selecionado – copie manualmente')}});
+$('#dlg-x-close').addEventListener('click',()=>$('#dlg').close());
+$('#dlg-file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>$('#dlg-x').value=t)});
+function openProj(n){if(!n||!n.secs||!n.G)throw 0;snap();P=n;fixQ();syncGlobals();render()}
+$('#dlg-ok').addEventListener('click',()=>{try{openProj(JSON.parse($('#dlg-x').value));$('#dlg').close();toast('Projeto aberto')}catch(e){toast('Texto inválido')}});
+$('#newp').addEventListener('click',()=>$('#cnf').showModal());
+$('#cnf-no').addEventListener('click',()=>$('#cnf').close());
+$('#cnf-ok').addEventListener('click',()=>{snap();P={name:'Novo projeto',G:{...P.G},Q:{...P.Q},secs:[newSec({name:'A'})]};syncGlobals();render();$('#cnf').close()});
+
+/* ---------- abas ---------- */
+const TABS=['ler','projeto','quant','dim','tools','rel','ref'];
+function showTab(t){if(!TABS.includes(t))t='ler';$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('section[id^=v-]').forEach(s=>s.hidden=s.id!=='v-'+t);if(t==='dim')sizing();if(t==='tools')tools();if(t==='rel')report();if(t==='quant')renderQuant()}
+const go=t=>{location.hash=t;showTab(t)};
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)});
+addEventListener('hashchange',()=>showTab(location.hash.slice(1)));
+
+/* ---------- dimensionamento ---------- */
+const STD=[80,100,125,150,160,200,250,300,315,350,400,450,500,550,600,650,700,750,800,900,1000,1100,1200,1250,1400,1500,1600];
+function ductPerf(q,deq,area){const G=P.G,D=deq/1000,V=q/3600/(Math.PI*D*D/4),Re=D*V/nu(G.T),f=fric(Re,G.eps,deq);return{V,Va:q/3600/area,pa:f/D*rho(G.T)*V*V/2}}
+function sizeRound(q,ok){let lo=20,hi=5000;for(let i=0;i<60;i++){const m=(lo+hi)/2,p=ductPerf(q,m,Math.PI*(m/1000)**2/4);ok(p)?hi=m:lo=m}const std=STD.find(d=>d>=hi)||Math.ceil(hi/50)*50;return{hi,std,p:ductPerf(q,std,Math.PI*(std/1000)**2/4)}}
+function sizeRect(q,ok,step,hmax){const rows=[];
+  for(let H=Math.max(100,step*2);H<=Math.min(1500,hmax||1500);H+=step){let W=null;
+    for(let w=H;w<=Math.min(H*6,3000);w+=step){if(ok(ductPerf(q,deqRect(w,H),w*H/1e6))){W=w;break}}
+    if(W===null)continue;const p=ductPerf(q,deqRect(W,H),W*H/1e6),ar=W/H;
+    rows.push({W,H,ar,p,per:2*(W+H)});if(ar<=1.0001&&rows.length>3)break}
+  const good=rows.filter(r=>r.ar<=4),best=good.reduce((a,b)=>!a||b.per<a.per?b:a,null)||rows[0]||null;return{rows,best}}
+function sizing(){
+  const q=num($('#d-q').value),crit=$('#d-crit').value,alvo=num($('#d-alvo').value),step=num($('#d-step').value);
+  $('#d-lbl').firstChild.textContent=crit==='pa'?'Alvo (Pa/m)':'Alvo (m/s)';
+  if(!(q>0&&alvo>0)){$('#d-round').textContent='–';$('#d-tab').innerHTML='';return}
+  const ok=p=>crit==='pa'?p.pa<=alvo:p.Va<=alvo;
+  const R=sizeRound(q,ok);
+  $('#d-round').textContent=`Ø ${R.std} mm`;
+  $('#d-roundinfo').innerHTML=`Diâmetro teórico ${fmt(R.hi,0)} mm → comercial ${R.std} mm: ${fmt(R.p.V)} m/s, ${fmt(R.p.pa,3)} Pa/m. <button class="sm" id="d-useR">Usar no projeto</button>`;
+  $('#d-useR').onclick=()=>useSize({shape:'round',d:R.std});
+  const {rows,best}=sizeRect(q,ok,step);
+  $('#d-tab').innerHTML=`<thead><tr><th>W × H (mm)</th><th>Proporção</th><th>V seção m/s</th><th>Pa/m</th><th></th></tr></thead><tbody>${rows.slice(0,14).map((r,i)=>`<tr class="${r===best?'best':''}"><td>${r.W} × ${r.H}</td><td>${fmt(r.ar,1)}:1</td><td>${fmt(r.p.Va)}</td><td>${fmt(r.p.pa,3)}</td><td><button class="sm" data-use="${i}">Usar</button></td></tr>`).join('')}</tbody>`;
+  $$('#d-tab [data-use]').forEach(b=>b.onclick=()=>{const r=rows[+b.dataset.use];useSize({shape:'rect',w:r.W,h:r.H})});
+}
+function useSize(o){snap();P.secs.forEach(s=>s.open=false);P.secs.push(newSec(Object.assign({name:String.fromCharCode(65+P.secs.length%26),q:num($('#d-q').value)},o)));render();go('projeto');toast('Trecho adicionado ao projeto')}
+['#d-q','#d-alvo'].forEach(s=>$(s).addEventListener('input',sizing));['#d-crit','#d-step'].forEach(s=>$(s).addEventListener('change',()=>{if(s==='#d-crit')$('#d-alvo').value=$('#d-crit').value==='pa'?1:6;sizing()}));
+
+/* ---------- ferramentas ---------- */
+const HW=[0.25,0.5,0.75,1,1.5,2,3,4,5,6,8],RW=[0.5,0.75,1,1.5,2];
+const CR31=[[1.53,1.38,1.29,1.18,1.06,1,1,1.06,1.12,1.16,1.18],[0.57,0.52,0.48,0.44,0.4,0.39,0.39,0.4,0.42,0.43,0.44],[0.27,0.25,0.23,0.21,0.19,0.18,0.18,0.19,0.2,0.27,0.21],[0.22,0.2,0.19,0.17,0.15,0.14,0.14,0.15,0.16,0.17,0.17],[0.2,0.18,0.16,0.15,0.14,0.13,0.13,0.14,0.14,0.15,0.15]];
+const KANG=[[0,0],[20,0.31],[30,0.45],[45,0.6],[60,0.78],[75,0.9],[90,1],[110,1.13],[130,1.2],[150,1.28],[180,1.4]];
+const DHW=[0.12,0.25,1,2],DANG=[0,10,20,30,40,50,60,65,70],DC=[[0.04,0.3,1.1,3,8,23,60,100,190],[0.08,0.33,1.18,3.3,9,26,70,128,210],[0.08,0.33,1.18,3.3,9,26,70,128,210],[0.13,0.35,1.25,3.6,10,29,80,155,230]];
+const lerp1=(xs,ys,x)=>{if(x<=xs[0])return ys[0];if(x>=xs[xs.length-1])return ys[ys.length-1];let i=0;while(x>xs[i+1])i++;return ys[i]+(ys[i+1]-ys[i])*(x-xs[i])/(xs[i+1]-xs[i])};
+$('#c-a').innerHTML=KANG.slice(1).map(k=>`<option${k[0]===90?' selected':''}>${k[0]}</option>`).join('');
+$('#m-a').innerHTML=DANG.map(a=>`<option>${a}</option>`).join('');
+let toolC={c:0,m:0},toolT={c:'',m:''};
+function tools(){
+  const r=num($('#c-r').value),w=num($('#c-w').value),h=num($('#c-h').value),a=num($('#c-a').value);
+  if(w>0&&h>0){const rw=r/w,hw=h/w,row=CR31.map(rr=>lerp1(HW,rr,hw)),cp=lerp1(RW,row,rw),k=lerp1(KANG.map(x=>x[0]),KANG.map(x=>x[1]),a);toolC.c=+(cp*k).toFixed(3);toolT.c=`Curva CR3-1 ${a}° r/W=${fmt(rw,2)}`;
+    $('#c-out').textContent='C = '+fmt(cp*k,3);$('#c-info').textContent=`r/W = ${fmt(rw,3)} · H/W = ${fmt(hw,3)} · C' (90°) = ${fmt(cp,3)} · Kθ = ${fmt(k,2)}`+(rw<0.5||rw>2?' · fora da tabela (0,5–2), valor no limite':'')}
+  const mw=num($('#m-w').value),mh=num($('#m-h').value),ma=num($('#m-a').value);
+  if(mw>0){const hw=mh/mw,col=DANG.indexOf(ma),c=lerp1(DHW,DC.map(rr=>rr[col]),hw);toolC.m=c;toolT.m=`Damper CR9-1 ${ma}°`;$('#m-out').textContent='C = '+fmt(c,2);$('#m-info').textContent=`H/W = ${fmt(hw,3)} · interpolado na tabela da planilha`}
+  const le=num($('#f-le').value),li=num($('#f-li').value),d=num($('#f-d').value),k=pdcf(le,li,d);
+  $('#f-out').textContent='PDCF = '+fmt(k,2);$('#f-info').textContent=`Compressão ${fmt(le>0?(le-li)/le*100:0,1)} % → o atrito do flexível fica ${fmt(k,2)}× o de um duto esticado.`;
+  const q=num($('#u-q').value),p=num($('#u-p').value);
+  $('#u-out').innerHTML=`<span><b>${fmt(q/3.6,1)} L/s</b></span><span><b>${fmt(q/3600,4)} m³/s</b></span><span><b>${fmt(q*0.588578,0)} CFM</b></span><span><b>${fmt(p/9.80665,2)} mmca</b></span><span><b>${fmt(p/249.089,3)} inH₂O</b></span>`;
+}
+$('#v-tools').addEventListener('input',tools);$('#v-tools').addEventListener('change',tools);
+function fillSecSelects(){const o=P.secs.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');['#c-sec','#m-sec'].forEach(s=>{const v=$(s).value;$(s).innerHTML=o||'<option>Sem trechos</option>';if(v)$(s).value=v})}
+$$('[data-apply]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.apply,s=P.secs.find(x=>x.id===$('#'+k+'-sec').value);if(!s){toast('Crie um trecho primeiro');return}snap();s.fits.push({id:uid(),t:'Personalizado',c:toolC[k],n:1,note:toolT[k]});render();toast(`C = ${fmt(toolC[k],3)} adicionado em ${s.name}`)}));
+
+/* ---------- referência ---------- */
+$('#r-vel').innerHTML=VEL.map(v=>`<tr><td>${esc(v[0])}</td><td>${esc(v[1])}</td></tr>`).join('');
+$('#r-fit').innerHTML=FITS.filter(f=>f[0]!=='Personalizado').map(f=>`<tr><td>${esc(f[0])}</td><td>${fmt(f[1],2)}</td></tr>`).join('');
+const gaRows=(arr,lbl)=>arr.map((g,i)=>`<tr><td>${lbl} ${i?'de '+(arr[i-1][0]+1)+' ':''}${g[0]<1e8?'até '+g[0]+' mm':'acima'}</td><td>${g[1]} (${fmt(g[2],2)} mm)</td><td>${fmt(kgm2(g[2]),2)}</td></tr>`).join('');
+$('#r-ga').innerHTML=gaRows(GA,'Retangular')+gaRows(GR,'Circular');
+
+/* ---------- quantitativos ---------- */
+function gauge(s,big){const t=s.shape==='round'?GR:GA;return t.find(g=>big<=g[0])}
+function quant(){
+  const Q=P.Q,perda=num(Q.perda)/100,G=P.G;
+  const secs=P.secs.map(s=>{const g=geom(s),L=num(s.L),o=calc(s,G);
+    if(s.flex)return{s,o,L,per:g.per,area:0,ga:null,kg:0,iso:0,flex:true};
+    const ga=gauge(s,g.big),area=g.per*L,kg=area*kgm2(ga[2])*(1+perda),iso=(s.iso||Q.isoall)?area:0;
+    return{s,o,L,per:g.per,area,ga,kg,iso,flex:false}});
+  const byG={};secs.filter(x=>!x.flex&&x.area>0).forEach(x=>{const k=x.ga[1];byG[k]=byG[k]||{g:x.ga,area:0,kg:0};byG[k].area+=x.area;byG[k].kg+=x.kg});
+  const rnd={},flx={};secs.forEach(x=>{if(x.s.shape!=='round')return;const k=num(x.s.d),m=x.flex?flx:rnd;m[k]=(m[k]||0)+x.L});
+  const fits={},term={};P.secs.forEach(s=>{s.fits.forEach(f=>{const k=f.note||f.t;fits[k]=(fits[k]||0)+num(f.n||1)});s.fixed.forEach(f=>{term[f.t]=(term[f.t]||0)+num(f.n||1)})});
+  const rigL=secs.filter(x=>!x.flex).reduce((t,x)=>t+x.L,0);
+  const sup=num(Q.sup)>0?Math.ceil(rigL/num(Q.sup)):0;
+  const pcs=num(Q.pc)>0?secs.filter(x=>!x.flex).reduce((t,x)=>t+Math.ceil(x.L/num(Q.pc)),0):0;
+  const area=secs.reduce((t,x)=>t+x.area,0),kg=secs.reduce((t,x)=>t+x.kg,0),iso=secs.reduce((t,x)=>t+x.iso,0);
+  const {T,Qmax}=totals(),eq=(P.imp&&P.imp.equipamentos)||[];
+  const qfan=Math.max(Qmax,...eq.map(e=>num(e.vazao_m3h)),0),pfan=T*(1+num(Q.fs)/100);
+  return{secs,byG,rnd,flx,fits,term,rigL,sup,pcs,area,kg,iso,perda,T,qfan,pfan}
+}
+function renderQuant(){
+  const q=quant();
+  $('#q-fan').innerHTML=`${fmt(q.qfan,0)}<small>m³/h</small>`;
+  $('#q-fankv').innerHTML=`<span>Pressão estática <b>${fmt(q.pfan,0)} Pa</b></span><span><b>${fmt(q.pfan/9.80665,1)} mmca</b></span><span>Rede <b>${fmt(q.T,1)} Pa</b> + ${fmt(num(P.Q.fs),0)} %</span>`;
+  $('#q-kg').innerHTML=`${fmt(q.kg,0)}<small>kg</small>`;
+  $('#q-kgkv').innerHTML=`<span>Área <b>${fmt(q.area*(1+q.perda),1)} m²</b></span><span>Duto rígido <b>${fmt(q.rigL,1)} m</b></span><span>Suportes <b>${q.sup}</b></span><span>Peças <b>${q.pcs}</b></span>`;
+  $('#q-iso').innerHTML=`${fmt(q.iso*(1+q.perda),1)}<small>m²</small>`;
+  $('#q-isokv').innerHTML=`<span>${q.iso>0?'Com '+fmt(num(P.Q.perda),0)+' % de perdas':'Marque "Isolado" nos trechos ou "Isolar todos"'}</span>`;
+  const G=Object.values(q.byG).sort((a,b)=>a.g[2]-b.g[2]);
+  $('#q-gauge').innerHTML=`<thead><tr><th>Bitola</th><th>Espessura</th><th>Área m²</th><th>Com perdas m²</th><th>Peso kg</th></tr></thead><tbody>${G.map(x=>`<tr><td>${x.g[1]}</td><td>${fmt(x.g[2],2)} mm</td><td>${fmt(x.area,2)}</td><td>${fmt(x.area*(1+q.perda),2)}</td><td>${fmt(x.kg,1)}</td></tr>`).join('')||'<tr><td colspan="5">Sem dutos rígidos.</td></tr>'}${G.length?`<tr><td><b>Total</b></td><td></td><td><b>${fmt(q.area,2)}</b></td><td><b>${fmt(q.area*(1+q.perda),2)}</b></td><td><b>${fmt(q.kg,1)}</b></td></tr>`:''}</tbody>`;
+  const rr=[...Object.entries(q.rnd).map(([d,L])=>['Circular rígido',d,L]),...Object.entries(q.flx).map(([d,L])=>['Flexível',d,L])];
+  $('#q-round').innerHTML=`<thead><tr><th>Tipo</th><th>Ø mm</th><th>Comprimento m</th></tr></thead><tbody>${rr.map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td>${fmt(r[2],2)}</td></tr>`).join('')||'<tr><td colspan="3">Nenhum duto circular ou flexível.</td></tr>'}</tbody>`;
+  const ent=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]);
+  $('#q-fit').innerHTML=`<thead><tr><th>Item</th><th>Qtd</th></tr></thead><tbody>${ent(q.fits).map(([k,n])=>`<tr><td style="white-space:normal">${esc(k)}</td><td>${fmt(n,0)}</td></tr>`).join('')}<tr><td>Suportes (1 a cada ${fmt(num(P.Q.sup),1)} m)</td><td>${q.sup}</td></tr><tr><td>Juntas / flanges (peças de ${fmt(num(P.Q.pc),2)} m)</td><td>${q.pcs}</td></tr></tbody>`;
+  $('#q-term').innerHTML=`<thead><tr><th>Item</th><th>Qtd</th></tr></thead><tbody>${ent(q.term).map(([k,n])=>`<tr><td style="white-space:normal">${esc(k)}</td><td>${fmt(n,0)}</td></tr>`).join('')||'<tr><td colspan="2">Nenhum terminal nos trechos.</td></tr>'}</tbody>`;
+  $('#q-sec').innerHTML=`<thead><tr><th>Trecho</th><th>Seção mm</th><th>L m</th><th>Perímetro m</th><th>Área m²</th><th>Bitola</th><th>Peso kg</th><th>Isol. m²</th><th>V m/s</th><th>Perda Pa</th></tr></thead><tbody>${q.secs.map(x=>`<tr><td>${esc(x.s.name)}</td><td>${dimTxt(x.s)}${x.flex?' flex.':''}</td><td>${fmt(x.L)}</td><td>${fmt(x.per,3)}</td><td>${fmt(x.area,2)}</td><td>${x.ga?x.ga[1]:'–'}</td><td>${fmt(x.kg,1)}</td><td>${fmt(x.iso,2)}</td><td>${fmt(x.o.V)}</td><td>${fmt(x.o.tot,1)}</td></tr>`).join('')}</tbody>`;
+  const im=P.imp;$('#q-lidobox').hidden=!im;
+  if(im){const T=im.terminais||[],E=im.equipamentos||[];
+    $('#q-lido').innerHTML=`<p class="hint">Arquivo: ${esc((im.arquivos||[]).join(', '))} · lido em ${esc(im.data||'')}</p>
+    ${E.length?`<h3 style="margin:10px 0 4px">Equipamentos</h3><div class="scroll"><table><thead><tr><th>Tag</th><th>Descrição</th><th>Vazão m³/h</th><th>Pressão Pa</th></tr></thead><tbody>${E.map(e=>`<tr><td>${esc(e.tag)}</td><td style="text-align:left;white-space:normal">${esc(e.descricao)}</td><td>${e.vazao_m3h!=null?fmt(num(e.vazao_m3h),0):'–'}</td><td>${e.pressao_Pa!=null?fmt(num(e.pressao_Pa),0):'–'}</td></tr>`).join('')}</tbody></table></div>`:''}
+    ${T.length?`<h3 style="margin:14px 0 4px">Terminais</h3><div class="scroll"><table><thead><tr><th>Tipo</th><th>Modelo</th><th>Dimensão</th><th>Vazão m³/h</th><th>Qtd</th></tr></thead><tbody>${T.map(t=>`<tr><td>${esc(t.tipo)}</td><td style="text-align:left">${esc(t.modelo||'')}</td><td>${esc(t.dimensao||'')}</td><td>${t.vazao_m3h!=null?fmt(num(t.vazao_m3h),0):'–'}</td><td>${fmt(num(t.qtd||1),0)}</td></tr>`).join('')}<tr><td><b>Total</b></td><td></td><td></td><td></td><td><b>${fmt(T.reduce((a,t)=>a+num(t.qtd||1),0),0)}</b></td></tr></tbody></table></div>`:''}
+    ${(im.pendencias||[]).length?`<h3 style="margin:14px 0 4px">Pendências da leitura</h3><ul class="pend">${im.pendencias.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}`}
+}
+[['perda','q-perda'],['fs','q-fs'],['sup','q-sup'],['pc','q-pc']].forEach(([k,id])=>$('#'+id).addEventListener('input',e=>{P.Q[k]=num(e.target.value);save();renderQuant()}));
+$('#q-isoall').addEventListener('change',e=>{P.Q.isoall=e.target.checked;save();renderQuant()});
+$('#q-csv').addEventListener('click',()=>{const q=quant(),c=v=>typeof v==='number'?String(+v.toFixed(3)).replace('.',','):'"'+String(v).replace(/"/g,'""')+'"';
+  const L=[['Trecho','Seção mm','Flexível','L m','Perímetro m','Área m²','Bitola','Peso kg (c/ perdas)','Isolamento m²']];
+  q.secs.forEach(x=>L.push([x.s.name,dimTxt(x.s),x.flex?'Sim':'Não',x.L,x.per,x.area,x.ga?x.ga[1]:'',x.kg,x.iso]));
+  L.push([],['Bitola','Área m²','Área c/ perdas m²','Peso kg']);Object.values(q.byG).forEach(x=>L.push([x.g[1],x.area,x.area*(1+q.perda),x.kg]));
+  L.push([],['Item','Qtd']);Object.entries(q.fits).forEach(e=>L.push(e));Object.entries(q.term).forEach(e=>L.push(e));L.push(['Suportes',q.sup],['Juntas/flanges',q.pcs]);
+  Object.entries(q.rnd).forEach(([d,l])=>L.push(['Duto circular Ø'+d+' (m)',l]));Object.entries(q.flx).forEach(([d,l])=>L.push(['Duto flexível Ø'+d+' (m)',l]));
+  L.push([],['Ventilador m³/h',q.qfan],['Pressão estática Pa',q.pfan]);
+  download('﻿'+L.map(r=>r.map(c).join(';')).join('\r\n'),fname('csv').replace('perda_de_carga','quantitativos'),'text/csv;charset=utf-8')});
+
+/* ---------- leitura de projeto ---------- */
+let SAMPLE=null,SIMG=false,MAXIMG=8,DLS=null;
+const FILES=[];let IMP=null,LASTIMGS=[],LASTMSGS=null,BUSY=false;
+function capInit(tries=0){
+  if(!(window.claude&&window.claude.use)){if(tries<20)setTimeout(()=>capInit(tries+1),250);else capNote();return}
+  try{claude.use('sample').then(async s=>{SAMPLE=s;if(s){try{const l=await s.limits();SIMG=!!(l&&l.images);if(l&&typeof l.images==='number')MAXIMG=Math.max(1,l.images);if(l&&l.maxImages)MAXIMG=l.maxImages}catch(e){}}capNote()}).catch(capNote)}catch(e){capNote()}
+  try{claude.use('downloads').then(d=>{DLS=d}).catch(()=>{})}catch(e){}
+}
+function capNote(){$('#capnote').textContent=SAMPLE?(SIMG?'A leitura usa o Claude; na primeira vez ele pede sua permissão.':'A leitura usa o Claude, mas imagens não estão liberadas aqui: PDFs serão lidos só pelo texto.'):'Leitura automática indisponível aqui (abra o app pelo Claude). Planilhas (.xlsx/.csv) e projetos (.json) ainda podem ser importados.';updGo()}
+const LIB={pdf:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',pdfw:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',xlsx:'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'};
+const loaded={};
+const loadScript=src=>loaded[src]||(loaded[src]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{delete loaded[src];no(new Error('Falha ao carregar '+src))};document.head.appendChild(s)}));
+const kind=f=>{const e=(f.name.split('.').pop()||'').toLowerCase();return e==='pdf'?'pdf':['png','jpg','jpeg','webp'].includes(e)?'img':e==='dxf'?'dxf':e==='dwg'?'dwg':['xlsx','xls','xlsm','csv'].includes(e)?'xls':e==='json'?'json':'?'};
+const KN={pdf:'PDF',img:'Imagem',dxf:'DXF',dwg:'DWG',xls:'Planilha',json:'Projeto','?':'?'};
+function addFiles(list){
+  for(const f of list){const k=kind(f);
+    if(k==='dwg'){toast('DWG não pode ser lido no navegador: exporte como PDF ou DXF');continue}
+    if(k==='?'){toast('Formato não suportado: '+f.name);continue}
+    if(k==='json'){f.text().then(t=>{try{openProj(JSON.parse(t));go('projeto');toast('Projeto aberto')}catch(e){toast('JSON não é um projeto deste app')}});continue}
+    FILES.push(f)}
+  renderFiles();
+}
+function renderFiles(){$('#flist').innerHTML=FILES.map((f,i)=>`<div class="file"><span>${esc(f.name)}</span><span class="chip">${KN[kind(f)]}</span><span class="hint">${fmt(f.size/1048576,1)} MB</span><button class="sm ghost" data-rm="${i}" aria-label="Remover">✕</button></div>`).join('');$('#fclr').hidden=!FILES.length;updGo()}
+function updGo(){const onlyXls=FILES.length&&FILES.every(f=>kind(f)==='xls');$('#go').disabled=BUSY||!FILES.length||(!SAMPLE&&!onlyXls);$('#go').textContent=SAMPLE?'Ler projeto':'Importar planilha'}
+$('#flist').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){FILES.splice(+b.dataset.rm,1);renderFiles()}});
+$('#fclr').addEventListener('click',()=>{FILES.length=0;renderFiles();$('#thumbs').innerHTML=''});
+$('#fin').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});
+const dz=$('#drop');
+['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('over')}));
+dz.addEventListener('drop',e=>addFiles(e.dataTransfer.files));
+document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',e=>{if(!e.target.closest('#drop'))e.preventDefault()});
+const prog=(m,err)=>{const p=$('#prog');p.hidden=!m;p.textContent=m||'';p.classList.toggle('err',!!err)};
+
+async function toJpeg(src,maxSide){const bmp=src instanceof Blob?await createImageBitmap(src):src;const sc=Math.min(1,maxSide/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',0.86))}
+async function readPDF(f,maxPg){
+  await loadScript(LIB.pdf);await loadScript(LIB.pdfw);
+  const lib=window.pdfjsLib;lib.GlobalWorkerOptions.workerSrc=LIB.pdfw;
+  const doc=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;
+  const n=Math.min(doc.numPages,maxPg),imgs=[],txt=[];
+  for(let i=1;i<=n;i++){prog(`Abrindo ${f.name}: página ${i} de ${n}…`);
+    const pg=await doc.getPage(i),v0=pg.getViewport({scale:1}),sc=Math.min(5,2400/Math.max(v0.width,v0.height)),vp=pg.getViewport({scale:sc});
+    if(SIMG){const c=document.createElement('canvas');c.width=Math.floor(vp.width);c.height=Math.floor(vp.height);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:vp}).promise;imgs.push(await new Promise(r=>c.toBlob(r,'image/jpeg',0.86)))}
+    const tc=await pg.getTextContent();const t=tc.items.filter(it=>it.str&&it.str.trim()).map(it=>`${Math.round(it.transform[4])},${Math.round(it.transform[5])} ${it.str.trim()}`).join('\n');
+    txt.push(`--- ${f.name} · página ${i} (${Math.round(v0.width)}×${Math.round(v0.height)} pt) ---\n`+(t.slice(0,14000)||'(sem texto: página só com desenho)'))}
+  return{imgs,txt:txt.join('\n'),extra:doc.numPages>n?`${f.name}: só as ${n} primeiras de ${doc.numPages} páginas foram lidas.`:''}
+}
+function parseDXF(t){
+  const L=t.split(/\r?\n/),ents=[];let sec='',cur=null,poly=null,units=0,prev='';
+  for(let i=0;i+1<L.length;i+=2){const c=L[i].trim(),v=L[i+1].trim();
+    if(c==='0'){if(cur&&sec==='ENTITIES'&&cur.type!=='VERTEX'&&cur.type!=='SEQEND')ents.push(cur);
+      if(cur&&cur.type==='VERTEX'&&poly)poly.verts.push([cur.x,cur.y]);
+      if(v==='SECTION'){cur=null;continue}if(v==='ENDSEC'){sec='';cur=null;continue}
+      cur={type:v,layer:'0',verts:[],txt:''};if(v==='POLYLINE')poly=cur;if(v==='SEQEND')poly=null;continue}
+    if(prev==='SECTION'&&c==='2'){sec=v}
+    if(c==='9'&&v==='$INSUNITS'){units=parseInt(L[i+3])||0}
+    if(cur){if(c==='8')cur.layer=v;else if(c==='10'){cur.x=+v;if(cur.type==='LWPOLYLINE')cur.verts.push([+v,0])}else if(c==='20'){cur.y=+v;if(cur.type==='LWPOLYLINE'&&cur.verts.length)cur.verts[cur.verts.length-1][1]=+v}else if(c==='11')cur.x2=+v;else if(c==='21')cur.y2=+v;else if(c==='1'||c==='3')cur.txt+=v;else if(c==='2')cur.name=v;else if(c==='70')cur.flag=+v}
+    prev=c==='0'?v:prev}
+  if(cur&&sec==='ENTITIES')ents.push(cur);
+  const U={1:['pol',0.0254],4:['mm',0.001],5:['cm',0.01],6:['m',1]}[units]||['desconhecida',null];
+  const lay={},texts=[],blk={};const len=(a)=>{let s=0;for(let i=1;i<a.length;i++)s+=Math.hypot(a[i][0]-a[i-1][0],a[i][1]-a[i-1][1]);return s};
+  ents.forEach(e=>{const l=lay[e.layer]=lay[e.layer]||{n:0,len:0};
+    if(e.type==='LINE'){l.n++;l.len+=Math.hypot((e.x2||0)-(e.x||0),(e.y2||0)-(e.y||0))}
+    if(e.type==='LWPOLYLINE'||e.type==='POLYLINE'){l.n++;const v=e.verts.slice();if(e.flag&1&&v.length)v.push(v[0]);l.len+=len(v)}
+    if(['TEXT','MTEXT','ATTRIB','DIMENSION'].includes(e.type)&&e.txt){texts.push(`${e.layer} @${Math.round(e.x||0)},${Math.round(e.y||0)}: ${e.txt.replace(/\\P/g,' ').replace(/\\[A-Za-z][^;]*;/g,'').replace(/[{}]/g,'')}`)}
+    if(e.type==='INSERT'){const k=e.layer+' / '+(e.name||'?');blk[k]=(blk[k]||0)+1}});
+  return `Unidade do desenho: ${U[0]}${U[1]?` (1 unidade = ${U[1]} m)`:''}\nCamadas (linhas, comprimento total em unidades do desenho):\n${Object.entries(lay).filter(x=>x[1].n).map(([k,v])=>`${k}: ${v.n} linhas, ${Math.round(v.len)}`).join('\n')}\nBlocos inseridos (camada / bloco: qtd):\n${Object.entries(blk).map(([k,n])=>`${k}: ${n}`).join('\n')}\nTextos (camada @x,y: texto):\n${texts.slice(0,2500).join('\n')}`;
+}
+async function readXLS(f){await loadScript(LIB.xlsx);const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});return wb.SheetNames.map(n=>({name:n,rows:XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''})}))}
+function localTable(sheets){const out=[];
+  for(const sh of sheets){const R=sh.rows;const hi=R.findIndex(r=>r.some(c=>/vaz/i.test(String(c))));if(hi<0)continue;
+    const H=R[hi].map(c=>String(c).toLowerCase()),col=re=>H.findIndex(h=>re.test(h));
+    const ci={n:col(/trecho|nome|^id/),q:col(/vaz/),w:col(/larg|^w\b|base/),h:col(/alt|^h\b/),d:col(/di[aâ]m|ø/),L:col(/compr|^l\b|extens/)};
+    const cfm=/cfm/.test(H[ci.q]||''),ls=/l\/s/.test(H[ci.q]||'');
+    R.slice(hi+1).forEach((r,i)=>{const q=num(r[ci.q])*(cfm?1.699:ls?3.6:1);if(!(q>0))return;const d=ci.d>=0?num(r[ci.d]):0;
+      out.push({nome:ci.n>=0&&r[ci.n]!==''?String(r[ci.n]):String.fromCharCode(65+out.length%26),vazao_m3h:q,formato:d>0&&!(num(r[ci.w])>0)?'round':'rect',largura_mm:ci.w>=0?num(r[ci.w])||null:null,altura_mm:ci.h>=0?num(r[ci.h])||null:null,diametro_mm:d||null,comprimento_m:ci.L>=0?num(r[ci.L])||null:null,caminho_critico:true,origem:'lido',conexoes:[],terminais:[]})})}
+  return out}
+
+function buildPrompt(parts){
+  return `Você é engenheiro mecânico de HVAC com experiência em projetos de dutos (ABNT NBR 16401, SMACNA, ASHRAE). Leia o projeto de dutos de ar enviado (pranchas, plantas, cortes, legendas, tabelas, memoriais) e extraia os dados para cálculo de perda de carga e levantamento de quantitativos.
+
+Regras:
+- Unidades de saída: vazão em m³/h (CFM × 1,699; L/s × 3,6), seções em mm, comprimentos em m.
+- Um trecho é um segmento de duto com mesma vazão e mesma seção, entre derivações ou mudanças de seção. Use o nome da planta; se não houver, nomeie A, B, C… a partir do equipamento.
+- Seções: anotações como 600x400 (largura × altura) ou Ø350.
+- Comprimento: use cotas; se não houver, meça pela escala da prancha; se precisar estimar, marque origem "estimado".
+- Vazão: das anotações no duto ou da soma das vazões dos terminais a jusante.
+- Conexões de cada trecho: use exatamente um destes tipos: ${FITS.map(f=>f[0]).join(' | ')}.
+- Terminais e perdas fixas no fim do trecho: use exatamente um destes tipos: ${FIXED.map(f=>f[0]).join(' | ')}; informe qtd e, se houver na planta ou na tabela, a perda em Pa.
+- caminho_critico = true nos trechos que vão do equipamento até o terminal mais desfavorável (maior comprimento com mais conexões). Os demais false.
+- flexivel = true para duto flexível; isolado = true se a planta indicar isolamento térmico.
+- Liste em "terminais" todas as grelhas e difusores do desenho, agrupados por tipo/modelo/dimensão, e em "equipamentos" os equipamentos de ar (AHU, fancoil, ventilador, caixa de ventilação).
+- Não invente: valor que não aparece e não pode ser medido fica null, e o motivo vai em "pendencias". Registre premissas em "premissas".
+${$('#o-note').value.trim()?'- Observação do usuário: '+$('#o-note').value.trim()+'\n':''}
+Responda SOMENTE com um JSON válido, sem texto antes ou depois, neste formato:
+{"projeto":{"nome":"","cliente":"","sistema":"","escala":""},"temperatura_C":null,
+"trechos":[{"nome":"A","vazao_m3h":0,"formato":"rect|round|oval","largura_mm":null,"altura_mm":null,"diametro_mm":null,"comprimento_m":null,"flexivel":false,"isolado":false,"caminho_critico":true,"origem":"lido|estimado","conexoes":[{"tipo":"","qtd":1}],"terminais":[{"tipo":"","qtd":1,"perda_Pa":null}],"obs":""}],
+"terminais":[{"tipo":"","modelo":"","dimensao":"","vazao_m3h":null,"qtd":1}],
+"equipamentos":[{"tag":"","descricao":"","vazao_m3h":null,"pressao_Pa":null}],
+"premissas":[""],"pendencias":[""],"confianca":"alta|media|baixa"}
+
+Conteúdo extraído dos arquivos (textos de PDF vêm com a posição x,y em pontos na página; as imagens das páginas vão anexas na mesma ordem):
+${parts}`;
+}
+const parseJSON=t=>{let s=String(t||'').replace(/```json|```/g,'');const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a<0||b<a)throw new Error('O Claude não devolveu um JSON');return JSON.parse(s.slice(a,b+1))};
+const nn=v=>v===null||v===undefined||v===''?null:(num(v)||null);
+function normRes(r){r=r||{};r.trechos=(Array.isArray(r.trechos)?r.trechos:[]).map((t,i)=>{t=t||{};const d=nn(t.diametro_mm),w=nn(t.largura_mm);
+  return{nome:String(t.nome||String.fromCharCode(65+i%26)),vazao_m3h:nn(t.vazao_m3h),formato:['rect','round','oval'].includes(t.formato)?t.formato:(d&&!w?'round':'rect'),largura_mm:w,altura_mm:nn(t.altura_mm),diametro_mm:d,comprimento_m:nn(t.comprimento_m),flexivel:!!t.flexivel,isolado:!!t.isolado,caminho_critico:t.caminho_critico!==false,origem:t.origem==='estimado'?'estimado':(t.origem==='dimensionado'?'dimensionado':'lido'),conexoes:Array.isArray(t.conexoes)?t.conexoes.filter(Boolean):[],terminais:Array.isArray(t.terminais)?t.terminais.filter(Boolean):[],obs:t.obs?String(t.obs):''}});
+  ['terminais','equipamentos'].forEach(k=>r[k]=Array.isArray(r[k])?r[k].filter(Boolean):[]);
+  ['premissas','pendencias'].forEach(k=>r[k]=(Array.isArray(r[k])?r[k]:[]).filter(x=>x&&String(x).trim()).map(String));
+  r.projeto=r.projeto||{};return r}
+
+async function runRead(fix){
+  if(BUSY)return;BUSY=true;updGo();$('#rv-ask').disabled=true;
+  try{
+    if(!fix){
+      const maxPg=num($('#o-pg').value)||6,parts=[],imgs=[],extras=[];$('#thumbs').innerHTML='';
+      if(!SAMPLE){const sh=[];for(const f of FILES)sh.push(...await readXLS(f));const tr=localTable(sh);if(!tr.length)throw new Error('Não achei uma coluna de vazão na planilha');IMP=normRes({projeto:{nome:FILES[0].name.replace(/\.\w+$/,'')},trechos:tr,pendencias:['Importado sem IA: confira conexões e terminais.'],confianca:'media'});IMP.arquivos=FILES.map(f=>f.name);prog('');renderReview();return}
+      for(const f of FILES){const k=kind(f);
+        if(k==='pdf'){const r=await readPDF(f,maxPg);imgs.push(...r.imgs);parts.push(r.txt);if(r.extra)extras.push(r.extra)}
+        if(k==='img'){if(!SIMG)throw new Error('Imagens não estão liberadas para o Claude aqui; envie PDF com texto, DXF ou planilha.');imgs.push(await toJpeg(f,2400));parts.push(`--- ${f.name}: imagem anexa ---`)}
+        if(k==='dxf'){prog('Lendo o DXF…');parts.push(`--- ${f.name} (DXF) ---\n`+parseDXF(await f.text()).slice(0,60000))}
+        if(k==='xls'){prog('Lendo a planilha…');(await readXLS(f)).forEach(s=>parts.push(`--- ${f.name} · aba ${s.name} ---\n`+s.rows.filter(r=>r.some(c=>c!=='')).map(r=>r.join(';')).join('\n').slice(0,30000)))}}
+      if(imgs.length>MAXIMG){extras.push(`Só ${MAXIMG} imagens podem ir ao Claude por vez; as demais páginas foram lidas só pelo texto.`);imgs.length=MAXIMG}
+      LASTIMGS=imgs;$('#thumbs').innerHTML=imgs.map(b=>`<img src="${URL.createObjectURL(b)}" alt="Página enviada">`).join('');
+      LASTMSGS=[{role:'user',content:buildPrompt(parts.join('\n\n'))}];LASTMSGS.extras=extras;
+    }else{
+      LASTMSGS.push({role:'user',content:'Correção do usuário: '+fix+'\nAplique a correção e devolva o JSON completo atualizado, no mesmo formato, sem texto fora do JSON.'});
+    }
+    prog('O Claude está lendo o projeto… isso pode levar um ou dois minutos.');
+    const opts={modelTier:'complex',onText:({text})=>prog(`O Claude está lendo o projeto… ${text&&text!=='Thinking...'?fmt(text.length,0)+' caracteres recebidos':'analisando as pranchas'}`)};
+    if(LASTIMGS.length&&SIMG)opts.images=LASTIMGS;
+    const r=await SAMPLE(LASTMSGS.length===1?LASTMSGS[0].content:LASTMSGS,opts);
+    LASTMSGS.push({role:'assistant',content:r.text});
+    const ex=LASTMSGS.extras||[];
+    IMP=normRes(parseJSON(r.text));IMP.arquivos=FILES.map(f=>f.name);IMP.pendencias=[...ex,...IMP.pendencias];
+    if(r.truncated)IMP.pendencias.unshift('A resposta do Claude veio cortada; alguns trechos podem faltar.');
+    prog('');renderReview();$('#rv').scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(e){
+    const m=e&&e.code==='not_granted'?'Permissão para usar o Claude não concedida.':e&&e.code==='rate_limited'?'Limite de uso atingido. Tente de novo em alguns minutos.':(e&&e.message)||'Falha na leitura';
+    prog(m,true);
+  }finally{BUSY=false;updGo();$('#rv-ask').disabled=false}
+}
+$('#go').addEventListener('click',()=>runRead());
+$('#rv-ask').addEventListener('click',()=>{const t=$('#rv-fix').value.trim();if(!t){toast('Escreva a correção');return}if(!SAMPLE||!LASTMSGS){toast('Correção pelo Claude indisponível aqui');return}$('#rv-fix').value='';runRead(t)});
+
+/* revisão */
+const SH={rect:'Ret.',round:'Circ.',oval:'Oval'};
+const listTxt=a=>a.map(x=>`${num(x.qtd||1)}× ${x.tipo||'?'}`).join(', ');
+function renderReview(){
+  const r=IMP;if(!r){$('#rv').hidden=true;return}$('#rv').hidden=false;
+  const T=r.trechos,crit=T.filter(t=>t.caminho_critico).length,miss=T.filter(t=>!hasDims(t)).length;
+  const cf={alta:'g',media:'',baixa:'w'}[r.confianca]??'';
+  $('#rv-chips').innerHTML=[[`${T.length} trechos`,''],[`${crit} no caminho crítico`,'a'],[`${r.terminais.reduce((a,t)=>a+num(t.qtd||1),0)} terminais`,''],...(miss?[[`${miss} sem medida`,'w']]:[]),...(r.confianca?[[`confiança ${r.confianca}`,cf]]:[])].map(c=>`<span class="chip ${c[1]}">${esc(c[0])}</span>`).join('');
+  const p=r.projeto;$('#rv-info').textContent=[p.nome,p.sistema,p.cliente,p.escala?'escala '+p.escala:'',r.temperatura_C!=null?r.temperatura_C+' °C':''].filter(Boolean).join(' · ');
+  $('#rv-tab').innerHTML=`<thead><tr><th>Trecho</th><th>Vazão m³/h</th><th>Formato</th><th>W ou Ø mm</th><th>H mm</th><th>L m</th><th>Flex.</th><th>Isol.</th><th>Crítico</th><th>Conexões</th><th>Terminais</th><th>Origem</th><th></th></tr></thead><tbody>${T.map((t,i)=>`<tr data-i="${i}">
+    <td><input class="n" data-rk="nome" value="${esc(t.nome)}" aria-label="Nome"></td>
+    <td><input type="number" data-rk="vazao_m3h" value="${t.vazao_m3h??''}" aria-label="Vazão"></td>
+    <td><select data-rk="formato" aria-label="Formato">${Object.entries(SH).map(([k,l])=>`<option value="${k}"${t.formato===k?' selected':''}>${l}</option>`).join('')}</select></td>
+    <td><input type="number" data-rk="${t.formato==='round'?'diametro_mm':'largura_mm'}" value="${(t.formato==='round'?t.diametro_mm:t.largura_mm)??''}" aria-label="Largura ou diâmetro"></td>
+    <td>${t.formato==='round'?'–':`<input type="number" data-rk="altura_mm" value="${t.altura_mm??''}" aria-label="Altura">`}</td>
+    <td><input type="number" step="0.01" data-rk="comprimento_m" value="${t.comprimento_m??''}" aria-label="Comprimento"></td>
+    <td><input type="checkbox" data-rk="flexivel" ${t.flexivel?'checked':''} style="width:22px;min-height:22px" aria-label="Flexível"></td>
+    <td><input type="checkbox" data-rk="isolado" ${t.isolado?'checked':''} style="width:22px;min-height:22px" aria-label="Isolado"></td>
+    <td><input type="checkbox" data-rk="caminho_critico" ${t.caminho_critico?'checked':''} style="width:22px;min-height:22px" aria-label="Caminho crítico"></td>
+    <td class="tx">${esc(listTxt(t.conexoes))||'–'}</td>
+    <td class="tx">${esc(listTxt(t.terminais))||'–'}${t.obs?`<br><i>${esc(t.obs)}</i>`:''}</td>
+    <td><span class="chip ${t.origem==='lido'?'g':t.origem==='estimado'?'w':'a'}">${esc(t.origem)}</span></td>
+    <td><button class="sm ghost" data-rdel="${i}" aria-label="Remover trecho">✕</button></td></tr>`).join('')||'<tr><td colspan="13">Nenhum trecho identificado. Use "+ Trecho" ou peça uma correção ao Claude.</td></tr>'}</tbody>`;
+  const pd=[...r.pendencias.map(x=>['Pendência',x]),...r.premissas.map(x=>['Premissa',x])];
+  $('#rv-pend').innerHTML=pd.length?`<ul class="pend">${pd.map(x=>`<li><b>${x[0]}:</b> ${esc(x[1])}</li>`).join('')}</ul>`:'';
+}
+const hasDims=t=>t.formato==='round'?t.diametro_mm>0:(t.largura_mm>0&&t.altura_mm>0);
+$('#rv-tab').addEventListener('input',e=>{const el=e.target,k=el.dataset.rk;if(!k||el.type==='checkbox'||el.tagName==='SELECT')return;const t=IMP.trechos[+el.closest('tr').dataset.i];t[k]=k==='nome'?el.value:nn(el.value)});
+$('#rv-tab').addEventListener('change',e=>{const el=e.target,k=el.dataset.rk;if(!k)return;const t=IMP.trechos[+el.closest('tr').dataset.i];
+  if(el.type==='checkbox'){t[k]=el.checked;renderReview()}else if(el.tagName==='SELECT'){t[k]=el.value;renderReview()}else if(k!=='nome')renderReview()});
+$('#rv-tab').addEventListener('click',e=>{const b=e.target.closest('[data-rdel]');if(b){IMP.trechos.splice(+b.dataset.rdel,1);renderReview()}});
+$('#rv-add').addEventListener('click',()=>{IMP.trechos.push(normRes({trechos:[{nome:String.fromCharCode(65+IMP.trechos.length%26),origem:'lido'}]}).trechos[0]);renderReview()});
+function autoSize(t){const G=P.G,q=num(t.vazao_m3h);if(!(q>0))return false;const ok=p=>p.Va<=G.vmax&&p.pa<=G.pmax;
+  if(t.formato==='round'||(!t.largura_mm&&$('#o-shape').value==='round'&&t.formato!=='oval')){t.formato='round';t.diametro_mm=sizeRound(q,ok).std}
+  else{const b=sizeRect(q,ok,50,num($('#o-hmax').value)).best;if(!b)return false;t.formato='rect';t.largura_mm=b.W;t.altura_mm=b.H}
+  t.origem='dimensionado';return true}
+$('#rv-size').addEventListener('click',()=>{let n=0,f=0;IMP.trechos.forEach(t=>{if(!hasDims(t)){autoSize(t)?n++:f++}});renderReview();toast(n?`${n} trecho(s) dimensionado(s) por V ≤ ${fmt(P.G.vmax,1)} m/s e ${fmt(P.G.pmax,2)} Pa/m`+(f?` · ${f} sem vazão`:''):(f?'Trechos sem vazão não podem ser dimensionados':'Todos os trechos já têm medida'))});
+const fitMatch=(arr,tipo)=>{const t=String(tipo||'').toLowerCase().trim();return arr.find(x=>x[0].toLowerCase()===t)||arr.find(x=>t&&(x[0].toLowerCase().includes(t)||t.includes(x[0].toLowerCase())))||null};
+function toSecs(){
+  const T=IMP.trechos,anyCrit=T.some(t=>t.caminho_critico);let auto=0;
+  return T.map(t=>{if(!hasDims(t)&&autoSize(t))auto++;
+    const fits=t.conexoes.map(c=>{const m=fitMatch(FITS,c.tipo);return m&&m[0]!=='Personalizado'?{id:uid(),t:m[0],c:m[1],n:num(c.qtd)||1}:{id:uid(),t:'Personalizado',c:num(c.C)||1,n:num(c.qtd)||1,note:String(c.tipo||'Conexão')}});
+    const fixed=t.terminais.map(x=>{const m=fitMatch(FIXED,x.tipo)||FIXED[FIXED.length-1];return{id:uid(),t:m[0],pa:x.perda_Pa!=null?num(x.perda_Pa):m[1],n:num(x.qtd)||1}});
+    const d=num(t.diametro_mm)||350;
+    return newSec({name:t.nome,q:num(t.vazao_m3h),shape:t.formato,w:num(t.largura_mm)||400,h:num(t.altura_mm)||300,d,L:num(t.comprimento_m),flex:t.flexivel,le:num(t.comprimento_m),li:num(t.comprimento_m),iso:t.isolado,inc:anyCrit?t.caminho_critico:true,src:t.origem,open:false,fits,fixed})});
+}
+function importTo(replace){
+  if(!IMP||!IMP.trechos.length){toast('Nenhum trecho para importar');return}
+  snap();const secs=toSecs(),r=IMP,p=r.projeto;
+  if(replace){P.secs=secs;if(p.nome)P.name=p.nome;P.rep=Object.assign(P.rep||{},{obra:p.cliente||(P.rep||{}).obra||'',sis:p.sistema||(P.rep||{}).sis||''});if(r.temperatura_C!=null&&isFinite(num(r.temperatura_C)))P.G.T=num(r.temperatura_C)}
+  else P.secs.push(...secs);
+  P.imp={arquivos:r.arquivos||[],data:new Date().toLocaleString('pt-BR'),confianca:r.confianca||'',terminais:r.terminais,equipamentos:r.equipamentos,pendencias:r.pendencias,premissas:r.premissas};
+  syncGlobals();render();go('projeto');toast(`${secs.length} trechos ${replace?'calculados':'adicionados'}`);
+}
+$('#rv-app').addEventListener('click',()=>importTo(false));
+$('#rv-rep').addEventListener('click',()=>importTo(true));
+
+/* ---------- relatório ---------- */
+const RCSS=`.report{background:#fff;color:#111;border-radius:16px;padding:clamp(16px,4vw,40px);margin-top:16px;font-size:13px;line-height:1.45}.report h1{font-size:24px;color:#06222e}.report h2{font-size:16px;margin:20px 0 8px;color:#06222e;border-bottom:2px solid #06222e;padding-bottom:4px}.report table{font-size:12px;color:#111}.report th,.report td{border-bottom:1px solid #d5dde0;padding:5px 6px}.report th{color:#4a6773;background:#f2f7f9}.report .meta{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:4px 16px;margin:10px 0}.report .meta b{color:#06222e}.report .tt{font-size:28px;font-weight:700;color:#ff2e7e;font-family:"Space Grotesk",Inter,sans-serif}.report .tot td{font-weight:700;background:#f2f7f9}.report .note{color:#4a6773;font-size:11px}.report td:nth-child(2),.report th:nth-child(2){text-align:left}`;
+{const st=document.createElement('style');st.textContent=RCSS;document.head.appendChild(st)}
+const SHP={rect:'Retangular',round:'Circular',oval:'Oval'};
+const dimTxt=s=>s.shape==='round'?`Ø ${num(s.d)}`:`${num(s.w)} × ${num(s.h)}`;
+function reportBody(){
+  const G=P.G,R=P.secs.map(s=>[s,calc(s,G)]),inc=R.filter(x=>x[0].inc);
+  const T=inc.reduce((t,x)=>t+x[1].tot,0),F=inc.reduce((t,x)=>t+x[1].fr,0),C=inc.reduce((t,x)=>t+x[1].ft,0),X=inc.reduce((t,x)=>t+x[1].fx,0);
+  const rp=P.rep||{},d=new Date().toLocaleDateString('pt-BR'),mat=MATS[G.mat]?MATS[G.mat][0]:'Personalizado',q=quant();
+  const warn=[];R.forEach(([s,o])=>{if(o.V>G.vmax)warn.push(`${s.name}: velocidade ${fmt(o.V)} m/s acima de ${fmt(G.vmax,1)} m/s`);if(o.pa>G.pmax)warn.push(`${s.name}: perda unitária ${fmt(o.pa,3)} Pa/m acima de ${fmt(G.pmax,2)} Pa/m`);if(o.Re>0&&o.Re<4000)warn.push(`${s.name}: escoamento laminar/transição (Re ${fmt(o.Re,0)})`);if(s.src&&s.src!=='lido')warn.push(`${s.name}: medida ${s.src} (não lida diretamente na planta)`)});
+  const im=P.imp;
+  return `<h1>Memória de cálculo – perda de carga e quantitativos de dutos</h1>
+  <div class="meta"><span>Projeto: <b>${esc(P.name)}</b></span>${rp.obra?`<span>Cliente/obra: <b>${esc(rp.obra)}</b></span>`:''}${rp.sis?`<span>Sistema: <b>${esc(rp.sis)}</b></span>`:''}${rp.resp?`<span>Responsável: <b>${esc(rp.resp)}</b></span>`:''}<span>Data: <b>${d}</b></span>${im?`<span>Base: <b>${esc((im.arquivos||[]).join(', '))}</b></span>`:''}</div>
+  <h2>Resumo</h2>
+  <div class="meta"><span>Perda total<br><span class="tt">${fmt(T,1)} Pa</span></span><span>Em mmca<br><b>${fmt(T/9.80665,2)} mmca</b></span><span>Atrito / conexões / fixas<br><b>${fmt(F,1)} / ${fmt(C,1)} / ${fmt(X,1)} Pa</b></span><span>Ventilador<br><b>${fmt(q.qfan,0)} m³/h @ ${fmt(q.pfan,0)} Pa</b></span><span>Chapa<br><b>${fmt(q.kg,0)} kg · ${fmt(q.area*(1+q.perda),1)} m²</b></span></div>
+  <h2>Condições de cálculo</h2>
+  <div class="meta"><span>Temperatura: <b>${fmt(G.T,1)} °C</b></span><span>Densidade: <b>${fmt(rho(G.T),4)} kg/m³</b></span><span>Material: <b>${esc(mat)}</b></span><span>Rugosidade: <b>${fmt(G.eps,3)} mm</b></span><span>Critérios: <b>V ≤ ${fmt(G.vmax,1)} m/s · ${fmt(G.pmax,2)} Pa/m</b></span></div>
+  <h2>Trechos</h2>
+  <div class="scroll"><table><thead><tr><th>Trecho</th><th>Vazão m³/h</th><th>Formato</th><th>Dimensão mm</th><th>Deq mm</th><th>L m</th><th>V m/s</th><th>Pv Pa</th><th>Re</th><th>f</th><th>Pa/m</th><th>Atrito Pa</th><th>ΣC</th><th>Conexões Pa</th><th>Fixas Pa</th><th>Total Pa</th></tr></thead><tbody>
+  ${R.map(([s,o])=>`<tr${s.inc?'':' style="color:#888"'}><td>${esc(s.name)}${s.inc?'':' *'}</td><td>${fmt(o.q,0)}</td><td>${SHP[s.shape]}${s.flex?' flex.':''}</td><td>${dimTxt(s)}</td><td>${fmt(o.deq,0)}</td><td>${fmt(num(s.L))}</td><td>${fmt(o.V)}</td><td>${fmt(o.Pva,1)}</td><td>${fmt(o.Re,0)}</td><td>${fmt(o.f,5)}</td><td>${fmt(o.pa,3)}</td><td>${fmt(o.fr)}</td><td>${fmt(o.sumC)}</td><td>${fmt(o.ft)}</td><td>${fmt(o.fx,1)}</td><td>${fmt(o.tot)}</td></tr>`).join('')}
+  <tr class="tot"><td>Total</td><td colspan="10"></td><td>${fmt(F)}</td><td></td><td>${fmt(C)}</td><td>${fmt(X,1)}</td><td>${fmt(T)}</td></tr></tbody></table></div>
+  ${R.some(x=>!x[0].inc)?'<p class="note">* Trecho fora do caminho crítico: não entra na perda total.</p>':''}
+  <h2>Conexões e perdas fixas por trecho</h2>
+  <div class="scroll"><table><thead><tr><th>Trecho</th><th>Item</th><th>C</th><th>Qtd</th><th>Pv Pa</th><th>Perda Pa</th></tr></thead><tbody>
+  ${R.map(([s,o])=>[...s.fits.map(f=>`<tr><td>${esc(s.name)}</td><td>${esc(f.note||f.t)}</td><td>${fmt(num(f.c),3)}</td><td>${num(f.n||1)}</td><td>${fmt(o.Pva,1)}</td><td>${fmt(num(f.c)*num(f.n||1)*o.Pva)}</td></tr>`),...s.fixed.map(f=>`<tr><td>${esc(s.name)}</td><td>${esc(f.t)} (perda fixa)</td><td>–</td><td>${num(f.n||1)}</td><td>–</td><td>${fmt(num(f.pa))}</td></tr>`),...(s.flex?[`<tr><td>${esc(s.name)}</td><td>Duto flexível: esticado ${fmt(num(s.le))} m / instalado ${fmt(num(s.li))} m</td><td colspan="3">fator ${fmt(o.k,2)}× no atrito</td><td>–</td></tr>`]:[])].join('')).join('')||'<tr><td colspan="6">Nenhuma conexão ou perda fixa.</td></tr>'}
+  </tbody></table></div>
+  <h2>Quantitativos</h2>
+  <div class="scroll"><table><thead><tr><th>Item</th><th>Descrição</th><th>Quantidade</th></tr></thead><tbody>
+  ${Object.values(q.byG).sort((a,b)=>a.g[2]-b.g[2]).map(x=>`<tr><td>Chapa ${x.g[1]}</td><td>${fmt(x.g[2],2)} mm galvanizada, com ${fmt(num(P.Q.perda),0)} % de perdas</td><td>${fmt(x.area*(1+q.perda),2)} m² · ${fmt(x.kg,1)} kg</td></tr>`).join('')}
+  ${Object.entries(q.rnd).map(([dd,l])=>`<tr><td>Duto circular</td><td>Ø ${esc(dd)} mm</td><td>${fmt(l,2)} m</td></tr>`).join('')}${Object.entries(q.flx).map(([dd,l])=>`<tr><td>Duto flexível</td><td>Ø ${esc(dd)} mm</td><td>${fmt(l,2)} m</td></tr>`).join('')}
+  ${q.iso>0?`<tr><td>Isolamento</td><td>Área externa dos dutos isolados, com perdas</td><td>${fmt(q.iso*(1+q.perda),2)} m²</td></tr>`:''}
+  ${Object.entries(q.fits).map(([k,n])=>`<tr><td>Conexão</td><td>${esc(k)}</td><td>${fmt(n,0)} un</td></tr>`).join('')}
+  ${Object.entries(q.term).map(([k,n])=>`<tr><td>Terminal / acessório</td><td>${esc(k)}</td><td>${fmt(n,0)} un</td></tr>`).join('')}
+  <tr><td>Suportes</td><td>1 a cada ${fmt(num(P.Q.sup),1)} m de duto rígido</td><td>${q.sup} un</td></tr><tr><td>Juntas / flanges</td><td>Peças de ${fmt(num(P.Q.pc),2)} m</td><td>${q.pcs} un</td></tr>
+  </tbody></table></div>
+  ${im&&(im.terminais||[]).length?`<h2>Terminais lidos na planta</h2><div class="scroll"><table><thead><tr><th>Tipo</th><th>Modelo</th><th>Dimensão</th><th>Vazão m³/h</th><th>Qtd</th></tr></thead><tbody>${im.terminais.map(t=>`<tr><td>${esc(t.tipo)}</td><td>${esc(t.modelo||'')}</td><td>${esc(t.dimensao||'')}</td><td>${t.vazao_m3h!=null?fmt(num(t.vazao_m3h),0):'–'}</td><td>${fmt(num(t.qtd||1),0)}</td></tr>`).join('')}</tbody></table></div>`:''}
+  ${warn.length?`<h2>Alertas</h2><ul>${warn.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}
+  ${im&&((im.pendencias||[]).length||(im.premissas||[]).length)?`<h2>Pendências e premissas da leitura</h2><ul>${[...(im.pendencias||[]),...(im.premissas||[])].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+  <h2>Metodologia</h2>
+  <p class="note">ASHRAE Handbook – Fundamentals, cap. 21. Diâmetro equivalente: retangular 1,30·(ab)^0,625/(a+b)^0,25; oval 1,55·A^0,625/P^0,25. Fator de atrito pela equação de Colebrook. Perda distribuída Δp/L = f/Deq·ρV²/2; conexões ΣC·ρV²/2 com a velocidade na seção real. Perda total pelo caminho crítico. Quantitativos: área = perímetro × comprimento; bitola pelo maior lado (baixa pressão); peso = espessura × 7,85 + 0,275 kg/m². ${im?'Dados de entrada extraídos automaticamente do projeto e revisados pelo usuário.':''}</p>`;
+}
+function report(){const rp=P.rep||{};['resp','obra','sis'].forEach(k=>{const el=$('#rp-'+k);if(document.activeElement!==el)el.value=rp[k]||''});$('#report').innerHTML=reportBody()}
+['resp','obra','sis'].forEach(k=>$('#rp-'+k).addEventListener('input',e=>{P.rep=P.rep||{};P.rep[k]=e.target.value;save();$('#report').innerHTML=reportBody()}));
+const fname=ext=>(P.name||'projeto').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w-]+/g,'_').slice(0,60)+'_perda_de_carga.'+ext;
+function download(txt,name,type){if(DLS){DLS.save({filename:name,data:txt}).then(()=>toast('Salvo: '+name)).catch(()=>toast('Download cancelado'));return}try{const u=URL.createObjectURL(new Blob([txt],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);toast('Baixando '+name)}catch(e){openDlg(txt,'Copie o conteúdo','O download foi bloqueado aqui. Copie o texto abaixo.',false)}}
+$('#dl-html').addEventListener('click',()=>{const css=RCSS+"table{border-collapse:collapse;width:100%}th,td{text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}.scroll{overflow-x:auto}";
+  download(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(P.name)} – Perda de carga</title><style>body{margin:0;background:#eef3f5;font:13px/1.45 Inter,Arial,sans-serif}${css}.report{max-width:1100px;margin:20px auto}@media print{body{background:#fff}.report{margin:0;max-width:none}}</style></head><body><div class="report">${reportBody()}</div></body></html>`,fname('html'),'text/html')});
+$('#dl-csv').addEventListener('click',()=>{const G=P.G,c=v=>typeof v==='number'?String(+v.toFixed(5)).replace('.',','):'"'+String(v).replace(/"/g,'""')+'"';
+  const h=['Trecho','Vazão m³/h','Formato','W ou D mm','H mm','Deq mm','L m','V m/s','V seção m/s','Pv Pa','Re','f','Pa/m','Fator flex','Atrito Pa','Soma C','Conexões Pa','Fixas Pa','Total Pa','No total'];
+  const rows=P.secs.map(s=>{const o=calc(s,G);return[s.name,o.q,SHP[s.shape],num(s.shape==='round'?s.d:s.w),s.shape==='round'?'':num(s.h),o.deq,num(s.L),o.V,o.Va,o.Pva,Math.round(o.Re),o.f,o.pa,o.k,o.fr,o.sumC,o.ft,o.fx,o.tot,s.inc?'Sim':'Não'].map(c).join(';')});
+  download('﻿'+[h.map(c).join(';'),...rows].join('\r\n'),fname('csv'),'text/csv;charset=utf-8')});
+$('#dl-json').addEventListener('click',()=>download(JSON.stringify(P,null,1),fname('json'),'application/json'));
+$('#dl-pdf').addEventListener('click',()=>{report();try{window.print()}catch(e){toast('Impressão bloqueada aqui – use o relatório .html')}});
+
+/* campos aceitam contas: 8500-1700, 3000+2500, 2*1200 */
+const toTxt=()=>document.querySelectorAll('input[type=number]').forEach(el=>{el.type='text';el.autocomplete='off';el.classList.add('ex');if(!el.title)el.title='Aceita contas: 8500-1700, 3000+2500, 2*1200'});
+new MutationObserver(toTxt).observe(document.body,{childList:true,subtree:true});toTxt();
+document.addEventListener('change',e=>{const el=e.target;if(!el.classList||!el.classList.contains('ex'))return;const s=el.value.trim();if(!/[-+*/x×÷()]/i.test(s.replace(/^-/,'')))return;const v=expr(s);if(isFinite(v)){el.value=String(+v.toFixed(4)).replace('.',',');toast(`${s} = ${fmt(v,Number.isInteger(v)?0:2)}`)}else toast('Conta inválida: '+s)},true);
+syncGlobals();render();showTab(location.hash.slice(1));capInit();
+}
+</script>
+</body>
+</html>
