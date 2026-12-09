@@ -274,5 +274,6 @@ function reportSel(){
     (R.some(x=>x.r.warn.length)?`<p class="note">Avisos: ${R.filter(x=>x.r.warn.length).map(x=>esc((x.c.circ||'—')+': '+x.r.warn.join('; '))).join(' · ')}</p>`:'')+
     `<p class="note">NBR 5410 — lógica da planilha “Dimensionamento de cabos padrão”: maior seção entre capacidade de condução corrigida (FCT × FCA), queda de tensão e seção mínima, com coordenação corrente ≤ disjuntor ≤ Iz.</p>`
     :'<p class="note">Nenhum circuito na aba Dimensionar cabos.</p>';
+  {const T=window.CABOS&&CABOS.totals?CABOS.totals():{cab:[],dj:[]};out.ele=T.cab.length?tb(['Item','Qtd.','Un.'],[...T.cab.map(([k,m])=>[esc(k),`<b>${f1(m)}</b>`,'m']),...T.dj.map(([k,q])=>[esc(k),`<b>${q}</b>`,'un'])])+'<p class="note">Da aba Dimensionar cabos; metragens sem sobras.</p>':'<p class="note">Nenhum circuito dimensionado.</p>';}
   return out;
 }

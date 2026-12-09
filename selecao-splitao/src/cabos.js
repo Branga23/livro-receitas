@@ -126,6 +126,7 @@ function summary(){
   rows.forEach(({c,r})=>{const cu=c.mat==='Al'?'alumínio':'cobre';addm(`Cabo de ${cu} ${fS(r.S)} mm² (fase${r.nN?'/neutro':''})`,r.mFase+r.mNeutro);addm(`Cabo de ${cu} ${fS(r.St)} mm² verde-amarelo (terra)`,r.mTerra);});
   $('cabSum').innerHTML=`<thead><tr><th class="l">Circuito</th><th class="l">De → Para</th><th>L [m]</th><th>I [A]</th><th>I corr. [A]</th><th>Fase</th><th>Neutro</th><th>Terra</th><th>Disjuntor</th><th>Iz [A]</th><th>ΔV [%]</th><th class="l">Critério</th></tr></thead><tbody>`+
     (rows.length?rows.map(({c,r})=>`<tr${r.warn.length?' class="bad"':''}><td class="l"><b>${esc(c.circ||'—')}</b></td><td class="l">${esc(c.de)} → ${esc(c.para)}</td><td class="mono">${f1(r.L)}</td><td class="mono">${f1(r.I)}</td><td class="mono">${f1(r.Iag)}</td><td class="mono"><b>${r.T>1?r.T+'×':''}${fS(r.S)}</b></td><td class="mono">${r.nN?fS(r.Sn):'—'}</td><td class="mono">${r.nT?fS(r.St):'—'}</td><td class="mono">${r.In} A</td><td class="mono">${f1(r.Iz)}</td><td class="mono">${f2(r.dvR)}</td><td class="l">${esc(r.crit)}</td></tr>`).join(''):'<tr><td colspan="12" class="l" style="color:var(--muted);padding:12px">Nenhum circuito completo ainda.</td></tr>')+'</tbody>';
+  matCab();
   const t=Object.entries(tot);
   $('cabTot').innerHTML=t.length?'<b>Total de cabos (sem sobras):</b> '+t.map(([k,m])=>`${esc(k)}: <b>${f1(m)} m</b>`).join(' · '):'';
 }
@@ -150,6 +151,13 @@ $('cabSample').addEventListener('click',()=>{st.list.push({...SAMPLE});C.save();
 $('cabClear').addEventListener('click',()=>{if(!st.list.length||confirm('Remover todos os circuitos?')){st.list=[];C.save();draw();}});
 C.importSel=L=>{st.list=st.list.filter(c=>c.src!=='sel');L.forEach(x=>st.list.push({...NEW(),...x,src:'sel'}));C.save();draw();};
 C.results=()=>st.list.map(c=>({c,r:C.calc(c)}));
+C.totals=()=>{const cab={},dj={};C.results().filter(x=>!x.r.err).forEach(({c,r})=>{const cu=c.mat==='Al'?'alumínio':'cobre',isoN=(c.iso||'PVC')==='PVC'?'PVC 70 °C':(c.iso||'EPR')+' 90 °C';
+  const add=(k,m)=>{if(m>0)cab[k]=(cab[k]||0)+m};add(`Cabo de ${cu} ${fS(r.S)} mm² · ${isoN} (fase${r.nN?'/neutro':''})`,r.mFase+r.mNeutro);add(`Cabo de ${cu} ${fS(r.St)} mm² · ${isoN} verde-amarelo (terra)`,r.mTerra);
+  const k=`Disjuntor ${r.dc?'CC':r.H===3?'tripolar':'bipolar'} ${r.In} A`;dj[k]=(dj[k]||0)+1;});return{cab:Object.entries(cab),dj:Object.entries(dj)};};
+function matCab(){const el=$('matCab');if(!el)return;const t=C.totals(),n=st.list.length;
+  el.innerHTML=t.cab.length?`<div class="tw"><table><thead><tr><th class="l">Item</th><th>Qtd.</th><th class="l">Un.</th></tr></thead><tbody>${t.cab.map(([k,m])=>`<tr><td class="l">${esc(k)}</td><td class="mono"><b>${f1(m)}</b></td><td class="l">m</td></tr>`).join('')}${t.dj.map(([k,q])=>`<tr><td class="l">${esc(k)}</td><td class="mono"><b>${q}</b></td><td class="l">un</td></tr>`).join('')}</tbody></table></div><p class="hint" style="margin-top:6px">${n} circuito${n>1?'s':''} da aba Dimensionar cabos · metragens sem sobras.</p>`
+    :'<p class="lead" style="margin:0">Nenhum circuito dimensionado. Use <b>Dimensionar cabos</b> na lista de material acima ou a aba Dimensionar cabos.</p>';}
+C.matCab=matCab;
 $('cabImport').addEventListener('click',()=>{
   const L=window.CLEMAR&&CLEMAR.matCircuits&&CLEMAR.matCircuits();
   if(!L||!L.length){$('cabImport').textContent='Selecione uma máquina na aba Seleção primeiro';setTimeout(()=>$('cabImport').textContent='Importar circuitos da seleção',2400);return;}

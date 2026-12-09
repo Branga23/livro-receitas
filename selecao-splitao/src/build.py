@@ -152,9 +152,10 @@ MATHTML = '''
 '''
 NEXT = '<section class="card nextc" id="nextCard" style="margin-top:20px"><div class="calc-h"><h2 style="margin:0;font-size:21px">Próximos passos com esta máquina</h2></div><p class="lead" style="margin:0">A máquina usada é a do 3D e do cálculo (troque em “ver 3D e cálculo”).</p><div class="seltools"><button type="button" class="btn primary" data-go="mat">Material e quantitativos →</button><button type="button" class="btn" id="nextCabos">Dimensionar cabos →</button><button type="button" class="btn" data-go="rel">Relatório completo →</button></div></section>'
 smain = smain.replace('<section id="calcSec"', NEXT + '\n<section id="calcSec"', 1)
-MATSEC = ('<section id="v-mat" hidden>\n' + MATHTML.replace('style="margin-top:20px"','',1) +
+MATSEC = ('<section id="v-mat" hidden>\n<h2 class="sec" style="margin-top:4px">Máquina</h2>\n' + MATHTML.replace('style="margin-top:20px"','',1) +
   '<div class="card" id="matEmpty"><h2 style="margin:0 0 6px;font-size:21px">Material para a instalação</h2><p class="lead" style="margin:0">Nenhuma máquina selecionada ainda. Preencha a carga e as condições na aba <b>Seleção da máquina</b> — a lista de material aparece aqui.</p><div class="seltools" style="margin-top:10px"><button type="button" class="btn primary" data-go="sel">Ir para a seleção →</button></div></div>\n'
-  '<section class="card" style="margin-top:20px"><div class="calc-h"><h2 style="margin:0;font-size:21px">Quantitativos de dutos</h2></div><p class="lead">Da rede montada nas abas <b>Projeto (trechos)</b> e <b>Quantitativos</b>.</p><div id="matDuctQ"></div></section>\n</section>\n')
+  '<h2 class="sec" style="margin-top:28px">Dutos</h2>__QUANT__'
+  '<h2 class="sec" style="margin-top:28px">Elétrica</h2><section class="card"><div class="calc-h"><h2 style="margin:0;font-size:21px">Cabos e disjuntores</h2><button type="button" class="btn" data-go="cabos">Abrir Dimensionar cabos →</button></div><div id="matCab"></div></section>\n</section>\n')
 
 tools = between(S, '<div class="tools">', '</div>')
 tools = re.sub(r'\s*<button class="btn" id="btnTheme"[^>]*>.*?</button>', '', tools)
@@ -194,7 +195,7 @@ nav_m = re.search(r'<nav class="tabs" id="tabs">.*?</nav>', dbody, flags=re.S)
 dbody = dbody[:nav_m.start()] + dbody[nav_m.end():]
 def nb(k, g=''): return f'<button data-t="{k}" data-g="{g}" data-title="{TT[k]}"><svg viewBox="0 0 24 24" aria-hidden="true">{IC[k]}</svg><span>{TT[k]}</span></button>'
 NAV = ('<nav class="tabs" id="tabs" aria-label="Menu">\n<div class="grp">Ar-condicionado</div>' + nb('sel','Ar-condicionado') +
-       '<div class="grp">Dutos</div>' + ''.join(nb(k,'Dutos') for k in ['ler','projeto','quant','dim','tools','ref']) + '<div class="grp">Elétrica</div>' + nb('cabos','Elétrica') +
+       '<div class="grp">Dutos</div>' + ''.join(nb(k,'Dutos') for k in ['ler','projeto','dim','tools','ref']) + '<div class="grp">Elétrica</div>' + nb('cabos','Elétrica') +
        '<div class="grp">Obra</div>' + nb('mat','Obra') + nb('rel','Obra') + '</nav>')
 SIDEBAR = ('<aside class="side" id="side">\n<div class="sbrand"><div class="co">Clemar Engenharia</div><b>Splitão e dutos</b></div>\n' + NAV +
            '\n<div class="sfoot"><button id="btnTheme" type="button" aria-label="Alternar tema claro/escuro">◐ Tema claro/escuro</button></div>\n</aside>\n<div class="scrim" id="scrim"></div>\n')
@@ -225,7 +226,7 @@ djs = djs.replace("const TABS=['ler','projeto','quant','dim','tools','rel','ref'
 assert "'cabos','mat']" in djs
 djs = djs.replace("if(!TABS.includes(t))t='ler';", "if(!TABS.includes(t))t='sel';", 1)
 djs = djs.replace("#ff2e7e", "#1f5fbf").replace("'#c2255c'", "'#5c677d'")
-djs = djs.replace('document.querySelectorAll(\'input[type=number]\')', 'document.querySelectorAll(\'input[type=number]:not(#v-sel input):not(#v-cabos input):not(#v-mat input)\')')
+djs = djs.replace('document.querySelectorAll(\'input[type=number]\')', 'document.querySelectorAll(\'input[type=number]:not(#v-sel input):not(#v-cabos input):not(#matSec input)\')')
 BRIDGE = '''
 window.CLEMAR=Object.assign(window.CLEMAR||{},{
   go:t=>go(t),
@@ -241,7 +242,7 @@ def drep(a, b):
     assert djs.count(a) == 1, a
     djs = djs.replace(a, b)
 drep('function reportBody(){', 'function reportDuct(){')
-drep("if(t==='rel')report();", "if(t==='rel')report();if(t==='mat')matDuctQ();")
+drep("if(t==='rel')report();", "if(t==='rel')report();")
 drep("+'_perda_de_carga.'+ext", "+'_relatorio.'+ext")
 drep("<title>${esc(P.name)} – Perda de carga</title>", "<title>${esc(P.name)} – Relatório</title>")
 drep(".report td:nth-child(2),.report th:nth-child(2){text-align:left}`;",
@@ -257,12 +258,20 @@ function reportBody(){
   <h2 class="part">1. Seleção da máquina</h2>${S.sel}
   <h2 class="part">2. Dutos – perda de carga</h2>${hasDuct?D.main.replace(/^\s*<h1>[^<]*<\/h1>/,''):'<p class="note">Nenhuma rede de dutos montada (abas Ler projeto / Projeto).</p>'}
   <h2 class="part">3. Dimensionamento de cabos</h2>${S.cab}
-  <h2 class="part">4. Quantitativos</h2><h3>Material para a instalação da máquina</h3>${S.mat}<h3>Dutos</h3>${hasDuct&&D.q?D.q:'<p class="note">Sem rede de dutos.</p>'}`;
+  <h2 class="part">4. Quantitativos</h2><h3>Material para a instalação da máquina</h3>${S.mat}<h3>Dutos</h3>${hasDuct&&D.q?D.q:'<p class="note">Sem rede de dutos.</p>'}<h3>Elétrica</h3>${S.ele||''}`;
 }
 function matDuctQ(){const el=document.getElementById('matDuctQ');if(!el)return;const D=splitDuct();el.innerHTML=P.secs&&P.secs.length&&D.q?`<div class="report" style="padding:16px;margin:0">${D.q}</div>`:'<p class="lead">Nenhuma rede de dutos montada ainda.</p>';}
 '''
 drep('function report(){', GEN + 'function report(){')
 drep("window.CLEMAR=Object.assign(window.CLEMAR||{},{", "window.CLEMAR=Object.assign(window.CLEMAR||{},{\n  ductQuant:()=>matDuctQ(),")
+import re as _re
+_m=_re.search(r'<section id="v-quant" hidden>(.*?)</section>', dbody, flags=_re.S)
+dbody=dbody[:_m.start()]+dbody[_m.end():]
+dbody=dbody.replace('__QUANT__', '<div id="matQuant">'+_m.group(1)+'</div>',1)
+assert '__QUANT__' not in dbody
+drep("if(!$('#v-quant').hidden)renderQuant();","if(!$('#v-mat').hidden)renderQuant();")
+drep("function showTab(t){if(!TABS.includes(t))t='sel';","function showTab(t){if(t==='quant')t='mat';if(!TABS.includes(t))t='sel';if(t==='mat'){renderQuant();if(window.CABOS&&CABOS.matCab)CABOS.matCab();}")
+drep("if(t==='quant')renderQuant()","")
 def bod(a, b):
     global dbody
     assert dbody.count(a) == 1, a
