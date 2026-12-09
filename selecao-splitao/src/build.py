@@ -419,6 +419,21 @@ drep('<input class="nm" data-k="name" value="${esc(s.name)}" aria-label="Nome do
 bod('<div id="secs"></div>', '<div id="nmLeg"></div><div id="secs"></div>')
 bod('<div id="rv-extra"></div>', '<div id="rv-leg"></div><div id="rv-extra"></div>')
 
+
+# ---- DXF: corrige a leitura das seções (o "continue" pulava o registro de SECTION, e nada era lido) ----
+drep("    if(c==='0'){if(cur&&sec==='ENTITIES'", "    if(c==='0'){prev=v;if(cur&&sec==='ENTITIES'")
+# ---- comprimentos dos dutos: regra mais firme, nomes alternativos, geometria do DXF e botão para completar ----
+drep('- Comprimento: use cotas; se não houver, meça pela escala da prancha; se precisar estimar, marque origem "estimado".',
+     '- Comprimento (obrigatório em todo trecho desenhado): 1) use a cota escrita; 2) sem cota, meça pela escala da prancha (escala gráfica, "ESC 1:50", dimensões conhecidas de ambientes, portas ≈ 0,80 m, eixos, grelhas) ou, no DXF, pela geometria das linhas da camada de dutos (lista "Segmentos" com comprimento em m); 3) sem escala, estime pela distância entre derivações/terminais em relação aos ambientes. Nos casos 2 e 3 marque origem "estimado". Só deixe null se o trecho não aparece em nenhuma planta, e diga o motivo em "pendencias". Em cortes, some o trecho vertical (descidas/subidas) ao comprimento.')
+drep("comprimento_m:nn(t.comprimento_m),", "comprimento_m:nn(t.comprimento_m??t.comprimento??t.comprimento_total_m??t.L_m??t.L??t.extensao_m),")
+# DXF: segmentos individuais das camadas que parecem de dutos
+drep("  return `Unidade do desenho: ${U[0]}",
+     "  const DL=/dut|duct|insuf|ret|exaus|renov|hvac|ar.?cond|^m[-_]|mec|ventil|a\\.?c/i,seg=[];const f=U[1]||null;\n  ents.forEach(e=>{if(!DL.test(e.layer))return;let v=null;if(e.type==='LINE')v=[[e.x||0,e.y||0],[e.x2||0,e.y2||0]];else if(e.type==='LWPOLYLINE'||e.type==='POLYLINE')v=e.verts;if(!v||v.length<2)return;const L=len(v);if(!(L>0))return;seg.push(`${e.layer}: ${v.slice(0,6).map(p=>Math.round(p[0])+','+Math.round(p[1])).join(' → ')}${v.length>6?' …':''} = ${f?(L*f).toFixed(2)+' m':Math.round(L)+' un'}`)});\n  const SEG=seg.length?`\\nSegmentos das camadas de dutos (camada: pontos x,y → … = comprimento):\\n${seg.slice(0,700).join('\\n')}${seg.length>700?`\\n… (+${seg.length-700} segmentos)`:''}`:'';\n  return `Unidade do desenho: ${U[0]}")
+drep("Textos (camada @x,y: texto):\\n${texts.slice(0,2500).join('\\n')}`;", "Textos (camada @x,y: texto):\\n${texts.slice(0,2500).join('\\n')}${SEG}`;")
+# revisão: chip e botão para completar os comprimentos que faltam
+drep("...(miss?[[`${miss} sem medida`,'w']]:[]),", "...(miss?[[`${miss} sem medida`,'w']]:[]),...(T.filter(t=>!(t.comprimento_m>0)).length?[[`${T.filter(t=>!(t.comprimento_m>0)).length} sem comprimento`,'w']]:[]),")
+drep("  rvExtra(r);\n", "  rvExtra(r);\n  {let b=$('#rv-len');const nl=T.filter(t=>!(t.comprimento_m>0));if(!b){b=document.createElement('button');b.id='rv-len';b.className='sm';b.type='button';$('#rv-chips').after(b);b.addEventListener('click',()=>{const f=IMP.trechos.filter(t=>!(t.comprimento_m>0)).map(t=>t.nome);if(!SAMPLE||!LASTMSGS){toast('Disponível só com a leitura pelo Claude');return}runRead('Estes trechos ficaram sem comprimento: '+f.join(', ')+'. Meça cada um pela cota, pela escala da prancha ou pela geometria do DXF; se não houver escala, estime pela distância entre derivações e ambientes. Marque origem \"estimado\" quando não for cota. Mantenha todo o resto igual.')})}b.hidden=!nl.length||!SAMPLE||!LASTMSGS;b.textContent=`Pedir ao Claude os ${nl.length} comprimentos que faltam`;b.style.marginLeft='8px';}\n",)
+
 djs = '(()=>{' + djs.strip()[1:-1] + '})();'
 
 head = '''<!DOCTYPE html>

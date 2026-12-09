@@ -2797,7 +2797,7 @@ async function readPDF(f,maxPg){
 function parseDXF(t){
   const L=t.split(/\r?\n/),ents=[];let sec='',cur=null,poly=null,units=0,prev='';
   for(let i=0;i+1<L.length;i+=2){const c=L[i].trim(),v=L[i+1].trim();
-    if(c==='0'){if(cur&&sec==='ENTITIES'&&cur.type!=='VERTEX'&&cur.type!=='SEQEND')ents.push(cur);
+    if(c==='0'){prev=v;if(cur&&sec==='ENTITIES'&&cur.type!=='VERTEX'&&cur.type!=='SEQEND')ents.push(cur);
       if(cur&&cur.type==='VERTEX'&&poly)poly.verts.push([cur.x,cur.y]);
       if(v==='SECTION'){cur=null;continue}if(v==='ENDSEC'){sec='';cur=null;continue}
       cur={type:v,layer:'0',verts:[],txt:''};if(v==='POLYLINE')poly=cur;if(v==='SEQEND')poly=null;continue}
@@ -2813,7 +2813,10 @@ function parseDXF(t){
     if(e.type==='LWPOLYLINE'||e.type==='POLYLINE'){l.n++;const v=e.verts.slice();if(e.flag&1&&v.length)v.push(v[0]);l.len+=len(v)}
     if(['TEXT','MTEXT','ATTRIB','DIMENSION'].includes(e.type)&&e.txt){texts.push(`${e.layer} @${Math.round(e.x||0)},${Math.round(e.y||0)}: ${e.txt.replace(/\\P/g,' ').replace(/\\[A-Za-z][^;]*;/g,'').replace(/[{}]/g,'')}`)}
     if(e.type==='INSERT'){const k=e.layer+' / '+(e.name||'?');blk[k]=(blk[k]||0)+1}});
-  return `Unidade do desenho: ${U[0]}${U[1]?` (1 unidade = ${U[1]} m)`:''}\nCamadas (linhas, comprimento total em unidades do desenho):\n${Object.entries(lay).filter(x=>x[1].n).map(([k,v])=>`${k}: ${v.n} linhas, ${Math.round(v.len)}`).join('\n')}\nBlocos inseridos (camada / bloco: qtd):\n${Object.entries(blk).map(([k,n])=>`${k}: ${n}`).join('\n')}\nTextos (camada @x,y: texto):\n${texts.slice(0,2500).join('\n')}`;
+  const DL=/dut|duct|insuf|ret|exaus|renov|hvac|ar.?cond|^m[-_]|mec|ventil|a\.?c/i,seg=[];const f=U[1]||null;
+  ents.forEach(e=>{if(!DL.test(e.layer))return;let v=null;if(e.type==='LINE')v=[[e.x||0,e.y||0],[e.x2||0,e.y2||0]];else if(e.type==='LWPOLYLINE'||e.type==='POLYLINE')v=e.verts;if(!v||v.length<2)return;const L=len(v);if(!(L>0))return;seg.push(`${e.layer}: ${v.slice(0,6).map(p=>Math.round(p[0])+','+Math.round(p[1])).join(' → ')}${v.length>6?' …':''} = ${f?(L*f).toFixed(2)+' m':Math.round(L)+' un'}`)});
+  const SEG=seg.length?`\nSegmentos das camadas de dutos (camada: pontos x,y → … = comprimento):\n${seg.slice(0,700).join('\n')}${seg.length>700?`\n… (+${seg.length-700} segmentos)`:''}`:'';
+  return `Unidade do desenho: ${U[0]}${U[1]?` (1 unidade = ${U[1]} m)`:''}\nCamadas (linhas, comprimento total em unidades do desenho):\n${Object.entries(lay).filter(x=>x[1].n).map(([k,v])=>`${k}: ${v.n} linhas, ${Math.round(v.len)}`).join('\n')}\nBlocos inseridos (camada / bloco: qtd):\n${Object.entries(blk).map(([k,n])=>`${k}: ${n}`).join('\n')}\nTextos (camada @x,y: texto):\n${texts.slice(0,2500).join('\n')}${SEG}`;
 }
 async function readXLS(f){await loadScript(LIB.xlsx);const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});return wb.SheetNames.map(n=>({name:n,rows:XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''})}))}
 function localTable(sheets){const out=[];
@@ -2954,7 +2957,7 @@ Regras:
 - Unidades de saída: vazão em m³/h (CFM × 1,699; L/s × 3,6), seções em mm, comprimentos em m.
 - Um trecho é um segmento de duto com mesma vazão e mesma seção, entre derivações ou mudanças de seção. Use o nome da planta; se não houver, nomeie A, B, C… a partir do equipamento.
 - Seções: anotações como 600x400 (largura × altura) ou Ø350.
-- Comprimento: use cotas; se não houver, meça pela escala da prancha; se precisar estimar, marque origem "estimado".
+- Comprimento (obrigatório em todo trecho desenhado): 1) use a cota escrita; 2) sem cota, meça pela escala da prancha (escala gráfica, "ESC 1:50", dimensões conhecidas de ambientes, portas ≈ 0,80 m, eixos, grelhas) ou, no DXF, pela geometria das linhas da camada de dutos (lista "Segmentos" com comprimento em m); 3) sem escala, estime pela distância entre derivações/terminais em relação aos ambientes. Nos casos 2 e 3 marque origem "estimado". Só deixe null se o trecho não aparece em nenhuma planta, e diga o motivo em "pendencias". Em cortes, some o trecho vertical (descidas/subidas) ao comprimento.
 - Vazão: das anotações no duto ou da soma das vazões dos terminais a jusante.
 - Conexões de cada trecho: use exatamente um destes tipos: ${FITS.map(f=>f[0]).join(' | ')}.
 - Terminais e perdas fixas no fim do trecho: use exatamente um destes tipos: ${FIXED.map(f=>f[0]).join(' | ')}; informe qtd e, se houver na planta ou na tabela, a perda em Pa.
@@ -3014,7 +3017,7 @@ let JSONFIX=false;
 const parseJSON=t=>{JSONFIX=false;let s=String(t||'').replace(/```json|```/g,'');const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a<0)throw new Error('O Claude não devolveu um JSON');try{if(b>a)return JSON.parse(s.slice(a,b+1))}catch(e){}JSONFIX=true;return fixJSON(s.slice(a))};
 const nn=v=>v===null||v===undefined||v===''?null:(num(v)||null);
 function normRes(r){r=r||{};r.trechos=(Array.isArray(r.trechos)?r.trechos:[]).map((t,i)=>{t=t||{};const d=nn(t.diametro_mm),w=nn(t.largura_mm);
-  return{nome:String(t.nome||String.fromCharCode(65+i%26)),vazao_m3h:nn(t.vazao_m3h),formato:['rect','round','oval'].includes(t.formato)?t.formato:(d&&!w?'round':'rect'),largura_mm:w,altura_mm:nn(t.altura_mm),diametro_mm:d,comprimento_m:nn(t.comprimento_m),flexivel:!!t.flexivel,isolado:!!t.isolado,caminho_critico:t.caminho_critico!==false,origem:t.origem==='estimado'?'estimado':(t.origem==='dimensionado'?'dimensionado':'lido'),conexoes:Array.isArray(t.conexoes)?t.conexoes.filter(Boolean):[],terminais:Array.isArray(t.terminais)?t.terminais.filter(Boolean):[],obs:t.obs?String(t.obs):''}});
+  return{nome:String(t.nome||String.fromCharCode(65+i%26)),vazao_m3h:nn(t.vazao_m3h),formato:['rect','round','oval'].includes(t.formato)?t.formato:(d&&!w?'round':'rect'),largura_mm:w,altura_mm:nn(t.altura_mm),diametro_mm:d,comprimento_m:nn(t.comprimento_m??t.comprimento??t.comprimento_total_m??t.L_m??t.L??t.extensao_m),flexivel:!!t.flexivel,isolado:!!t.isolado,caminho_critico:t.caminho_critico!==false,origem:t.origem==='estimado'?'estimado':(t.origem==='dimensionado'?'dimensionado':'lido'),conexoes:Array.isArray(t.conexoes)?t.conexoes.filter(Boolean):[],terminais:Array.isArray(t.terminais)?t.terminais.filter(Boolean):[],obs:t.obs?String(t.obs):''}});
   ['terminais','equipamentos','frigorifica','dreno','eletrica','eletrodutos','itens'].forEach(k=>r[k]=Array.isArray(r[k])?r[k].filter(x=>x&&typeof x==='object'):[]);
   ['premissas','pendencias'].forEach(k=>r[k]=(Array.isArray(r[k])?r[k]:[]).filter(x=>x&&String(x).trim()).map(String));
   r.projeto=r.projeto||{};return r}
@@ -3064,7 +3067,7 @@ function renderReview(){
   const r=IMP;if(!r){$('#rv').hidden=true;return}$('#rv').hidden=false;
   const T=r.trechos,crit=T.filter(t=>t.caminho_critico).length,miss=T.filter(t=>!hasDims(t)).length;
   const cf={alta:'g',media:'',baixa:'w'}[r.confianca]??'';
-  $('#rv-chips').innerHTML=[[`${T.length} trechos`,''],[`${crit} no caminho crítico`,'a'],[`${r.terminais.reduce((a,t)=>a+num(t.qtd||1),0)} terminais`,''],...(miss?[[`${miss} sem medida`,'w']]:[]),...[['frigorifica','linhas de cobre'],['eletrica','circuitos elétricos'],['eletrodutos','eletrodutos'],['dreno','trechos de dreno'],['equipamentos','equipamentos'],['itens','itens de material']].filter(([k])=>(r[k]||[]).length).map(([k,l])=>[`${r[k].length} ${l}`,'g']),...(r.confianca?[[`confiança ${r.confianca}`,cf]]:[])].map(c=>`<span class="chip ${c[1]}">${esc(c[0])}</span>`).join('');
+  $('#rv-chips').innerHTML=[[`${T.length} trechos`,''],[`${crit} no caminho crítico`,'a'],[`${r.terminais.reduce((a,t)=>a+num(t.qtd||1),0)} terminais`,''],...(miss?[[`${miss} sem medida`,'w']]:[]),...(T.filter(t=>!(t.comprimento_m>0)).length?[[`${T.filter(t=>!(t.comprimento_m>0)).length} sem comprimento`,'w']]:[]),...[['frigorifica','linhas de cobre'],['eletrica','circuitos elétricos'],['eletrodutos','eletrodutos'],['dreno','trechos de dreno'],['equipamentos','equipamentos'],['itens','itens de material']].filter(([k])=>(r[k]||[]).length).map(([k,l])=>[`${r[k].length} ${l}`,'g']),...(r.confianca?[[`confiança ${r.confianca}`,cf]]:[])].map(c=>`<span class="chip ${c[1]}">${esc(c[0])}</span>`).join('');
   const p=r.projeto;$('#rv-info').textContent=[p.nome,p.sistema,p.cliente,p.escala?'escala '+p.escala:'',r.temperatura_C!=null?r.temperatura_C+' °C':''].filter(Boolean).join(' · ');
   $('#rv-tab').innerHTML=`<thead><tr><th>Trecho</th><th>Vazão m³/h</th><th>Formato</th><th>W ou Ø mm</th><th>H mm</th><th>L m</th><th>Flex.</th><th>Isol.</th><th>Crítico</th><th>Conexões</th><th>Terminais</th><th>Origem</th><th></th></tr></thead><tbody>${T.map((t,i)=>`<tr data-i="${i}">
     <td><input class="n" data-rk="nome" value="${esc(t.nome)}" aria-label="Nome"></td>
@@ -3082,6 +3085,7 @@ function renderReview(){
     <td><button class="sm ghost" data-rdel="${i}" aria-label="Remover trecho">✕</button></td></tr>`).join('')||'<tr><td colspan="13">Nenhum trecho identificado. Use "+ Trecho" ou peça uma correção ao Claude.</td></tr>'}</tbody>`;
   const pd=[...r.pendencias.map(x=>['Pendência',x]),...r.premissas.map(x=>['Premissa',x])];
   rvExtra(r);
+  {let b=$('#rv-len');const nl=T.filter(t=>!(t.comprimento_m>0));if(!b){b=document.createElement('button');b.id='rv-len';b.className='sm';b.type='button';$('#rv-chips').after(b);b.addEventListener('click',()=>{const f=IMP.trechos.filter(t=>!(t.comprimento_m>0)).map(t=>t.nome);if(!SAMPLE||!LASTMSGS){toast('Disponível só com a leitura pelo Claude');return}runRead('Estes trechos ficaram sem comprimento: '+f.join(', ')+'. Meça cada um pela cota, pela escala da prancha ou pela geometria do DXF; se não houver escala, estime pela distância entre derivações e ambientes. Marque origem "estimado" quando não for cota. Mantenha todo o resto igual.')})}b.hidden=!nl.length||!SAMPLE||!LASTMSGS;b.textContent=`Pedir ao Claude os ${nl.length} comprimentos que faltam`;b.style.marginLeft='8px';}
   {const el=$('#rv-leg');if(el)el.innerHTML=nmLegend(T.map(t=>t.nome));$$('#rv-tab input[data-rk=nome]').forEach(i=>i.title=nmTitle(i.value));}
   $('#rv-pend').innerHTML=pd.length?`<ul class="pend">${pd.map(x=>`<li><b>${x[0]}:</b> ${esc(x[1])}</li>`).join('')}</ul>`:'';
 }
