@@ -637,6 +637,7 @@ footer{color:var(--mut);font-size:13px;padding:30px 0}
         <li><b>PDF:</b> por padrão são lidas até 6 páginas (máx. 10). Ajuste em "Páginas do PDF".</li>
         <li><b>Sem cotas:</b> o Claude estima os comprimentos pela escala da prancha e marca o trecho como "estimado". Confira esses primeiro.</li>
         <li><b>Fora do Claude</b> (arquivo .html aberto direto no navegador): só IFC, planilha (.xlsx/.csv) e projeto (.json) são importados. O cálculo, os quantitativos e o relatório funcionam normalmente.</li>
+        <li><b>Vários pavimentos e cortes:</b> solte todas as pranchas juntas (1º e 2º pavimento, cobertura, cortes, isométricos, unifilares). O Claude soma os pavimentos, usa os cortes só para as alturas e prumadas (sem contar duas vezes) e prefixa os trechos com o pavimento. Se forem muitas páginas, leia por partes: a primeira com <b>Calcular (substituir projeto)</b> e as seguintes com <b>Adicionar ao projeto</b>, que soma trechos, cobre, elétrica e demais itens.</li>
         <li><b>Primeiro uso:</b> teste com um projeto cujo resultado você já conhece e sempre confira a tabela lida antes de calcular.</li>
       </ul>
       <div class="grid" style="margin-top:12px">
@@ -2896,6 +2897,10 @@ Regras:
 - Equipamentos: em "equipamentos", todos (evaporadoras, condensadoras, self, wall mounted, AHU, fancoil, ventiladores, exaustores), com tag, modelo, capacidade e quantidade.
 - Lista de material: em "itens", tudo que estiver em tabelas/legendas de material da prancha ou que você contar no desenho e não couber nas listas acima (suportes, válvulas, registros, dampers, isolamento, abraçadeiras, caixas de passagem, etc.), com descrição, unidade e quantidade e se foi "lido" (tabela da prancha) ou "contado" (no desenho).
 - Se o projeto não tiver alguma dessas disciplinas, devolva a lista vazia.
+- Vários arquivos ou pranchas: identifique em cada um o pavimento/área e o tipo (planta, corte, isométrico, detalhe, diagrama unifilar, legenda). Some as plantas de pavimentos diferentes e prefixe o nome dos trechos e circuitos com o pavimento (ex.: "1PAV-A", "2PAV-A", "COB-A"); em "obs" do trecho diga de qual prancha veio.
+- Cortes, detalhes e isométricos servem para completar alturas, seções e comprimentos verticais (prumadas, shafts, descidas, subidas até a máquina). Não conte de novo o que já aparece em planta: acrescente só o trecho vertical que as plantas não mostram. Uma prumada que atravessa vários pavimentos entra uma vez, com o comprimento total.
+- Pavimento tipo: só multiplique quando a prancha indicar a repetição (ex.: "pavimento tipo – 5×"); registre a multiplicação em "premissas".
+- Se uma informação aparecer diferente em duas pranchas, use a mais detalhada e registre a divergência em "pendencias".
 - Não invente: valor que não aparece e não pode ser medido fica null, e o motivo vai em "pendencias". Registre premissas em "premissas".
 ${$('#o-note').value.trim()?'- Observação do usuário: '+$('#o-note').value.trim()+'\n':''}
 Responda SOMENTE com um JSON válido, sem texto antes ou depois, neste formato:
@@ -3018,14 +3023,16 @@ function toSecs(){
     const d=num(t.diametro_mm)||350;
     return newSec({name:t.nome,q:num(t.vazao_m3h),shape:t.formato,w:num(t.largura_mm)||400,h:num(t.altura_mm)||300,d,L:num(t.comprimento_m),flex:t.flexivel,le:num(t.comprimento_m),li:num(t.comprimento_m),iso:t.isolado,inc:anyCrit?t.caminho_critico:true,src:t.origem,open:false,fits,fixed})});
 }
+const IMPK=['terminais','equipamentos','frigorifica','dreno','eletrica','eletrodutos','itens','pendencias','premissas'];
+function newImp(r,replace){const o=!replace&&P.imp?P.imp:{};const n={arquivos:[...(o.arquivos||[]),...(r.arquivos||[]).filter(a=>!(o.arquivos||[]).includes(a))],data:new Date().toLocaleString('pt-BR'),confianca:r.confianca||o.confianca||''};IMPK.forEach(k=>n[k]=[...(o[k]||[]),...(r[k]||[])]);return n}
 function importTo(replace){
   if(!IMP||(!IMP.trechos.length&&!xCount(IMP))){toast('Nada para importar');return}
   const r=IMP,p=r.projeto;
-  if(!r.trechos.length){P.imp=Object.assign(P.imp||{},{arquivos:r.arquivos||[],data:new Date().toLocaleString('pt-BR'),confianca:r.confianca||'',terminais:r.terminais,equipamentos:r.equipamentos,frigorifica:r.frigorifica,dreno:r.dreno,eletrica:r.eletrica,eletrodutos:r.eletrodutos,itens:r.itens,pendencias:r.pendencias,premissas:r.premissas});save();go('mat');toast('Itens lidos enviados para Material e quantitativos');return}
+  if(!r.trechos.length){P.imp=newImp(r,replace);save();go('mat');toast('Itens lidos enviados para Material e quantitativos');return}
   snap();const secs=toSecs();
   if(replace){P.secs=secs;if(p.nome)P.name=p.nome;P.rep=Object.assign(P.rep||{},{obra:p.cliente||(P.rep||{}).obra||'',sis:p.sistema||(P.rep||{}).sis||''});if(r.temperatura_C!=null&&isFinite(num(r.temperatura_C)))P.G.T=num(r.temperatura_C)}
   else P.secs.push(...secs);
-  P.imp={arquivos:r.arquivos||[],data:new Date().toLocaleString('pt-BR'),confianca:r.confianca||'',terminais:r.terminais,equipamentos:r.equipamentos,frigorifica:r.frigorifica,dreno:r.dreno,eletrica:r.eletrica,eletrodutos:r.eletrodutos,itens:r.itens,pendencias:r.pendencias,premissas:r.premissas};
+  P.imp=newImp(r,replace);
   syncGlobals();render();go('projeto');toast(`${secs.length} trechos ${replace?'calculados':'adicionados'}`+(xCount(r)?' · cobre, elétrica e demais itens em Material e quantitativos':''));
 }
 $('#rv-app').addEventListener('click',()=>importTo(false));

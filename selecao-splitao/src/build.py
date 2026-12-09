@@ -354,6 +354,25 @@ bod('</ul></details></div>\n</section>', '</ul></details></div>\n' + nxt('<butto
 _vd=dbody.index('<section id="v-dim" hidden>');_ve=dbody.index('</section>',_vd)
 dbody=dbody[:_ve]+nxt('<button type="button" data-go="projeto">Projeto (trechos) →</button><button type="button" data-go="cabos">Dimensionar cabos →</button>','Depois de definir as medidas, lance os trechos no Projeto para calcular a perda de carga; os quantitativos vão para Material e quantitativos.')+dbody[_ve:]
 
+
+# ---- vários pavimentos / cortes: regras no prompt e "Adicionar" acumula os itens lidos ----
+drep("- Se o projeto não tiver alguma dessas disciplinas, devolva a lista vazia.",
+     """- Se o projeto não tiver alguma dessas disciplinas, devolva a lista vazia.
+- Vários arquivos ou pranchas: identifique em cada um o pavimento/área e o tipo (planta, corte, isométrico, detalhe, diagrama unifilar, legenda). Some as plantas de pavimentos diferentes e prefixe o nome dos trechos e circuitos com o pavimento (ex.: "1PAV-A", "2PAV-A", "COB-A"); em "obs" do trecho diga de qual prancha veio.
+- Cortes, detalhes e isométricos servem para completar alturas, seções e comprimentos verticais (prumadas, shafts, descidas, subidas até a máquina). Não conte de novo o que já aparece em planta: acrescente só o trecho vertical que as plantas não mostram. Uma prumada que atravessa vários pavimentos entra uma vez, com o comprimento total.
+- Pavimento tipo: só multiplique quando a prancha indicar a repetição (ex.: "pavimento tipo – 5×"); registre a multiplicação em "premissas".
+- Se uma informação aparecer diferente em duas pranchas, use a mais detalhada e registre a divergência em "pendencias".""")
+drep("function importTo(replace){",
+     "const IMPK=['terminais','equipamentos','frigorifica','dreno','eletrica','eletrodutos','itens','pendencias','premissas'];\nfunction newImp(r,replace){const o=!replace&&P.imp?P.imp:{};const n={arquivos:[...(o.arquivos||[]),...(r.arquivos||[]).filter(a=>!(o.arquivos||[]).includes(a))],data:new Date().toLocaleString('pt-BR'),confianca:r.confianca||o.confianca||''};IMPK.forEach(k=>n[k]=[...(o[k]||[]),...(r[k]||[])]);return n}\nfunction importTo(replace){")
+import re as _re2
+_a=_re2.findall(r"P\.imp=Object\.assign\(P\.imp\|\|\{\},\{arquivos:.*?premissas:r\.premissas\}\);", djs)
+assert len(_a)==1, _a
+djs=djs.replace(_a[0], "P.imp=newImp(r,replace);")
+_b=_re2.findall(r"P\.imp=\{arquivos:r\.arquivos.*?premissas:r\.premissas\};", djs)
+assert len(_b)==1, _b
+djs=djs.replace(_b[0], "P.imp=newImp(r,replace);")
+bod('<li><b>Primeiro uso:</b>', '<li><b>Vários pavimentos e cortes:</b> solte todas as pranchas juntas (1º e 2º pavimento, cobertura, cortes, isométricos, unifilares). O Claude soma os pavimentos, usa os cortes só para as alturas e prumadas (sem contar duas vezes) e prefixa os trechos com o pavimento. Se forem muitas páginas, leia por partes: a primeira com <b>Calcular (substituir projeto)</b> e as seguintes com <b>Adicionar ao projeto</b>, que soma trechos, cobre, elétrica e demais itens.</li>\n        <li><b>Primeiro uso:</b>')
+
 djs = '(()=>{' + djs.strip()[1:-1] + '})();'
 
 head = '''<!DOCTYPE html>
