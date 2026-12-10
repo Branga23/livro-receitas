@@ -434,6 +434,19 @@ drep("Textos (camada @x,y: texto):\\n${texts.slice(0,2500).join('\\n')}`;", "Tex
 drep("...(miss?[[`${miss} sem medida`,'w']]:[]),", "...(miss?[[`${miss} sem medida`,'w']]:[]),...(T.filter(t=>!(t.comprimento_m>0)).length?[[`${T.filter(t=>!(t.comprimento_m>0)).length} sem comprimento`,'w']]:[]),")
 drep("  rvExtra(r);\n", "  rvExtra(r);\n  {let b=$('#rv-len');const nl=T.filter(t=>!(t.comprimento_m>0));if(!b){b=document.createElement('button');b.id='rv-len';b.className='sm';b.type='button';$('#rv-chips').after(b);b.addEventListener('click',()=>{const f=IMP.trechos.filter(t=>!(t.comprimento_m>0)).map(t=>t.nome);if(!SAMPLE||!LASTMSGS){toast('Disponível só com a leitura pelo Claude');return}runRead('Estes trechos ficaram sem comprimento: '+f.join(', ')+'. Meça cada um pela cota, pela escala da prancha ou pela geometria do DXF; se não houver escala, estime pela distância entre derivações e ambientes. Marque origem \"estimado\" quando não for cota. Mantenha todo o resto igual.')})}b.hidden=!nl.length||!SAMPLE||!LASTMSGS;b.textContent=`Pedir ao Claude os ${nl.length} comprimentos que faltam`;b.style.marginLeft='8px';}\n",)
 
+
+# ---- leitura em lotes (limite de imagens por chamada do Claude) ----
+RRJS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'runread.js'), encoding='utf-8').read()
+_i=djs.index('async function runRead(fix){');_j=djs.index("\n$('#go').addEventListener('click',()=>runRead());",_i)
+djs=djs[:_i]+RRJS.strip()+djs[_j:]
+drep("const n=Math.min(doc.numPages,maxPg),imgs=[],txt=[];","const n=Math.min(doc.numPages,maxPg),imgs=[],txt=[],pages=[];")
+drep("+(t.slice(0,14000)||'(sem texto: página só com desenho)'))}","+(t.slice(0,14000)||'(sem texto: página só com desenho)'));pages.push({txt:txt[txt.length-1],img:SIMG?imgs[imgs.length-1]:null})}")
+drep("return{imgs,txt:txt.join('\\n'),extra:","return{imgs,pages,txt:txt.join('\\n'),extra:")
+drep("let SAMPLE=null,SIMG=false,MAXIMG=8,DLS=null;","let SAMPLE=null,SIMG=false,MAXIMG=(()=>{try{return +localStorage.getItem('clemar.maximg')||4}catch(e){return 4}})(),DLS=null;")
+drep("if(l&&typeof l.images==='number')MAXIMG=Math.max(1,l.images);if(l&&l.maxImages)MAXIMG=l.maxImages","if(l&&typeof l.images==='number')MAXIMG=Math.max(1,l.images);if(l&&+l.maxImages)MAXIMG=+l.maxImages;if(l&&l.images&&+l.images.max)MAXIMG=+l.images.max")
+
+bod('<li><b>PDF:</b> por padrão são lidas até 6 páginas (máx. 10). Ajuste em "Páginas do PDF".</li>', '<li><b>PDF:</b> por padrão são lidas até 6 páginas de cada arquivo (máx. 10). Ajuste em "Páginas do PDF". O Claude recebe até 4 imagens de página por vez: com mais páginas, o app lê em partes automaticamente e soma os resultados.</li>')
+
 djs = '(()=>{' + djs.strip()[1:-1] + '})();'
 
 head = '''<!DOCTYPE html>
